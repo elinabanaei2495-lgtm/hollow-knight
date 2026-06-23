@@ -1,0 +1,393 @@
+{
+    "activeFile": "",
+    "expandedProjectPaths": [
+    ],
+    "fileStates": {
+        "assets/tileMaps/crossroads_room1.json": {
+            "scale": 0.25,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 3036,
+                "y": 672
+            }
+        },
+        "assets/tileMaps/fung_plat_float_01.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1
+        },
+        "assets/tileMaps/roomOneOFGreenPath.tmx": {
+            "scale": 0.33,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": 5930.30303030303,
+                "y": -316.66666666666663
+            }
+        },
+        "assets/tileMaps/roomOneOfCrossRoads.tmx": {
+            "scale": 0.125,
+            "selectedLayer": 2,
+            "viewCenter": {
+                "x": 3984,
+                "y": -204
+            }
+        },
+        "assets/tileMaps/roomOneOfGreenPath.tmj": {
+            "scale": 0.0625,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 17984,
+                "y": 10896
+            }
+        },
+        "assets/tileMaps/wp_sil_bush.tsx": {
+            "scaleInDock": 2
+        },
+        "assets/tileSets/02003.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/02006.tsx": {
+            "scaleInDock": 0.5
+        },
+        "assets/tileSets/03005.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/3.tsx": {
+            "scaleInDock": 0.75
+        },
+        "assets/tileSets/BG_bush_set.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/BG_egg_07_0000_Layer-1.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/BG_vines_0020_a.tsx": {
+            "scaleInDock": 0.5
+        },
+        "assets/tileSets/FG_eggs_03_0003_01.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/Slug_Shrine_0003_a.tsx": {
+            "scaleInDock": 0.125
+        },
+        "assets/tileSets/Zote_rock.tsx": {
+            "scaleInDock": 0.5
+        },
+        "assets/tileSets/acid_floor_corner.tsx": {
+            "scaleInDock": 0.75
+        },
+        "assets/tileSets/acid_plant_0002_acid_leaf4.tsx": {
+            "scaleInDock": 0.5
+        },
+        "assets/tileSets/acid_plant_plat_02.tsx": {
+            "scaleInDock": 0.75
+        },
+        "assets/tileSets/acid_root_floor.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/atlas0 #00000405.tsx": {
+            "scaleInDock": 0.25
+        },
+        "assets/tileSets/black_grass40001.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/blacksmith_hut_exterior.tsx": {
+            "scaleInDock": 0.25
+        },
+        "assets/tileSets/break_floor_0004_c2.tsx": {
+            "scaleInDock": 0.25
+        },
+        "assets/tileSets/break_wall_deepnest.tsx": {
+            "scaleInDock": 0.5
+        },
+        "assets/tileSets/cd_archway_04.tsx": {
+            "scaleInDock": 4
+        },
+        "assets/tileSets/cd_archway_04_r.tsx": {
+            "scaleInDock": 1.5
+        },
+        "assets/tileSets/cd_floor_highway_06.tsx": {
+            "scaleInDock": 3
+        },
+        "assets/tileSets/cd_mid_wall_detail_01.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/cell_floor.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/central_BG.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/cliffs_lamp.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/collapse_chunk3.tsx": {
+            "scaleInDock": 3
+        },
+        "assets/tileSets/collapser_long.tsx": {
+            "scaleInDock": 0.75
+        },
+        "assets/tileSets/collapser_very_short.tsx": {
+            "scaleInDock": 2
+        },
+        "assets/tileSets/crumble_floor.tsx": {
+            "scaleInDock": 1.5741
+        },
+        "assets/tileSets/deep_far_back.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/deep_roof_break_rock.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/egg_pile_0005_02.tsx": {
+            "scaleInDock": 0.5
+        },
+        "assets/tileSets/floor_FG_rock_01_0000_06.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/floor_FG_rock_05_0003_01.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/floor_layered_0003_01_green.tsx": {
+            "scaleInDock": 3
+        },
+        "assets/tileSets/fung_big_roof_0003_a.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/fung_floor1_0001_Layer-2.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/fung_mid_bush.tsx": {
+            "scaleInDock": 0.75
+        },
+        "assets/tileSets/fung_new_0053_Layer-289.tsx": {
+            "scaleInDock": 0.75
+        },
+        "assets/tileSets/fung_new_0054_Layer-288.tsx": {
+            "scaleInDock": 0.5,
+            "scaleInEditor": 1
+        },
+        "assets/tileSets/fung_new_0064_Layer-294.tsx": {
+            "scaleInDock": 0.33
+        },
+        "assets/tileSets/fung_new_0083_c.tsx": {
+            "scaleInDock": 0.33
+        },
+        "assets/tileSets/fung_new_0086_a.tsx": {
+            "scaleInDock": 0.75
+        },
+        "assets/tileSets/fung_new_0112_Layer-270.tsx": {
+            "scaleInDock": 0.25
+        },
+        "assets/tileSets/fung_new_0126_03.tsx": {
+            "scaleInDock": 0.75
+        },
+        "assets/tileSets/fung_new_0127_02.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/fung_new_0129_Layer-240.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 0.33
+        },
+        "assets/tileSets/fung_plat_float_01.tsx": {
+            "dynamicWrapping": true,
+            "scaleInDock": 1
+        },
+        "assets/tileSets/fung_plat_float_03.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1
+        },
+        "assets/tileSets/fung_plat_float_05.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1.5
+        },
+        "assets/tileSets/fung_plat_float_06.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1
+        },
+        "assets/tileSets/fung_root_04.tsx": {
+            "scaleInDock": 0.33
+        },
+        "assets/tileSets/fung_vine_cut000.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/fungd_arch_back_02.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 2
+        },
+        "assets/tileSets/fungd_floor_01.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1
+        },
+        "assets/tileSets/fungd_wall_side_01.tsx": {
+            "scaleInDock": 0.5
+        },
+        "assets/tileSets/grass5.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/grass6.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/grass_01_idle0000.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/grass_02_idle0006.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/grass_03_idle0015.tsx": {
+            "scaleInDock": 0.75
+        },
+        "assets/tileSets/hive_light_effect.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/lake_water0000.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1
+        },
+        "assets/tileSets/lake_water0012.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/lamp_01.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/lift_bushes.tsx": {
+            "scaleInDock": 0.33
+        },
+        "assets/tileSets/lightBack.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/light_effect_v02.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/mask_beam.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/mask_floor_0000_3.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/mid_wall_02_0002_02.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/mush_plat_float_01.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/mush_plat_float_02.tsx": {
+            "scaleInDock": 2
+        },
+        "assets/tileSets/nailmaster_fung_hut_02.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 0.33
+        },
+        "assets/tileSets/nailmaster_hut_01_0000_FG2.tsx": {
+            "scaleInDock": 0.5
+        },
+        "assets/tileSets/nailmaster_hut_01_0006_mid_FG.tsx": {
+            "scaleInDock": 0.25
+        },
+        "assets/tileSets/nailsmith_light.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/nailsmith_rag.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/orb_set_0019_04.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/ornate_door_0000_a_FG.tsx": {
+            "scaleInDock": 0.8946
+        },
+        "assets/tileSets/plat_float_02.tsx": {
+            "scaleInDock": 2
+        },
+        "assets/tileSets/plat_float_05.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/plat_float_06.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1
+        },
+        "assets/tileSets/plat_float_07.tsx": {
+            "scaleInDock": 1.5
+        },
+        "assets/tileSets/plat_float_08.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/rock_01.tsx": {
+            "scaleInDock": 11
+        },
+        "assets/tileSets/rock_02.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/rock_02_b.tsx": {
+            "scaleInDock": 5.5
+        },
+        "assets/tileSets/rock__break_floor.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/roof_FG_rock_08_0000_06.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/roof_FG_rock_08_0002_04.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/roof_FG_rock_08_0004_02.tsx": {
+            "scaleInDock": 0.75
+        },
+        "assets/tileSets/roof_FG_rock_09_0001_01.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/sign_post_01.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/simple_grass0007.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/slug_floor.tsx": {
+            "scaleInDock": 2
+        },
+        "assets/tileSets/summit beam.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/vine_platform_01.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/wall_08_0002_02.tsx": {
+            "scaleInDock": 1.3606
+        },
+        "assets/tileSets/white_light_donut.tsx": {
+            "scaleInDock": 0.5
+        },
+        "assets/tileSets/window_sill.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSetswp_sil_bush.tsx": {
+            "scaleInDock": 1
+        },
+        "maps/roomOneOfCrossRoads.tmx": {
+            "scale": 0.25,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 2908,
+                "y": 640
+            }
+        }
+    },
+    "last.imagePath": "C:/Users/USER/Desktop/hollow knight/project/assets/Architecture & Environment/Area specfic architecture/White Palace",
+    "map.height": 160,
+    "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 8,
+    "map.tileWidth": 8,
+    "map.width": 720,
+    "openFiles": [
+    ],
+    "project": "maps.tiled-project",
+    "property.type": "string",
+    "recentFiles": [
+        "assets/tileSets/fung_new_0054_Layer-288.tsx",
+        "assets/tileMaps/roomOneOfGreenPath.tmj"
+    ],
+    "tileset.lastUsedFormat": "tsx",
+    "tileset.tileSize": {
+        "height": 8,
+        "width": 8
+    }
+}
