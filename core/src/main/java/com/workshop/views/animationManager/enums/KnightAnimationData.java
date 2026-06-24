@@ -2,7 +2,7 @@ package com.workshop.views.animationManager.enums;
 
 public enum KnightAnimationData implements AnimationMetaData {
 
-    IDLE("assets/animations/Idle.png", 5, 5, 1),
+    IDLE("assets/animations/Idle.png", 9, 9, 1),
     RUN("assets/animations/Run.png", 13, 13, 1),
     JUMP("assets/animations/Airborne.png", 12, 12, 1),
     FALL("assets/animations/Landing.png", 4, 4, 1),

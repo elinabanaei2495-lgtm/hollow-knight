@@ -27,31 +27,19 @@ public class PhysicsService {
         pos.x += vel.x * delta;
         hitbox.setX(pos.x);
 
-        for (SolidBlock block : mapBlocks) {
-            if (hitbox.overlaps(block.getBounds())) {
+        // ترفند حرفه‌ای: ساخت یک هیت‌باکس موقت که از بالا و پایین ۲ پیکسل کوتاه‌تر است
+        // این کار باعث می‌شود شوالیه هنگام راه رفتن روی زمین، به درزِ بین بلوک‌های کف گیر نکند
+        Rectangle horizHitbox = new Rectangle(hitbox.x, hitbox.y + 2, hitbox.width, hitbox.height - 4);
 
-                // اگر به بلوک کشنده برخورد کرد
+        for (SolidBlock block : mapBlocks) {
+            if (horizHitbox.overlaps(block.getBounds())) {
+
                 if (block.isDeadly() && entity != null) {
                     entity.takeDamage(1);
                     continue;
                 }
 
-                // --- منطقِ جلوگیری از گیر کردن در درزها (Tolerance) ---
-                // محاسبه میزان تداخل در محور X
-                float overlapX = 0;
-                if (vel.x > 0) {
-                    overlapX = hitbox.x + hitbox.width - block.getBounds().x;
-                } else if (vel.x < 0) {
-                    overlapX = block.getBounds().x + block.getBounds().width - hitbox.x;
-                }
-
-                // اگر هم‌پوشانی کمتر از ۲ پیکسل است، به جای دیوار، آن را نادیده می‌گیریم (رد شدن از درز)
-                if (overlapX < 3.0f) {
-                    continue;
-                }
-                // ----------------------------------------------------
-
-                // ثبت برخورد و اصلاح موقعیت
+                // ثبت برخورد و هُل دادن کاراکتر به بیرون
                 if (vel.x > 0) {
                     pos.x = block.getBounds().x - hitbox.width;
                     if (entity != null) entity.activePhysicStates.add(PhysicState.WALL_RIGHT);
@@ -61,7 +49,8 @@ public class PhysicsService {
                 }
 
                 vel.x = 0;
-                hitbox.setX(pos.x);
+                hitbox.setX(pos.x);       // آپدیت هیت‌باکس اصلی
+                horizHitbox.setX(pos.x);  // آپدیت هیت‌باکس موقت برای بلوک‌های بعدی در این حلقه
             }
         }
     }
@@ -75,26 +64,39 @@ public class PhysicsService {
         pos.y += vel.y * delta;
         hitbox.setY(pos.y);
 
-        for (SolidBlock block : mapBlocks) {
-            if (hitbox.overlaps(block.getBounds())) {
+        // ترفند حرفه‌ای: ساخت هیت‌باکسی که از چپ و راست ۲ پیکسل لاغرتر است
+        // تا هنگام پریدن نزدیک دیوارها، به درزِ بین بلوک‌های عمودی گیر نکند
+        Rectangle vertHitbox = new Rectangle(hitbox.x + 2, hitbox.y, hitbox.width - 4, hitbox.height);
 
-                // اگر به تیغ کشنده خورد
+        for (SolidBlock block : mapBlocks) {
+            if (vertHitbox.overlaps(block.getBounds())) {
+
                 if (block.isDeadly() && entity != null) {
                     entity.takeDamage(1);
                     continue;
                 }
 
-                // هندل کردن سقف و کف و ثبت در EnumSet
-                if (vel.y < 0) {
-                    pos.y = block.getBounds().y + block.getBounds().height;
-                    if (entity != null) entity.activePhysicStates.add(PhysicState.GROUND);
-                } else if (vel.y > 0) {
+                // --- جراحی اصلی اینجاست ---
+                // محاسبه عمق نفوذ (Penetration Depth)
+                float overlapTop = (hitbox.y + hitbox.height) - block.getBounds().y; // چقدر سر شوالیه گیر کرده در بلوکِ بالایی
+                float overlapBottom = (block.getBounds().y + block.getBounds().height) - hitbox.y; // چقدر پای شوالیه گیر کرده در بلوکِ پایینی
+
+                // مقایسه می‌کنیم: کدوم بخش کمتر نفوذ کرده؟ همون جهتِ برخورد واقعیه!
+                if (overlapTop < overlapBottom) {
+                    // سر شوالیه به سقف خورده
                     pos.y = block.getBounds().y - hitbox.height;
+                    vel.y = 0; // متوقف کردن پرش
                     if (entity != null) entity.activePhysicStates.add(PhysicState.CEILING);
+                } else {
+                    // پای شوالیه به زمین خورده (لندینگ)
+                    pos.y = block.getBounds().y + block.getBounds().height;
+                    vel.y = 0; // متوقف کردن سقوط
+                    if (entity != null) entity.activePhysicStates.add(PhysicState.GROUND);
                 }
 
-                vel.y = 0;
+                // آپدیت کردن هیت‌باکس‌ها بعد از اصلاحِ موقعیت
                 hitbox.setY(pos.y);
+                vertHitbox.setY(pos.y);
             }
         }
     }

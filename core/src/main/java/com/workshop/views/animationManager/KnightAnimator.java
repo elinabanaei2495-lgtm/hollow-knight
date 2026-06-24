@@ -47,10 +47,8 @@ public class KnightAnimator extends BaseAnimator {
     }
 
     public void render(SpriteBatch batch, HollowKnight knight, float delta) {
-        // ۱. تشخیص انیمیشن مناسب فریم فعلی بر اساس ماشین‌های وضعیت ترکیبی شوالیه
         Animation<TextureRegion> nextAnimation = getAppropriateAnimation(knight);
 
-        // ۲. ریست کردن تایمر در صورت تغییر انیمیشن برای جلوگیری از پرش فریم
         if (nextAnimation != currentAnimation) {
             currentAnimation = nextAnimation;
             stateTime = 0f;
@@ -58,23 +56,48 @@ public class KnightAnimator extends BaseAnimator {
             stateTime += delta;
         }
 
-        // ۳. بررسی تکرارشونده بودن انیمیشن
         boolean isLooping = isAnimationLooping(knight.getActionState());
         TextureRegion currentFrame = currentAnimation.getKeyFrame(stateTime, isLooping);
 
-        // ۴. فلیپ کردن افقی بر اساس جهت نگاه پلیر
-        boolean isFacingLeft = knight.getDirection() == Direction.LEFT;
+        boolean isFacingLeft = knight.getDirection() == Direction.RIGHT;
         if (currentFrame.isFlipX() != isFacingLeft) {
             currentFrame.flip(true, false);
         }
 
-        // ۵. رسم نهایی عکس روی مختصات هیت‌باکس شوالیه
+        // ==========================================
+        // جادوی تغییر سایز (Scale) و تنظیم مرکز (Offset)
+        // ==========================================
+
+        // ۱. ضریب بزرگ‌نمایی عکس (با این عدد بازی کن تا به سایز دلخواه برسی، مثلا 2.5f یا 3.0f)
+        float scale = 1.4f;
+
+        float hitBoxX = knight.getKnightHitBox().x;
+        float hitBoxY = knight.getKnightHitBox().y;
+        float hitBoxWidth = knight.getKnightHitBox().width;
+        float hitBoxHeight = knight.getKnightHitBox().height;
+
+        // ۲. ابعاد جدیدی که قرار است روی مانیتور نقاشی شود
+        float drawWidth = hitBoxWidth * scale;
+        float drawHeight = hitBoxHeight * scale;
+
+        float drawX = hitBoxX - (drawWidth - hitBoxWidth) / 2f;
+
+        float drawY = hitBoxY;
+
         batch.draw(
             currentFrame,
-            knight.getKnightHitBox().x,
-            knight.getKnightHitBox().y,
-            knight.getKnightHitBox().width,
-            knight.getKnightHitBox().height
+            drawX,
+            drawY,
+            drawWidth,
+            drawHeight
+        );
+        // ۵. رسم نهایی عکسِ بزرگ‌شده با مختصات جدید
+        batch.draw(
+            currentFrame,
+            drawX,
+            drawY,
+            drawWidth,
+            drawHeight
         );
     }
 

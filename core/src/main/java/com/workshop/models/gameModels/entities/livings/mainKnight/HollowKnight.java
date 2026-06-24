@@ -41,7 +41,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private float knockbackTimer = 0f;
     private float deathTimer = 0f;
 
-    private Rectangle knightHitBox = new Rectangle(position.x, position.y, 30, 45);
+    private Rectangle knightHitBox = new Rectangle(position.x, position.y, 105, 160);
 
     private HollowKnight(Vector2 position) {
         super(5, position);
@@ -232,7 +232,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
         updateCombat(delta);
         updateMovement(delta);
 
-        knightHitBox.set(position.x, position.y, 30, 45);
+        knightHitBox.set(position.x, position.y, 105,160 );
     }
 
     private void updateTimers(float delta) {

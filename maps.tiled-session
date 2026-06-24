@@ -40,7 +40,7 @@
             }
         },
         "assets/tileMaps/wp_sil_bush.tsx": {
-            "scaleInDock": 2
+            "scaleInDock": 1
         },
         "assets/tileSets/02003.tsx": {
             "scaleInDock": 1
@@ -148,7 +148,7 @@
             "scaleInDock": 1
         },
         "assets/tileSets/floor_layered_0003_01_green.tsx": {
-            "scaleInDock": 3
+            "scaleInDock": 0.75
         },
         "assets/tileSets/fung_big_roof_0003_a.tsx": {
             "scaleInDock": 1
@@ -357,6 +357,9 @@
             "scaleInDock": 0.5
         },
         "assets/tileSets/window_sill.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/wp_sil_bush.tsx": {
             "scaleInDock": 1
         },
         "assets/tileSetswp_sil_bush.tsx": {
