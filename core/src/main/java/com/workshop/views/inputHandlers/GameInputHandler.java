@@ -1,58 +1,48 @@
 package com.workshop.views.inputHandlers;
 
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.InputProcessor;
-import com.workshop.models.gameModels.entities.livings.enums.Direction;
-import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
-import com.workshop.models.gameModels.entities.livings.mainKnight.enums.MovementState;
+import com.badlogic.gdx.InputAdapter; // استفاده از آداپتور به جای اینترفیس
+import com.workshop.controllers.GameController;
 
-public class GameInputHandler implements InputProcessor {
+// با ارث‌بری از InputAdapter دیگه نیازی به نوشتن متدهای خالیِ موس و تاچ نیست
+public class GameInputHandler extends InputAdapter {
 
-    private HollowKnight knight;
+    // وابستگی به مدل (HollowKnight) کاملاً حذف شد و کنترلر جایگزینش شد
+    private final GameController gameController;
 
-    public GameInputHandler(HollowKnight knight) {
-        this.knight = knight;
+    public GameInputHandler(GameController gameController) {
+        this.gameController = gameController;
     }
 
     @Override
     public boolean keyDown(int keycode) {
-        // وقتی دکمه‌ای فشار داده می‌شود
+        // هندلر فقط رویدادها رو به کنترلر پاس میده
         if (keycode == Input.Keys.RIGHT) {
-            knight.moveInDirection(Direction.RIGHT); // جایگزین setDirection و startMovement
+            gameController.onMoveRightPressed();
         }
         else if (keycode == Input.Keys.LEFT) {
-            knight.moveInDirection(Direction.LEFT); // جایگزین setDirection و startMovement
+            gameController.onMoveLeftPressed();
         }
         else if (keycode == Input.Keys.Z) {
-            knight.initiateJump(); // جایگزین startMovement(MovementState.JUMP)
+            gameController.onJumpPressed();
         }
         else if (keycode == Input.Keys.C) {
-            knight.dash();
+            gameController.onDashPressed();
         }
         else if (keycode == Input.Keys.X) {
-            knight.attack();
+            gameController.onAttackPressed();
         }
         return true;
     }
 
     @Override
     public boolean keyUp(int keycode) {
-        // وقتی دکمه رها می‌شود
         if (keycode == Input.Keys.RIGHT || keycode == Input.Keys.LEFT) {
-            knight.stopHorizontalMovement();
+            gameController.onHorizontalMovementReleased();
         }
         else if (keycode == Input.Keys.Z) {
-            knight.stopJump(); // اضافه شدن منطق پرش کوتاه (Variable Jump Height)
+            gameController.onJumpReleased();
         }
         return true;
     }
-
-    // متدهای زیر برای موس و تایپ هستند که فعلا نیازی به آن‌ها نداریم
-    @Override public boolean keyTyped(char character) { return false; }
-    @Override public boolean touchDown(int screenX, int screenY, int pointer, int button) { return false; }
-    @Override public boolean touchUp(int screenX, int screenY, int pointer, int button) { return false; }
-    @Override public boolean touchCancelled(int screenX, int screenY, int pointer, int button) { return false; }
-    @Override public boolean touchDragged(int screenX, int screenY, int pointer) { return false; }
-    @Override public boolean mouseMoved(int screenX, int screenY) { return false; }
-    @Override public boolean scrolled(float amountX, float amountY) { return false; }
 }

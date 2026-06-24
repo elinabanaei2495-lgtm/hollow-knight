@@ -12,14 +12,13 @@ import com.workshop.models.gameModels.entities.livings.mainKnight.enums.Movement
 
 import java.util.ArrayList;
 
-// pogoJump and dash and doubleJump left
 public class HollowKnight extends CombatLiving implements Moveable {
 
     private static final float WALK_SPEED = 250f;
     private static final float RUN_SPEED = 500f;
     private static final float JUMP_VELOCITY = 1000f;
-    private static final float DOUBLE_JUMP_VELOCITY = 550f;
-    private static final float DASH_SPEED = 700f;
+    private static final float DOUBLE_JUMP_VELOCITY = 800f; // سرعت پرش دوم (کمی کمتر از پرش اول)
+    private static final float DASH_SPEED = 1200f; // سرعت دش بالا در نظر گرفته شده
 
     private ArrayList<Charm> charms;
     private ArrayList<Ability> abilities;
@@ -30,7 +29,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     private MovementState movementState = MovementState.IDLE;
     private ActionState actionState = ActionState.NONE;
-
     private Direction direction = Direction.RIGHT;
 
     private boolean canDoubleJump = false;
@@ -38,6 +36,8 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private boolean isMovingHorizontally = false;
 
     private float dashTimer = 0f;
+    private float dashCooldownTimer = 0f; // اضافه شدن Cooldown برای دش
+    private float attackCooldownTimer = 0f; // اضافه شدن Cooldown برای حمله
     private float knockbackTimer = 0f;
     private float deathTimer = 0f;
 
@@ -52,7 +52,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
     }
 
     public void moveInDirection(Direction dir) {
-        if (actionState == ActionState.DEAD) return;
         this.direction = dir;
         this.isMovingHorizontally = true;
 
@@ -64,41 +63,48 @@ public class HollowKnight extends CombatLiving implements Moveable {
     public void stopHorizontalMovement() {
         this.isMovingHorizontally = false;
 
-        if (isOnGround()) {
+        // فقط در صورتی که رو زمین بودیم و دش نمیکردیم، حرکت قطع بشه
+        if (isOnGround() && actionState != ActionState.DASH) {
             movementState = MovementState.IDLE;
             velocity.x = 0;
         }
     }
 
     public void normalMoving() {
-        if (knockbackTimer > 0) return;
+        // اگر پرت شده بودیم یا وسط دش کردنیم، حرکت عادی نادیده گرفته میشه
+        if (knockbackTimer > 0 || actionState == ActionState.DASH) return;
 
         if (isMovingHorizontally) {
             applyHorizontalMovement(direction, velocity, getAppropriateSpeed());
         } else {
             velocity.x = 0;
         }
-
-        // دقت کن: velocity.y را صفر نمی‌کنیم تا جاذبه مختل نشود
     }
 
     public void initiateJump() {
-        if (actionState == ActionState.DEAD) return;
-
         if (isOnGround()) {
+            // پرش اول از روی زمین
             velocity.y = JUMP_VELOCITY;
             movementState = MovementState.JUMP;
+            canDoubleJump = true; // فعال کردن قابلیت دابل جامپ
+        }
+        else if (canDoubleJump) {
+            // پرش دوم (دابل جامپ) روی هوا
+            velocity.y = DOUBLE_JUMP_VELOCITY;
+            movementState = MovementState.DOUBLE_JUMP;
+            canDoubleJump = false; // مصرف شدن دابل جامپ
         }
     }
 
     public void stopJump() {
-        if (movementState == MovementState.JUMP && velocity.y > 0) {
+        // Variable Jump Height: اگر دکمه رو زود ول کرد، سرعت بالا رفتن کم بشه
+        if ((movementState == MovementState.JUMP || movementState == MovementState.DOUBLE_JUMP) && velocity.y > 0) {
             velocity.y *= 0.4f;
         }
     }
 
     public void jump(float delta) {
-        if (knockbackTimer > 0) return;
+        if (knockbackTimer > 0 || actionState == ActionState.DASH) return;
 
         if (isMovingHorizontally) {
             applyHorizontalMovement(direction, velocity, getAppropriateSpeed());
@@ -108,34 +114,35 @@ public class HollowKnight extends CombatLiving implements Moveable {
     }
 
     public void idle() {
-        if (knockbackTimer > 0) return;
+        if (knockbackTimer > 0 || actionState == ActionState.DASH) return;
         velocity.x = 0.0f;
     }
 
     public void dash() {
-        if (actionState == ActionState.DEAD) return;
-        if (!canDash || direction == null) {
+        // مدل فقط قانون خودش رو چک می‌کنه: آیا قابلیت دش دارم و آیا Cooldown تموم شده؟
+        if (!canDash || dashCooldownTimer > 0 || direction == null) {
             return;
         }
 
-        movementState = MovementState.IDLE;
         canDash = false;
         actionState = ActionState.DASH;
-        dashTimer = 0.20f;
+        dashTimer = 0.25f; // مدت زمانی که دش طول میکشه
+        dashCooldownTimer = 1.0f; // تا ۱ ثانیه دیگه نمیشه دش کرد
 
-        velocity.y = 0; // در حین دش عمودی نمی‌افتد
+        velocity.y = 0; // در حین دش عمودی نمی‌افتد (جاذبه در Room باید خاموش شود)
         velocity.x = direction == Direction.RIGHT ? DASH_SPEED : -DASH_SPEED;
     }
 
     @Override
     public void attack() {
-        if (actionState == ActionState.DEAD) return;
-        if (actionState == ActionState.HIT || actionState == ActionState.DASH || direction == null) {
+        // مدل چک میکنه که آیا Cooldown شمشیر تموم شده؟
+        if (direction == null || attackCooldownTimer > 0) {
             return;
         }
 
         actionState = ActionState.ATTACK;
-        attackTimer = 0.35f;
+        attackTimer = 0.2f; // مدت زمان انیمیشن حمله
+        attackCooldownTimer = 0.4f; // وقفه تا حمله بعدی
     }
 
     public void applyAttackRecoil() {
@@ -151,9 +158,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     @Override
     public void takeDamage(int damage) {
-        if (actionState == ActionState.HIT || actionState == ActionState.DEAD) {
-            return;
-        }
+        if (actionState == ActionState.HIT || actionState == ActionState.DEAD) return;
 
         decreaseHp(damage);
         if (getHp() <= 0) {
@@ -165,8 +170,8 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     public void hasHitted() {
         actionState = ActionState.HIT;
-        hitTimer = 1.0f;
-        knockbackTimer = 0.25f;
+        hitTimer = 0.5f; // گیج بودن
+        knockbackTimer = 0.25f; // زمان پرت شدن روی هوا
 
         float knockbackForce = 250f;
         if (direction == Direction.RIGHT) {
@@ -174,15 +179,13 @@ public class HollowKnight extends CombatLiving implements Moveable {
         } else {
             velocity.x = knockbackForce;
         }
-        velocity.y = 300f;
+        velocity.y = 300f; // پرت شدن رو به بالا
 
         movementState = MovementState.JUMP;
     }
 
     public void fall(float delta) {
-        if (isOnGround()) return;
-
-        if (knockbackTimer > 0) return;
+        if (isOnGround() || knockbackTimer > 0 || actionState == ActionState.DASH) return;
 
         if (isMovingHorizontally) {
             applyHorizontalMovement(direction, velocity, getAppropriateSpeed());
@@ -211,9 +214,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
     }
 
     private void handleDeathAnimation(float delta) {
-        if (deathTimer > 0) {
-            deathTimer -= delta;
-        }
+        if (deathTimer > 0) deathTimer -= delta;
     }
 
     public boolean isReadyToEndGame() {
@@ -226,22 +227,25 @@ public class HollowKnight extends CombatLiving implements Moveable {
             return;
         }
 
+        updateTimers(delta); // متد جدید برای آپدیت تایمرهای Cooldown
         updateAction(delta);
         updateCombat(delta);
         updateMovement(delta);
 
-        // آپدیت کردن جایگاه هیت‌باکس با موقعیت جدیدی که فیزیک بهمون داده
         knightHitBox.set(position.x, position.y, 30, 45);
     }
 
+    private void updateTimers(float delta) {
+        if (dashCooldownTimer > 0) dashCooldownTimer -= delta;
+        if (attackCooldownTimer > 0) attackCooldownTimer -= delta;
+    }
+
     public void updateMovement(float delta) {
-        // ۱. ابتدا وضعیت کاراکتر رو بر اساس برخوردها چک می‌کنیم
         updateAirTransitions();
 
-        // ۲. سپس منطق حرکتی رو اعمال می‌کنیم
         switch (movementState) {
             case FALL -> fall(delta);
-            case JUMP -> jump(delta);
+            case JUMP, DOUBLE_JUMP -> jump(delta);
             case WALK, RUN -> normalMoving();
             case IDLE -> idle();
         }
@@ -257,13 +261,15 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private void updateDash(float delta) {
         if (actionState != ActionState.DASH) return;
 
-        dash();
         dashTimer -= delta;
 
+        // وقتی زمان دش تمام شد
         if (dashTimer <= 0f) {
             actionState = ActionState.NONE;
             if (!isMovingHorizontally) {
                 velocity.x = 0;
+            } else {
+                velocity.x = (direction == Direction.RIGHT) ? getAppropriateSpeed() : -getAppropriateSpeed();
             }
         }
     }
@@ -288,27 +294,18 @@ public class HollowKnight extends CombatLiving implements Moveable {
         }
     }
 
-    /**
-     * هسته مرکزی تصمیم‌گیری شوالیه بر اساس موتور فیزیک
-     */
     private void updateAirTransitions() {
         if (isOnGround()) {
-            // اگر فریم قبل رو هوا بوده و الان رسید به زمین
             if (movementState == MovementState.FALL ||
                 movementState == MovementState.JUMP ||
                 movementState == MovementState.DOUBLE_JUMP) {
                 land();
             }
         } else {
-            // اگر از لبه پرتگاه افتاد یا در حال پایین آمدن است
             if (velocity.y <= 0 && actionState != ActionState.DASH) {
                 movementState = MovementState.FALL;
             }
         }
-    }
-
-    public void startMovement(MovementState movementState) {
-        this.movementState = movementState;
     }
 
     // --- Getters & Setters ---
