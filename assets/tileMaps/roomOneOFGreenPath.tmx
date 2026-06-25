@@ -1205,8 +1205,7 @@
   <object id="18" x="1024" y="16" width="114" height="204"/>
   <object id="21" x="4117.33" y="413.333" width="1120.67" height="256"/>
   <object id="22" x="4006" y="456" width="150" height="206"/>
-  <object id="28" x="5130.83" y="413" width="290.167" height="86"/>
-  <object id="29" x="5342.33" y="412.667" width="115.667" height="52.8333"/>
+  <object id="28" x="5142" y="413.292" width="290.167" height="86"/>
   <object id="35" x="4159.03" y="1059.03" width="1592.36" height="229.333"/>
   <object id="37" x="-3.9394" y="958.667" width="2198" height="316"/>
   <object id="43" x="2078" y="583.333" width="972" height="692"/>
@@ -1214,7 +1213,7 @@
   <object id="49" x="3833.33" y="506.061" width="227.273" height="157.576"/>
   <object id="50" x="3040" y="1128" width="1177.33" height="158.667"/>
   <object id="51" x="1812.5" y="723.5" width="121.667" height="100.167"/>
-  <object id="53" x="5548" y="171">
+  <object id="53" x="5536.5" y="173.5">
    <properties>
     <property name="creatureToSpawn" value="HollowKnight"/>
    </properties>

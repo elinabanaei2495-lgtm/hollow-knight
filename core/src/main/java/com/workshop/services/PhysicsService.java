@@ -9,7 +9,7 @@ import com.workshop.services.PhysicState;
 
 public class PhysicsService {
 
-    private final float GRAVITY = 1800f;
+    private final float GRAVITY = 1500f;
 
     public void applyPhysics(Vector2 pos, Vector2 vel, Rectangle hitbox, CombatLiving entity, Array<SolidBlock> mapBlocks, float delta, boolean applyGravity) {
 

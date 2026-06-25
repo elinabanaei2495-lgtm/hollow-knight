@@ -16,19 +16,22 @@
             "scaleInDock": 1
         },
         "assets/tileMaps/roomOneOFGreenPath.tmx": {
+            "expandedObjectLayers": [
+                12
+            ],
             "scale": 0.33,
-            "selectedLayer": 1,
+            "selectedLayer": 8,
             "viewCenter": {
-                "x": 5930.30303030303,
-                "y": -316.66666666666663
+                "x": 4727.272727272727,
+                "y": 528.7878787878788
             }
         },
         "assets/tileMaps/roomOneOfCrossRoads.tmx": {
-            "scale": 0.125,
+            "scale": 0.25,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 3984,
-                "y": -204
+                "x": 2872,
+                "y": 662
             }
         },
         "assets/tileMaps/roomOneOfGreenPath.tmj": {

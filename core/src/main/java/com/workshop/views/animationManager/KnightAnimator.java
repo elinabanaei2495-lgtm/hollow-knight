@@ -35,9 +35,9 @@ public class KnightAnimator extends BaseAnimator {
         fallAnimation = createAnimation(KnightAnimationData.FALL, 0.1f);
         doubleJumpAnimation = createAnimation(KnightAnimationData.DOUBLE_JUMP, 0.1f);
 
-        attackAnimation = createAnimation(KnightAnimationData.ATTACK, 0.05f);
-        runAttackAnimation = createAnimation(KnightAnimationData.RUN_ATTACK, 0.05f);
-        airAttackAnimation = createAnimation(KnightAnimationData.AIR_ATTACK, 0.05f);
+        attackAnimation = createAnimation(KnightAnimationData.ATTACK, 0.1f);
+        runAttackAnimation = createAnimation(KnightAnimationData.RUN_ATTACK, 0.1f);
+        airAttackAnimation = createAnimation(KnightAnimationData.AIR_ATTACK, 0.1f);
 
         dashAnimation = createAnimation(KnightAnimationData.DASH, 0.08f);
         hitAnimation = createAnimation(KnightAnimationData.HIT, 0.1f);
@@ -56,11 +56,11 @@ public class KnightAnimator extends BaseAnimator {
             stateTime += delta;
         }
 
-        boolean isLooping = isAnimationLooping(knight.getActionState());
+        boolean isLooping = isAnimationLooping(knight);
         TextureRegion currentFrame = currentAnimation.getKeyFrame(stateTime, isLooping);
 
-        boolean isFacingLeft = knight.getDirection() == Direction.RIGHT;
-        if (currentFrame.isFlipX() != isFacingLeft) {
+        boolean isFacingRight = knight.getDirection() == Direction.RIGHT;
+        if (currentFrame.isFlipX() != isFacingRight) {
             currentFrame.flip(true, false);
         }
 
@@ -132,10 +132,28 @@ public class KnightAnimator extends BaseAnimator {
         return idleAnimation;
     }
 
-    private boolean isAnimationLooping(ActionState actionState) {
-        return actionState != ActionState.ATTACK &&
-            actionState != ActionState.DASH &&
-            actionState != ActionState.HIT &&
-            actionState != ActionState.DEAD;
+    // ورودی متد رو تغییر دادیم تا کل آبجکت شوالیه رو بگیره
+    private boolean isAnimationLooping(HollowKnight knight) {
+        ActionState action = knight.getActionState();
+        MovementState movement = knight.getMovementState();
+
+        // ۱. اکشن‌هایی که نباید تکرار بشن (حمله، دمیج، مرگ، دش)
+        if (action == ActionState.ATTACK ||
+            action == ActionState.DASH ||
+            action == ActionState.HIT ||
+            action == ActionState.DEAD) {
+            return false;
+        }
+
+        // ۲. حرکت‌هایی که نباید تکرار بشن (پرش و سقوط)
+        // وقتی انیمیشن پرش تموم بشه، روی فریم آخر فریز میشه تا زمانی که جاذبه کاراکتر رو پایین بکشه
+        if (movement == MovementState.JUMP ||
+            movement == MovementState.DOUBLE_JUMP ||
+            movement == MovementState.FALL) {
+            return false;
+        }
+
+        // ۳. بقیه موارد (مثل راه رفتن و ایستادن) باید مدام تکرار بشن
+        return true;
     }
 }

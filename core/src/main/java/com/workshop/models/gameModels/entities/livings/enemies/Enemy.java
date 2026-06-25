@@ -5,16 +5,19 @@ import com.badlogic.gdx.math.Vector2;
 import com.workshop.models.gameModels.entities.Moveable;
 import com.workshop.models.gameModels.entities.livings.CombatLiving;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
+import com.workshop.models.gameModels.worlds.Room;
 
 public abstract class Enemy extends CombatLiving implements Moveable {
 
     protected EnemyState state = EnemyState.NORMAL_MOVING;
     protected Vector2 velocity = new Vector2();
+    private Room room;
 
     protected Rectangle enemyHitBox = new Rectangle(position.x, position.y, 30, 40);
 
-    public Enemy(int firstHp, Vector2 position) {
+    public Enemy(int firstHp, Vector2 position,Room room) {
         super(firstHp, position);
+        this.room=room;
     }
 
     @Override
@@ -87,6 +90,10 @@ public abstract class Enemy extends CombatLiving implements Moveable {
         attackTimer = 0.4f;
     }
 
+    public boolean isFacingRight(){
+        return velocity.x < 0;
+    }
+
     protected abstract void normalMoving();
     protected abstract void enemyAI(float delta);
     protected abstract void beforeAttacking();
@@ -94,4 +101,16 @@ public abstract class Enemy extends CombatLiving implements Moveable {
     public Rectangle getEnemyHitBox() { return enemyHitBox; }
     public Vector2 getVelocity() { return velocity; }
     public EnemyState getState() { return state; }
+
+    public void die (){
+        hp=0;
+        state= EnemyState.DEAD;
+        room.getDeadCorpses().add(this);
+    }
+
+    public void reAlive(){
+        hp= firstHp;
+        state=EnemyState.NORMAL_MOVING;
+    }
+
 }

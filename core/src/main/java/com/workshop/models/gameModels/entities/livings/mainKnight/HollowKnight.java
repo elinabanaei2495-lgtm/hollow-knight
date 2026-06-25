@@ -41,7 +41,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private float knockbackTimer = 0f;
     private float deathTimer = 0f;
 
-    private Rectangle knightHitBox = new Rectangle(position.x, position.y, 105, 160);
+    private Rectangle knightHitBox = new Rectangle(position.x, position.y, 115, 160);
 
     private HollowKnight(Vector2 position) {
         super(5, position);
@@ -50,12 +50,13 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private float getAppropriateSpeed() {
         return RUN_SPEED;
     }
-
     public void moveInDirection(Direction dir) {
         this.direction = dir;
         this.isMovingHorizontally = true;
 
-        if (isOnGround()) {
+        // اصلاح مهم: فقط در صورتی استیت را عوض کن که واقعاً روی زمین باشیم
+        // و سرعت رو به بالا (پرش) نداشته باشیم
+        if (isOnGround() && velocity.y <= 0) {
             movementState = getAppropriateSpeed() == RUN_SPEED ? MovementState.RUN : MovementState.WALK;
         }
     }
@@ -63,10 +64,40 @@ public class HollowKnight extends CombatLiving implements Moveable {
     public void stopHorizontalMovement() {
         this.isMovingHorizontally = false;
 
-        // فقط در صورتی که رو زمین بودیم و دش نمیکردیم، حرکت قطع بشه
-        if (isOnGround() && actionState != ActionState.DASH) {
+        // اصلاح مهم: محافظت از استیت پرش
+        if (isOnGround() && velocity.y <= 0 && actionState != ActionState.DASH) {
             movementState = MovementState.IDLE;
             velocity.x = 0;
+        }
+    }
+
+    private void updateAirTransitions() {
+        if (isOnGround()) {
+            if (velocity.y <= 0) {
+                if (movementState == MovementState.FALL ||
+                    movementState == MovementState.JUMP ||
+                    movementState == MovementState.DOUBLE_JUMP) {
+                    land();
+                }
+            }
+        } else {
+            // منطق طلاییِ انیمیشن مبتنی بر فیزیک:
+            // استیتِ روی هوا، فقط و فقط توسط جاذبه و سرعت تعیین می‌شود!
+            if (actionState != ActionState.DASH) {
+
+                if (velocity.y > 0) {
+                    // در حال بالا رفتن هستیم!
+                    // اگر دابل جامپ نیستیم، حتماً باید استیت پرش ثابت بماند
+                    if (movementState != MovementState.DOUBLE_JUMP) {
+                        movementState = MovementState.JUMP;
+                    }
+                }
+                else if (velocity.y < 0) {
+                    // جاذبه بر پرش غلبه کرد و در حال سقوط هستیم!
+                    movementState = MovementState.FALL;
+                }
+
+            }
         }
     }
 
@@ -141,7 +172,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
         }
 
         actionState = ActionState.ATTACK;
-        attackTimer = 0.2f; // مدت زمان انیمیشن حمله
+        attackTimer =0.5f; // مدت زمان انیمیشن حمله
         attackCooldownTimer = 0.4f; // وقفه تا حمله بعدی
     }
 
@@ -232,7 +263,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
         updateCombat(delta);
         updateMovement(delta);
 
-        knightHitBox.set(position.x, position.y, 105,160 );
+        knightHitBox.set(position.x, position.y, 115,160 );
     }
 
     private void updateTimers(float delta) {
@@ -294,19 +325,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
         }
     }
 
-    private void updateAirTransitions() {
-        if (isOnGround()) {
-            if (movementState == MovementState.FALL ||
-                movementState == MovementState.JUMP ||
-                movementState == MovementState.DOUBLE_JUMP) {
-                land();
-            }
-        } else {
-            if (velocity.y <= 0 && actionState != ActionState.DASH) {
-                movementState = MovementState.FALL;
-            }
-        }
-    }
 
     // --- Getters & Setters ---
 

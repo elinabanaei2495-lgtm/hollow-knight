@@ -10,14 +10,19 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Vector3;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
+import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.models.gameModels.entities.livings.enemies.forgottenCrossroadEnemies.Crawlid;
 import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.HuskHornhead;
 import com.workshop.models.gameModels.entities.livings.enemies.greenPathEnemies.Mossfly;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
 import com.workshop.services.MapDataService;
+import com.workshop.views.animationManager.EnemyAnimator;
 import com.workshop.views.animationManager.KnightAnimator;
+import com.workshop.views.animationManager.enums.AnimationMetaData;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class GameView {
 
@@ -29,6 +34,9 @@ public class GameView {
     // تزریق انیماتور شوالیه به لایه‌ی ویو
     private final KnightAnimator knightAnimator;
 
+    private final Map<Enemy, EnemyAnimator> enemyAnimators = new HashMap<>();
+
+
     public GameView(TiledMap map) {
         shapeRenderer = new ShapeRenderer();
         batch = new SpriteBatch();
@@ -37,6 +45,12 @@ public class GameView {
         mapRenderer = new OrthogonalTiledMapRenderer(map);
 
         knightAnimator = new KnightAnimator();
+    }
+
+    public void registerEnemy(Enemy enemy, Map<EnemyState, AnimationMetaData> enemyData) {
+
+        EnemyAnimator animator = new EnemyAnimator(enemyData, 0.1f);
+        enemyAnimators.put(enemy, animator);
     }
 
     // متد رندر نهایی و منطبق با امضای فراخوانی در GameScreen
