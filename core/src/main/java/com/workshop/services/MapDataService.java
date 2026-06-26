@@ -5,121 +5,109 @@ import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.IntArray;
 import com.workshop.models.gameModels.worlds.DoorData;
 import com.workshop.models.gameModels.worlds.SolidBlock;
 import com.workshop.models.gameModels.worlds.SpawnPointData;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class MapDataService {
 
-    private final Array<SolidBlock> solidBlocks;
-    private final Array<SpawnPointData> spawnPoints;
-
-    // ۱. اضافه شدن لیست درهای خروج
-    private final Array<DoorData> exitDoors;
+    private final Array<SolidBlock> solidBlocks = new Array<>();
+    private final Array<SpawnPointData> spawnPoints = new Array<>();
+    private final Array<DoorData> exitDoors = new Array<>();
+    private Vector2 initialKnightSpawn = null;
 
     private int[] backgroundLayers;
     private int[] foregroundLayers;
     private int[] mainLayers;
+    private final TiledMap tiledMap;
 
     public MapDataService(TiledMap tiledMap) {
-        this.solidBlocks = new Array<>();
-        this.spawnPoints = new Array<>();
+        this.tiledMap = tiledMap;
 
-        // ۲. مقداردهی اولیه لیست درها
-        this.exitDoors = new Array<>();
+        // دیکشنری موقت برای دوختن نقاط فرود به درها
+        Map<String, Vector2> tempDoorPoints = new HashMap<>();
 
-        extractSolidBlocks(tiledMap);
-        extractSpawnPoints(tiledMap);
+        extractPoints(tiledMap, tempDoorPoints);
+        extractRectangles(tiledMap, tempDoorPoints);
 
-        // ۳. صدا زدن متد استخراج درها
-        extractExitDoors(tiledMap);
-
+        // فراخوانی متد دسته‌بندی لایه‌ها
         categorizeGraphicLayers(tiledMap);
     }
 
-    private void extractExitDoors(TiledMap tiledMap) {
-        // فرض می‌کنیم درها رو هم تو همون لایه Objects قرار دادی
+    private void extractPoints(TiledMap tiledMap, Map<String, Vector2> tempDoorPoints) {
         MapLayer layer = tiledMap.getLayers().get("Objects");
         if (layer == null) return;
 
         for (MapObject object : layer.getObjects()) {
-
-            // بررسی می‌کنیم که آبجکت حتماً مستطیل باشه و کلید targetRoomId رو داشته باشه
-            if (object instanceof RectangleMapObject && object.getProperties().containsKey("targetRoomId")) {
-
-                Rectangle rect = ((RectangleMapObject) object).getRectangle();
-
-                // ۱. خوندن اسم اتاقِ مقصد (اجباری)
-                String targetRoomId = object.getProperties().get("targetRoomId", String.class);
-
-                // ۲. خوندن نام دنیای مقصد (اختیاری)
-                // اگر این متغیر تو Tiled تنظیم نشده باشه، مقدارش null می‌مونه
-                // که یعنی جابه‌جایی فقط داخل همین دنیای فعلیه
-                String targetWorldName = null;
-                if (object.getProperties().containsKey("targetWorldName")) {
-                    targetWorldName = object.getProperties().get("targetWorldName", String.class);
-                }
-
-                // ۳. خوندن مختصات ورود در اتاق جدید
-                // اگر یادت رفت تو Tiled مقدار بدی، دیفالت ۰ در نظر می‌گیره تا بازی کرش نکنه
-                float targetSpawnX = 0f;
-                if (object.getProperties().containsKey("targetSpawnX")) {
-                    targetSpawnX = object.getProperties().get("targetSpawnX", Float.class);
-                }
-
-                float targetSpawnY = 0f;
-                if (object.getProperties().containsKey("targetSpawnY")) {
-                    targetSpawnY = object.getProperties().get("targetSpawnY", Float.class);
-                }
-
-                // ساختن آبجکت DoorData با فرمت جدید و اضافه کردن به لیست درها
-                exitDoors.add(new DoorData(
-                    rect.x, rect.y, rect.width, rect.height,
-                    targetWorldName, targetRoomId, targetSpawnX, targetSpawnY
-                ));
-            }
-        }
-    }
-
-    private void extractSpawnPoints(TiledMap tiledMap) {
-        MapLayer layer = tiledMap.getLayers().get("Objects");
-        if (layer == null) return;
-
-        for (MapObject object : layer.getObjects()) {
-            if (object.getProperties().containsKey("creatureToSpawn")) {
-                String creatureType = object.getProperties().get("creatureToSpawn", String.class);
+            if (!(object instanceof RectangleMapObject) && object.getProperties().containsKey("type")) {
+                String type = object.getProperties().get("type", String.class);
                 float x = object.getProperties().get("x", Float.class);
                 float y = object.getProperties().get("y", Float.class);
-                spawnPoints.add(new SpawnPointData(x, y, creatureType));
+
+                if ("spawningPoint".equals(type)) {
+                    String creatureType = object.getProperties().get("creatureToSpawn", String.class);
+                    if ("HollowKnightStart".equals(creatureType)) {
+                        initialKnightSpawn = new Vector2(x, y);
+                    } else {
+                        spawnPoints.add(new SpawnPointData(x, y, creatureType));
+                    }
+                }
+                else if ("doorPoint".equals(type)) {
+                    String doorName = object.getProperties().get("doorName", String.class);
+                    tempDoorPoints.put(doorName, new Vector2(x, y));
+                }
             }
         }
     }
 
-    private void extractSolidBlocks(TiledMap tiledMap) {
+    private void extractRectangles(TiledMap tiledMap, Map<String, Vector2> tempDoorPoints) {
         MapLayer layer = tiledMap.getLayers().get("Objects");
         if (layer == null) return;
 
         for (MapObject object : layer.getObjects()) {
-            // برای اینکه درهای خروج رو به اشتباه به عنوان دیوار (SolidBlock) نشناسه،
-            // شرط گذاشتیم که فقط اونایی دیوارن که targetRoomId "نداشته" باشن
-            if (object instanceof RectangleMapObject && !object.getProperties().containsKey("targetRoomId")) {
+            if (object instanceof RectangleMapObject && object.getProperties().containsKey("type")) {
+                String type = object.getProperties().get("type", String.class);
                 Rectangle rect = ((RectangleMapObject) object).getRectangle();
 
-                boolean isDeadly = false;
-                if (object.getProperties().containsKey("deadly")) {
-                    isDeadly = object.getProperties().get("deadly", Boolean.class);
-                }
-
-                // اگر property خاصی به اسم isSpawnPoint نداره، پس دیواره
-                if (!object.getProperties().containsKey("creatureToSpawn")) {
+                if ("solid".equals(type)) {
+                    boolean isDeadly = object.getProperties().containsKey("deadly") ?
+                        object.getProperties().get("deadly", Boolean.class) : false;
                     solidBlocks.add(new SolidBlock(rect.x, rect.y, rect.width, rect.height, isDeadly));
+                }
+                else if ("door".equals(type)) {
+                    String name = object.getProperties().get("name", String.class);
+                    String targetRoomId = object.getProperties().get("targetRoomId", String.class);
+                    String targetWorldName = object.getProperties().containsKey("targetWorldName") ?
+                        object.getProperties().get("targetWorldName", String.class) : null;
+                    String targetDoorName = object.getProperties().containsKey("targetDoorName") ?
+                        object.getProperties().get("targetDoorName", String.class) : null;
+
+                    // وصل کردن مختصات پادری به خود در
+                    Vector2 doorSpawnPoint = tempDoorPoints.get(name);
+                    if (doorSpawnPoint == null) {
+                        System.err.println("هشدار: doorPoint برای دری با نام " + name + " پیدا نشد!");
+                        doorSpawnPoint = new Vector2(0, 0);
+                    }
+
+                    exitDoors.add(new DoorData(
+                        rect.x, rect.y, rect.width, rect.height,
+                        name, targetWorldName, targetRoomId, targetDoorName,
+                        doorSpawnPoint
+                    ));
                 }
             }
         }
     }
 
+    // ==========================================
+    // متد جا افتاده: دسته‌بندی لایه‌های گرافیکی
+    // ==========================================
     private void categorizeGraphicLayers(TiledMap tiledMap) {
         IntArray bgIndices = new IntArray();
         IntArray fgIndices = new IntArray();
@@ -128,6 +116,7 @@ public class MapDataService {
         for (int i = 0; i < tiledMap.getLayers().getCount(); i++) {
             String layerName = tiledMap.getLayers().get(i).getName();
 
+            // لایه Objects فقط دیتای منطقی است و نباید رندر شود
             if (layerName.equals("Objects")) continue;
 
             if (layerName.startsWith("Foreground")) {
@@ -135,6 +124,7 @@ public class MapDataService {
             } else if (layerName.startsWith("Main")) {
                 mainIndices.add(i);
             } else {
+                // هر لایه دیگری غیر از فورگراند و مین، پس‌زمینه محسوب می‌شود
                 bgIndices.add(i);
             }
         }
@@ -145,13 +135,22 @@ public class MapDataService {
     }
 
     // --- Getter ها ---
+    public DoorData getDoorByName(String doorName) {
+        for (DoorData door : exitDoors) {
+            if (door.name != null && door.name.equals(doorName)) {
+                return door;
+            }
+        }
+        return null;
+    }
+
     public Array<SolidBlock> getSolidBlocks() { return solidBlocks; }
     public Array<SpawnPointData> getSpawnPoints() { return spawnPoints; }
-
-    // ۵. Getter برای درهای خروج
     public Array<DoorData> getExitDoors() { return exitDoors; }
+    public Vector2 getInitialKnightSpawn() { return initialKnightSpawn; }
 
     public int[] getBackgroundLayers() { return backgroundLayers; }
     public int[] getForegroundLayers() { return foregroundLayers; }
     public int[] getMainLayers() { return mainLayers; }
+    public TiledMap getTiledMap() { return tiledMap; }
 }

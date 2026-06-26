@@ -5,5 +5,6 @@ public enum EnemyState {
     MOVING_TOWARD_KNIGHT,
     ATTACKING,
     DEAD,
+    DYING,
     HIT,
 }

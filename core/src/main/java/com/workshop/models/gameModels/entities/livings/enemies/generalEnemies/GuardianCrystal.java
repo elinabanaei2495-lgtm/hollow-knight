@@ -164,14 +164,12 @@ public class GuardianCrystal extends GroundEnemy {
 
     @Override
     public void takeDamage(int damage) {
-        if (state == EnemyState.DEAD) return;
+        if (state == EnemyState.DEAD || state == EnemyState.DYING) return;
 
         decreaseHp(damage);
 
         if (getHp() <= 0) {
-            state = EnemyState.DEAD;
-            velocity.set(0, 0);
-
+            startDying();
             isAiming = false;
             isFiring = false;
             laserHitBox.set(0, 0, 0, 0);

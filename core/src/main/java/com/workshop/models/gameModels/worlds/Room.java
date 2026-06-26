@@ -56,9 +56,6 @@ public class Room {
 
         for (SpawnPointData spawnData : mapDataService.getSpawnPoints()) {
             switch (spawnData.creatureType) {
-                case "HollowKnight":
-                    knight.getPosition().set(spawnData.position);
-                    break;
                 case "Crawlid":
                     activeEnemies.add(new Crawlid(spawnData.position));
                     break;

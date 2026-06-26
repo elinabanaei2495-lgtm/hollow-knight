@@ -5,24 +5,25 @@ import com.badlogic.gdx.math.Vector2;
 import com.workshop.models.gameModels.entities.Moveable;
 import com.workshop.models.gameModels.entities.livings.CombatLiving;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
-import com.workshop.models.gameModels.worlds.Room;
 
 public abstract class Enemy extends CombatLiving implements Moveable {
 
     protected EnemyState state = EnemyState.NORMAL_MOVING;
     protected Vector2 velocity = new Vector2();
-    private Room room;
+    protected Rectangle enemyHitBox;
 
-    protected Rectangle enemyHitBox = new Rectangle(position.x, position.y, 30, 40);
+    protected float dyingTimer = 0f;
+    protected float dyingDuration = 0.5f;
 
-    public Enemy(int firstHp, Vector2 position,Room room) {
+    // حذف وابستگی به Room در کانستراکتور (معماری تمیزتر)
+    public Enemy(int firstHp, Vector2 position) {
         super(firstHp, position);
-        this.room=room;
+        this.enemyHitBox = new Rectangle(position.x, position.y, 30, 40);
     }
 
     @Override
     public void attack() {
-        if (state == EnemyState.HIT || state == EnemyState.DEAD) {
+        if (state == EnemyState.HIT || state == EnemyState.DEAD || state == EnemyState.DYING) {
             return;
         }
         state = EnemyState.ATTACKING;
@@ -44,18 +45,26 @@ public abstract class Enemy extends CombatLiving implements Moveable {
 
     @Override
     public void takeDamage(int damage) {
-        if (state == EnemyState.HIT || state == EnemyState.DEAD) return;
+        // اگر در حال مرگ هست، دیگه دمیج جدید نخوره
+        if (state == EnemyState.HIT || state == EnemyState.DEAD || state == EnemyState.DYING) return;
 
         decreaseHp(damage);
+
         if (getHp() <= 0) {
-            state = EnemyState.DEAD;
-            velocity.set(0, 0);
+            startDying(); // آغاز فرآیند مرگ به جای مرگِ درجا
             return;
         }
 
         state = EnemyState.HIT;
         hitTimer = 0.4f;
         hasHitted();
+    }
+
+    // متد جدید و سراسری برای شروع مرگ
+    protected void startDying() {
+        state = EnemyState.DYING;
+        velocity.set(0, 0); // توقف کامل حرکت
+        dyingTimer = dyingDuration;
     }
 
     @Override
@@ -67,14 +76,29 @@ public abstract class Enemy extends CombatLiving implements Moveable {
         }
     }
 
+    // این متد نهایی (final) است تا منطقِ اصلی آپدیت در کل دشمنان یکپارچه بماند
     public final void update(float delta) {
         if (state == EnemyState.DEAD) return;
 
+        // اگر در حال مرگ است، فقط تایمرِ مرگ را آپدیت کن و از متد خارج شو
+        if (state == EnemyState.DYING) {
+            updateDying(delta);
+            return;
+        }
+
+        // این دو خط فقط زمانی اجرا میشن که دشمن زنده باشه و در حال مرگ نباشه
         enemyAI(delta);
         updateCombat(delta);
 
-        // آپدیت کردن جایگاه هیت‌باکس با موقعیت جدیدی که PhysicsService در فریم قبل به ما داده است
         enemyHitBox.set(position.x, position.y, 30, 40);
+    }
+
+    // متد جدید برای هندل کردن زمان مرگ
+    protected void updateDying(float delta) {
+        dyingTimer -= delta;
+        if (dyingTimer <= 0f) {
+            state = EnemyState.DEAD; // مرگ قطعی! حالا GraveyardService جنازه رو جمع می‌کنه
+        }
     }
 
     @Override
@@ -83,7 +107,8 @@ public abstract class Enemy extends CombatLiving implements Moveable {
     }
 
     public void collideWithKnight(Vector2 knightPosition) {
-        if (state == EnemyState.HIT || state == EnemyState.DEAD || state == EnemyState.ATTACKING) {
+        // دشمنِ در حال مرگ نباید به شوالیه دمیج بزنه!
+        if (state == EnemyState.HIT || state == EnemyState.DEAD || state == EnemyState.ATTACKING || state == EnemyState.DYING) {
             return;
         }
         state = EnemyState.ATTACKING;
@@ -102,15 +127,10 @@ public abstract class Enemy extends CombatLiving implements Moveable {
     public Vector2 getVelocity() { return velocity; }
     public EnemyState getState() { return state; }
 
-    public void die (){
-        hp=0;
-        state= EnemyState.DEAD;
-        room.getDeadCorpses().add(this);
-    }
-
+    // متد reAlive برای زنده شدن مجدد در سرویس قبرستان
     public void reAlive(){
-        hp= firstHp;
-        state=EnemyState.NORMAL_MOVING;
+        this.hp = firstHp;
+        this.state = EnemyState.NORMAL_MOVING;
+        this.dyingTimer = 0f;
     }
-
 }

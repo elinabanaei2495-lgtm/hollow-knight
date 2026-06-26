@@ -49,7 +49,7 @@ public class World {
             // ۳. خبر دادن به کلاس مرکزی Game که اتاقِ اصلیِ بازی عوض شده است
             // (این خط بسیار مهم است تا متد آپدیتِ کلاس Game بداند حالا باید کدام اتاق را پردازش کند)
             Game.getInstance().setCurrRoom(this.currentRoom);
-            this.currentRoom.getGraveyardService().respawnAll();
+            this.currentRoom.getGraveyardService().respawnAll(currentRoom.getActiveEnemies());
 
             // ۴. در آینده اگر سیستم رسپاون دشمنان (مثل EnemyManager) را برای
             // بازگشت به اتاق‌های قبلی ساختی، متد زنده کردن جنازه‌ها را اینجا صدا بزن:

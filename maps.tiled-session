@@ -19,19 +19,19 @@
             "expandedObjectLayers": [
                 12
             ],
-            "scale": 0.33,
+            "scale": 0.5,
             "selectedLayer": 8,
             "viewCenter": {
-                "x": 4727.272727272727,
-                "y": 528.7878787878788
+                "x": 4692,
+                "y": 297
             }
         },
         "assets/tileMaps/roomOneOfCrossRoads.tmx": {
-            "scale": 0.25,
+            "scale": 0.125,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 2872,
-                "y": 662
+                "x": 6328,
+                "y": 1252
             }
         },
         "assets/tileMaps/roomOneOfGreenPath.tmj": {
@@ -124,7 +124,7 @@
             "scaleInDock": 1
         },
         "assets/tileSets/collapse_chunk3.tsx": {
-            "scaleInDock": 3
+            "scaleInDock": 0.5
         },
         "assets/tileSets/collapser_long.tsx": {
             "scaleInDock": 0.75
@@ -197,11 +197,11 @@
         },
         "assets/tileSets/fung_plat_float_03.tsx": {
             "dynamicWrapping": false,
-            "scaleInDock": 1
+            "scaleInDock": 0.5
         },
         "assets/tileSets/fung_plat_float_05.tsx": {
             "dynamicWrapping": false,
-            "scaleInDock": 1.5
+            "scaleInDock": 1
         },
         "assets/tileSets/fung_plat_float_06.tsx": {
             "dynamicWrapping": false,
@@ -347,6 +347,9 @@
         "assets/tileSets/slug_floor.tsx": {
             "scaleInDock": 2
         },
+        "assets/tileSets/spikes_still.tsx": {
+            "scaleInDock": 1
+        },
         "assets/tileSets/summit beam.tsx": {
             "scaleInDock": 1
         },
@@ -377,7 +380,7 @@
             }
         }
     },
-    "last.imagePath": "C:/Users/USER/Desktop/hollow knight/project/assets/Architecture & Environment/Area specfic architecture/White Palace",
+    "last.imagePath": "C:/Users/USER/Desktop/hollow knight/project/assets/Architecture & Environment/Spikes & thorns",
     "map.height": 160,
     "map.lastUsedFormat": "tmx",
     "map.tileHeight": 8,

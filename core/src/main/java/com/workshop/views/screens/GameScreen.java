@@ -2,12 +2,9 @@ package com.workshop.views.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.maps.tiled.TiledMap;
-import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.workshop.controllers.GameController;
 import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.worlds.Room;
-import com.workshop.services.MapDataService;
 import com.workshop.views.GameView;
 import com.workshop.views.inputHandlers.GameInputHandler;
 
@@ -16,21 +13,16 @@ public class GameScreen implements Screen {
     private Game gameModel;
     private GameController gameController;
     private GameView gameView;
-    private TiledMap map;
 
     @Override
     public void show() {
-        // ۱. ساخت مدل (دنیای بازی)
+        // ۱. دریافت مدل (دنیای بازی که در پس‌زمینه لود و آماده شده است)
         gameModel = Game.getInstance();
-        map = new TmxMapLoader().load("assets/tileMaps/roomOneOfGreenPath.tmx");
-        MapDataService mapDataService = new MapDataService(map);
-        Room testRoom = new Room(mapDataService);
-        gameModel.setCurrRoom(testRoom);
 
-        // ۲. ساخت ویو (نقاشِ مستقل)
-        gameView = new GameView(map);
+        // ۲. ساخت ویو (دیگر مپ را در کانستراکتور نمی‌گیرد، چون مپ مدام عوض می‌شود)
+        gameView = new GameView();
 
-        // ۳. ساخت کنترلر (فقط به مدل دسترسی دارد)
+        // ۳. ساخت کنترلر
         gameController = new GameController(gameModel);
 
         // ۴. معرفی کنترلر کیبورد
@@ -40,18 +32,17 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-
-        // مرحله اول: کنترلر، منطق ریاضی و فیزیک رو یک قدم ببر جلو
+        // مرحله اول: آپدیت منطق ریاضی و فیزیک
         gameController.update(delta);
 
-        // مرحله دوم: ویو، وضعیت فعلی مدل رو روی صفحه نقاشی کن
-        // (ویو وقتی صدا زده میشه که محاسبات به طور کامل تمام شده)
-        if (gameModel.getCurrRoom() != null) {
+        // مرحله دوم: نقاشی کردن اتاق فعلی
+        Room currRoom = gameModel.getCurrRoom();
+        if (currRoom != null) {
+            // کل آبجکت روم رو پاس می‌دیم تا ویو به زنده‌ها، مرده‌ها و مپ دسترسی داشته باشه
             gameView.render(
                 gameModel.getHollowKnight(),
-                gameModel.getCurrRoom().getEnemies(),
-                gameModel.getCurrRoom().getMapDataService(),
-                delta // ارسال دلتا برای آپدیت فریم‌های انیمیشن که بعداً اضافه می‌کنی
+                currRoom,
+                delta
             );
         }
     }
@@ -65,6 +56,5 @@ public class GameScreen implements Screen {
     @Override
     public void dispose() {
         gameView.dispose();
-        if (map != null) map.dispose();
     }
 }
