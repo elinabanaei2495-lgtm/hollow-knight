@@ -52,7 +52,7 @@ public class MapDataService {
 
                 if ("spawningPoint".equals(type)) {
                     String creatureType = object.getProperties().get("creatureToSpawn", String.class);
-                    if ("HollowKnightStart".equals(creatureType)) {
+                    if ("HollowKnight".equals(creatureType)) {
                         initialKnightSpawn = new Vector2(x, y);
                     } else {
                         spawnPoints.add(new SpawnPointData(x, y, creatureType));

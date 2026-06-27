@@ -10,6 +10,10 @@ public abstract class GroundEnemy extends Enemy {
     protected float speed = 200f;
     protected Direction currentDirection = Direction.RIGHT;
 
+    // ۱. متغیرهای جدید برای تنظیم پرتاب به عقب (مقادیر پیش‌فرض برای دشمنان عادی مثل Crawlid)
+    protected float collisionKnockback = 100f;
+    protected float damageKnockback = 150f;
+
     public GroundEnemy(int firstHp, Vector2 position) {
         super(firstHp, position);
     }
@@ -23,10 +27,11 @@ public abstract class GroundEnemy extends Enemy {
 
         if (state != EnemyState.ATTACKING) return;
 
+        // ۲. استفاده از متغیر به جای عدد ثابت
         if (this.position.x > knightPosition.x) {
-            velocity.x = 100f;
+            velocity.x = collisionKnockback;
         } else {
-            velocity.x = -100f;
+            velocity.x = -collisionKnockback;
         }
     }
 
@@ -39,7 +44,6 @@ public abstract class GroundEnemy extends Enemy {
     protected void enemyAI(float delta) {
         if (state == EnemyState.DEAD || state == EnemyState.HIT) return;
 
-        // هوش مصنوعی خواندن فیزیک محیط: دور زدن در صورت برخورد با دیوار
         if (currentDirection == Direction.RIGHT && activePhysicStates.contains(PhysicState.WALL_RIGHT)) {
             reverseDirection();
         } else if (currentDirection == Direction.LEFT && activePhysicStates.contains(PhysicState.WALL_LEFT)) {
@@ -61,11 +65,11 @@ public abstract class GroundEnemy extends Enemy {
 
     @Override
     public void hasHitted() {
-        float knockbackForce = 150f;
+        // ۳. استفاده از متغیر به جای عدد ثابت
         if (currentDirection == Direction.RIGHT) {
-            velocity.x = -knockbackForce;
+            velocity.x = -damageKnockback;
         } else {
-            velocity.x = knockbackForce;
+            velocity.x = damageKnockback;
         }
         state = EnemyState.HIT;
     }

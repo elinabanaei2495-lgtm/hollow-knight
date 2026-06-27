@@ -40,7 +40,7 @@ public class Mossfly extends FlyingEnemy {
 
         // ۲. واکنش به دیوار و سقف (فراخوانی متد جدید کلاس پدر)
         if (handleEnvironmentBounce(delta)) {
-            return; // اگر در حال دفع شدن از دیوار است، بقیه منطق‌ها را نادیده بگیر
+            return;
         }
 
         // ۳. منطق عادی ماس‌فلای
@@ -51,10 +51,16 @@ public class Mossfly extends FlyingEnemy {
             }
         }
         else if (state == EnemyState.MOVING_TOWARD_KNIGHT) {
-            // فقط وقتی تایمر کنده شدن از زمین تمام شد تعقیب را شروع کن
-            if (takeOffTimer <= 0 && knightPosition != null) {
+
+            // 🌟 راه حل: چک کردن اینکه آیا شوالیه فرار کرده و دور شده است؟
+            if (hasLostKnight()) {
+                state = EnemyState.NORMAL_MOVING; // بی‌خیال شو و برگرد به حالت عادی
+            }
+            // اگر هنوز شوالیه در محدوده است، تعقیب را ادامه بده
+            else if (takeOffTimer <= 0 && knightPosition != null) {
                 chaseKnight();
             }
+
         }
     }
 

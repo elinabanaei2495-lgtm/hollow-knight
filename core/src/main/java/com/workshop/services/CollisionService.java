@@ -36,13 +36,13 @@ public class CollisionService {
             checkKnightAttackWithBoss(falseKnight);
         }
         if (activeProjectiles != null && !activeProjectiles.isEmpty()) {
-            checkProjectiles(activeProjectiles,room.getEnemies(),falseKnight);
+            checkProjectiles(activeProjectiles,room.getActiveEnemies(),falseKnight);
         }
     }
 
 
     private void checkKnightWithEnemies() {
-        List<Enemy> enemies = room.getEnemies();
+        List<Enemy> enemies = room.getActiveEnemies();
 
         for (Enemy enemy : enemies) {
 
@@ -63,11 +63,11 @@ public class CollisionService {
             return;
         }
 
-        List<Enemy> enemies = room.getEnemies();
+        List<Enemy> enemies = room.getActiveEnemies();
 
         // ساخت هیت‌باکس فرضی برای شمشیر بر اساس جهت نگاه شوالیه
         Rectangle attackHitbox = new Rectangle();
-        float attackRange = 40f;
+        float attackRange = 60f;
 
         if (knight.getDirection() == Direction.RIGHT) {
             attackHitbox.set(knight.getPosition().x + 30, knight.getPosition().y, attackRange, 40);

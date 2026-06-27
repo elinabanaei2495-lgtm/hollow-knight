@@ -41,7 +41,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private float knockbackTimer = 0f;
     private float deathTimer = 0f;
 
-    private Rectangle knightHitBox = new Rectangle(position.x, position.y, 115, 160);
+    private Rectangle knightHitBox = new Rectangle(position.x, position.y, 125, 160);
 
     private HollowKnight(Vector2 position) {
         super(5, position);
@@ -191,6 +191,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
     public void takeDamage(int damage) {
         if (actionState == ActionState.HIT || actionState == ActionState.DEAD) return;
 
+        System.out.println(hp);
         decreaseHp(damage);
         if (getHp() <= 0) {
             die();
@@ -201,16 +202,16 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     public void hasHitted() {
         actionState = ActionState.HIT;
-        hitTimer = 0.5f; // گیج بودن
+        hitTimer = 0.2f; // گیج بودن
         knockbackTimer = 0.25f; // زمان پرت شدن روی هوا
 
-        float knockbackForce = 250f;
+        float knockbackForce = 450f;
         if (direction == Direction.RIGHT) {
             velocity.x = -knockbackForce;
         } else {
             velocity.x = knockbackForce;
         }
-        velocity.y = 300f; // پرت شدن رو به بالا
+        velocity.y = 400f; // پرت شدن رو به بالا
 
         movementState = MovementState.JUMP;
     }
@@ -263,7 +264,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
         updateCombat(delta);
         updateMovement(delta);
 
-        knightHitBox.set(position.x, position.y, 115,160 );
+        knightHitBox.set(position.x, position.y, 125,160 );
     }
 
     private void updateTimers(float delta) {

@@ -1,11 +1,11 @@
 package com.workshop.views.animationManager.enums;
 
 public enum CrawlidAnimationData implements AnimationMetaData{
-    NORMAL_MOVING("assets/animations/Crawlid/Walk",4,4,1),
-    MOVING_TOWARD_KNIGHT("assets/animations/Crawlid/Walk",4,4,1),
-    ATTACKING("assets/animations/Crawlid/Walk",4,4,1),
-    DEAD("assets/animations/Crawlid/Death Land",2,2,1),
-    HIT("assets/animations/Crawlid/Walk",4,4,1);
+    NORMAL_MOVING("assets/animations/Crawlid/Walk.png",4,4,1),
+    MOVING_TOWARD_KNIGHT("assets/animations/Crawlid/Walk.png",4,4,1),
+    ATTACKING("assets/animations/Crawlid/Walk.png",4,4,1),
+    DEAD("assets/animations/Crawlid/Death Land.png",2,2,1),
+    HIT("assets/animations/Crawlid/Walk.png",4,4,1);
 
     private final String filePath;
     private final int frameCount;

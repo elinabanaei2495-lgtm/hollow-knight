@@ -18,7 +18,8 @@ public abstract class Enemy extends CombatLiving implements Moveable {
     // حذف وابستگی به Room در کانستراکتور (معماری تمیزتر)
     public Enemy(int firstHp, Vector2 position) {
         super(firstHp, position);
-        this.enemyHitBox = new Rectangle(position.x, position.y, 30, 40);
+        // یک سایز پیش‌فرض. هر کلاس فرزند (مثل Crawlid) می‌تواند در سازنده‌اش این سایز را تغییر دهد
+        this.enemyHitBox = new Rectangle(position.x, position.y, 150, 70);
     }
 
     @Override
@@ -90,7 +91,9 @@ public abstract class Enemy extends CombatLiving implements Moveable {
         enemyAI(delta);
         updateCombat(delta);
 
-        enemyHitBox.set(position.x, position.y, 30, 40);
+        // 🌟 اصلاح بسیار مهم:
+        // فقط مختصات آپدیت می‌شود تا عرض و ارتفاعی که در فرزندان تنظیم کردیم دست‌نخورده بماند
+        enemyHitBox.setPosition(position.x, position.y);
     }
 
     // متد جدید برای هندل کردن زمان مرگ

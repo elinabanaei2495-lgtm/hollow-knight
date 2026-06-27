@@ -21,25 +21,23 @@ import java.util.List;
 
 public class Room {
 
-    // --- سرویس‌ها ---
-    private CollisionService collisionService; // مقداردهی تنبل (Lazy) برای جلوگیری از کرش جاوا
+    private CollisionService collisionService;
     private final PhysicsService physicsService;
     private final TriggerService triggerService;
     private final GraveyardService graveyardService;
     private final MapDataService mapDataService;
 
-    // --- متغیرهای منطقی ---
     private World parentWorld;
     private FalseKnight falseKnight;
 
-    // روم، مالکِ اصلی تمام موجودات زنده و پرتابه‌های داخل خودش است
     private final ArrayList<Projectile> activeProjectiles = new ArrayList<>();
     private final List<Enemy> activeEnemies = new ArrayList<>();
 
+    // متغیر جلوگیری از ورود مجدد ناخواسته به در
+    private float doorCooldown = 0f;
+
     public Room(MapDataService mapDataService) {
         this.mapDataService = mapDataService;
-
-        // مقداردهی سرویس‌های مستقل در زمان تولد روم
         this.physicsService = new PhysicsService();
         this.triggerService = new TriggerService();
         this.graveyardService = new GraveyardService();
@@ -52,8 +50,7 @@ public class Room {
     }
 
     private void spawnEntities() {
-        HollowKnight knight = Game.getInstance().getHollowKnight();
-
+        // شوالیه دیگر اینجا اسپاون نمی‌شود. فقط دشمنان!
         for (SpawnPointData spawnData : mapDataService.getSpawnPoints()) {
             switch (spawnData.creatureType) {
                 case "Crawlid":
@@ -72,15 +69,17 @@ public class Room {
         }
     }
 
+    public void resetDoorCooldown() {
+        this.doorCooldown = 0.5f;
+    }
+
     public void update(float delta) {
         HollowKnight knight = Game.getInstance().getHollowKnight();
 
-        // مقداردهی در اولین فریم برای دسترسی امن به نمونه شوالیه
         if (collisionService == null) {
             collisionService = new CollisionService(knight, this);
         }
 
-        // ۱. آپدیت منطق و انیمیشن شوالیه و دشمنان
         knight.update(delta);
         updateEnemiesLogic(delta, knight);
 
@@ -89,20 +88,18 @@ public class Room {
         }
         updateProjectiles(delta);
 
-        // ۲. اعمال برخوردهای سخت و جاذبه (دیوارها و سقف)
         applyWorldPhysics(delta, knight);
-
-        // ۳. بررسی برخوردهای نرمِ مبارزاتی (شمشیر، آسیب و سپر)
         collisionService.update(delta);
-
-        // ۴. جمع‌آوری جنازه‌ها توسط سرویس قبرستان
         graveyardService.collectCorpses(this.activeEnemies);
 
-        // ۵. بررسی تریگرهای محیطی (مثل رفتن به اتاق یا دنیای بعدی)
-        checkEnvironmentTriggers(knight);
+        // مدیریت تایمر درها برای جلوگیری از افتادن در لوپ
+        if (doorCooldown > 0) {
+            doorCooldown -= delta;
+        } else {
+            checkEnvironmentTriggers(knight);
+        }
     }
 
-    // متدی که کلاس World هنگام ورود مجدد شوالیه به این اتاق صدا می‌زند
     public void respawnRoomEnemies() {
         graveyardService.respawnAll(this.activeEnemies);
     }
@@ -113,16 +110,15 @@ public class Room {
         DoorData hitDoor = triggerService.checkDoorTriggers(knight, mapDataService.getExitDoors());
 
         if (hitDoor != null) {
-            // بررسی می‌کنیم که آیا این در ما را به یک دنیای کاملاً جدید می‌برد؟
+            // پاس دادن targetDoorName برای تعیین دقیق نقطه‌ی فرود
             if (hitDoor.targetWorldName != null && !hitDoor.targetWorldName.equals(parentWorld.getWorldName())) {
                 Game.getInstance().transitionToDifferentWorld(
                     hitDoor.targetWorldName,
                     hitDoor.targetRoomId,
-                    hitDoor.targetSpawnPoint
+                    hitDoor.targetDoorName
                 );
             } else {
-                // جابه‌جایی درون همین دنیای فعلی
-                parentWorld.transitionToRoom(hitDoor.targetRoomId, hitDoor.targetSpawnPoint);
+                parentWorld.transitionToRoom(hitDoor.targetRoomId, hitDoor.targetDoorName);
             }
         }
     }
@@ -142,37 +138,22 @@ public class Room {
     private void applyWorldPhysics(float delta, HollowKnight knight) {
         boolean applyKnightGravity = (knight.getActionState() != ActionState.DASH);
         physicsService.applyPhysics(
-            knight.getPosition(),
-            knight.getVelocity(),
-            knight.getKnightHitBox(),
-            knight,
-            mapDataService.getSolidBlocks(),
-            delta,
-            applyKnightGravity
+            knight.getPosition(), knight.getVelocity(), knight.getKnightHitBox(),
+            knight, mapDataService.getSolidBlocks(), delta, applyKnightGravity
         );
 
         for (Enemy enemy : activeEnemies) {
             boolean applyEnemyGravity = !(enemy instanceof FlyingEnemy);
             physicsService.applyPhysics(
-                enemy.getPosition(),
-                enemy.getVelocity(),
-                enemy.getEnemyHitBox(),
-                enemy,
-                mapDataService.getSolidBlocks(),
-                delta,
-                applyEnemyGravity
+                enemy.getPosition(), enemy.getVelocity(), enemy.getEnemyHitBox(),
+                enemy, mapDataService.getSolidBlocks(), delta, applyEnemyGravity
             );
         }
 
         if (falseKnight != null) {
             physicsService.applyPhysics(
-                falseKnight.getPosition(),
-                falseKnight.getVelocity(),
-                falseKnight.getBodyHitBox(),
-                falseKnight,
-                mapDataService.getSolidBlocks(),
-                delta,
-                true
+                falseKnight.getPosition(), falseKnight.getVelocity(), falseKnight.getBodyHitBox(),
+                falseKnight, mapDataService.getSolidBlocks(), delta, true
             );
         }
     }
@@ -193,7 +174,6 @@ public class Room {
         }
     }
 
-    // --- Getters ---
     public List<Enemy> getActiveEnemies() { return activeEnemies; }
     public FalseKnight getFalseKnight() { return falseKnight; }
     public CollisionService getCollisionService() { return collisionService; }

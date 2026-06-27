@@ -11,12 +11,18 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Vector3;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
+import com.workshop.models.gameModels.entities.livings.enemies.forgottenCrossroadEnemies.Crawlid;
+import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.HuskHornhead;
+import com.workshop.models.gameModels.entities.livings.enemies.greenPathEnemies.Mossfly;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
 import com.workshop.models.gameModels.worlds.Room;
 import com.workshop.services.MapDataService;
 import com.workshop.views.animationManager.EnemyAnimator;
 import com.workshop.views.animationManager.KnightAnimator;
 import com.workshop.views.animationManager.enums.AnimationMetaData;
+import com.workshop.views.animationManager.enums.CrawlidAnimationData;
+import com.workshop.views.animationManager.enums.HuskHornHeadAnimationData;
+import com.workshop.views.animationManager.enums.MossflyAnimationData;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -45,6 +51,47 @@ public class GameView {
     public void registerEnemy(Enemy enemy, Map<EnemyState, AnimationMetaData> enemyData) {
         EnemyAnimator animator = new EnemyAnimator(enemyData, 0.1f);
         enemyAnimators.put(enemy, animator);
+    }
+
+    // این متد رو داخل GameView اضافه کن
+    private void autoRegisterEnemy(Enemy enemy) {
+        Map<EnemyState, AnimationMetaData> animData = new HashMap<>();
+
+        if (enemy instanceof Crawlid) {
+            animData.put(EnemyState.NORMAL_MOVING, CrawlidAnimationData.NORMAL_MOVING);
+            animData.put(EnemyState.MOVING_TOWARD_KNIGHT, CrawlidAnimationData.MOVING_TOWARD_KNIGHT);
+            animData.put(EnemyState.ATTACKING, CrawlidAnimationData.ATTACKING);
+            animData.put(EnemyState.HIT, CrawlidAnimationData.HIT);
+
+            // هم در حال مرگ و هم جسدِ روی زمین از یک انیمیشن استفاده می‌کنند
+            animData.put(EnemyState.DYING, CrawlidAnimationData.DEAD);
+            animData.put(EnemyState.DEAD, CrawlidAnimationData.DEAD);
+        }
+        else if (enemy instanceof HuskHornhead) {
+            animData.put(EnemyState.NORMAL_MOVING, HuskHornHeadAnimationData.NORMAL_MOVING);
+            animData.put(EnemyState.MOVING_TOWARD_KNIGHT, HuskHornHeadAnimationData.MOVING_TOWARD_KNIGHT);
+            animData.put(EnemyState.ATTACKING,HuskHornHeadAnimationData.ATTACKING);
+            animData.put(EnemyState.HIT, HuskHornHeadAnimationData.HIT);
+
+            // هم در حال مرگ و هم جسدِ روی زمین از یک انیمیشن استفاده می‌کنند
+            animData.put(EnemyState.DYING, HuskHornHeadAnimationData.DEAD);
+            animData.put(EnemyState.DEAD, HuskHornHeadAnimationData.DEAD);
+        }
+        else if (enemy instanceof Mossfly) {
+            animData.put(EnemyState.NORMAL_MOVING, MossflyAnimationData.NORMAL_MOVING);
+            animData.put(EnemyState.MOVING_TOWARD_KNIGHT, MossflyAnimationData.MOVING_TOWARD_KNIGHT);
+            animData.put(EnemyState.ATTACKING,MossflyAnimationData.ATTACKING);
+            animData.put(EnemyState.HIT, MossflyAnimationData.HIT);
+
+            // هم در حال مرگ و هم جسدِ روی زمین از یک انیمیشن استفاده می‌کنند
+            animData.put(EnemyState.DYING, HuskHornHeadAnimationData.DEAD);
+            animData.put(EnemyState.DEAD, HuskHornHeadAnimationData.DEAD);
+        }
+
+        // اگر دیتایی برای این دشمن پیدا شد، اون رو رجیستر کن
+        if (!animData.isEmpty()) {
+            registerEnemy(enemy, animData);
+        }
     }
 
     public void render(HollowKnight knight, Room room, float delta) {
@@ -83,8 +130,10 @@ public class GameView {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
 
-        // رسم جنازه‌ها (اول رسم میشن تا بیفتن زیر پای بقیه)
         for (Enemy corpse : room.getGraveyardService().getDeadCorpses()) {
+            if (!enemyAnimators.containsKey(corpse)) {
+                autoRegisterEnemy(corpse); // ثبت خودکار در صورت نیاز
+            }
             if (enemyAnimators.containsKey(corpse)) {
                 enemyAnimators.get(corpse).render(batch, corpse, delta);
             }
@@ -92,11 +141,13 @@ public class GameView {
 
         // رسم دشمنان زنده
         for (Enemy enemy : room.getActiveEnemies()) {
+            // جادوی اصلی اینجاست: اگر انیمیشن نداشت، درجا براش بساز!
+            if (!enemyAnimators.containsKey(enemy)) {
+                autoRegisterEnemy(enemy);
+            }
+
             if (enemyAnimators.containsKey(enemy)) {
                 enemyAnimators.get(enemy).render(batch, enemy, delta);
-            } else {
-                // دیباگ: اگر دشمنی رجیستر نشده بود، یه مستطیل قرمز بکش
-                // (چون الان داخل begin بچ هستیم، بهتره بعد از batch.end مستطیل‌ها رو بکشیم)
             }
         }
 

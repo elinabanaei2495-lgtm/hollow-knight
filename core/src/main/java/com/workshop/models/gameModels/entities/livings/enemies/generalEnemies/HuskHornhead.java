@@ -1,5 +1,6 @@
 package com.workshop.models.gameModels.entities.livings.enemies.generalEnemies;
 
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.workshop.models.gameModels.entities.livings.enemies.GroundEnemy;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
@@ -13,7 +14,7 @@ public class HuskHornhead extends GroundEnemy {
     private float movementTimer = walkDuration;
     private boolean isResting = false;
 
-    private final float chargeSpeed = 500f;
+    private final float chargeSpeed = 350f;
 
     private final float visionWidth = 350f;
     private final float loseSightWidth = 550f;
@@ -24,6 +25,9 @@ public class HuskHornhead extends GroundEnemy {
     public HuskHornhead(Vector2 position) {
         super(3, position);
         this.speed = 120f;
+        this.enemyHitBox = new Rectangle(position.x, position.y, 75, 150);
+        this.collisionKnockback = 250f; // پرتابِ بیشتر وقتی با شوالیه شاخ به شاخ میشه
+        this.damageKnockback = 200f;
     }
 
     public void setKnightPosition(Vector2 knightPosition) {

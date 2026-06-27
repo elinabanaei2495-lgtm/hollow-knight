@@ -29,7 +29,7 @@ public class PhysicsService {
 
         // ترفند حرفه‌ای: ساخت یک هیت‌باکس موقت که از بالا و پایین ۲ پیکسل کوتاه‌تر است
         // این کار باعث می‌شود شوالیه هنگام راه رفتن روی زمین، به درزِ بین بلوک‌های کف گیر نکند
-        Rectangle horizHitbox = new Rectangle(hitbox.x, hitbox.y + 2, hitbox.width, hitbox.height - 4);
+        Rectangle horizHitbox = new Rectangle(hitbox.x, hitbox.y + 1, hitbox.width, hitbox.height - 4);
 
         for (SolidBlock block : mapBlocks) {
             if (horizHitbox.overlaps(block.getBounds())) {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="720" height="160" tilewidth="8" tileheight="8" infinite="0" nextlayerid="13" nextobjectid="62">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="720" height="160" tilewidth="8" tileheight="8" infinite="0" nextlayerid="13" nextobjectid="66">
  <tileset firstgid="1" source="../tileSets/collapse_chunk3.tsx"/>
  <tileset firstgid="865" source="../tileSets/fung_plat_float_03.tsx"/>
  <tileset firstgid="1305" source="../tileSets/plat_float_02.tsx"/>
@@ -1196,31 +1196,124 @@
     <property name="type" value="Solid"/>
    </properties>
   </object>
-  <object id="5" x="1133.27" y="14" width="2992" height="210"/>
-  <object id="6" x="3515.15" y="206.061" width="600" height="160.606"/>
-  <object id="10" x="-893.939" y="360.606"/>
-  <object id="11" x="3733.33" y="372.727" width="378.788" height="151.515"/>
-  <object id="14" x="4118.18" y="12.1212" width="1336.36" height="63.6364"/>
-  <object id="16" x="5657.58" y="12.1212" width="100" height="1163.63"/>
-  <object id="18" x="1024" y="16" width="114" height="204"/>
-  <object id="21" x="4117.33" y="413.333" width="1120.67" height="256"/>
-  <object id="22" x="4006" y="456" width="150" height="206"/>
-  <object id="28" x="5142" y="413.292" width="290.167" height="86"/>
-  <object id="35" x="4159.03" y="1059.03" width="1592.36" height="229.333"/>
-  <object id="37" x="-3.9394" y="958.667" width="2198" height="316"/>
-  <object id="43" x="2078" y="583.333" width="972" height="692"/>
-  <object id="44" x="3035.33" y="638.333" width="84" height="89"/>
-  <object id="49" x="3833.33" y="506.061" width="227.273" height="157.576"/>
-  <object id="50" x="3040" y="1128" width="1177.33" height="158.667"/>
-  <object id="51" x="1812.5" y="723.5" width="121.667" height="100.167"/>
-  <object id="53" x="5536.5" y="173.5">
+  <object id="5" x="1133.27" y="14" width="2992" height="210">
    <properties>
-    <property name="creatureToSpawn" value="HollowKnight"/>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="6" x="3515.15" y="206.061" width="600" height="160.606">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="10" x="-893.939" y="360.606"/>
+  <object id="11" x="3733.33" y="372.727" width="378.788" height="151.515">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="14" x="4118.18" y="12.1212" width="1336.36" height="63.6364">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="16" x="5657.58" y="12.1212" width="100" height="1163.63">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="18" x="1024" y="16" width="114" height="204">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="21" x="4117.33" y="413.333" width="1120.67" height="256">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="22" x="4006" y="456" width="150" height="206">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="28" x="5142" y="413.292" width="290.167" height="61.7576">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="35" x="4159.03" y="1059.03" width="1592.36" height="229.333">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="37" x="-3.9394" y="958.667" width="2198" height="316">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="43" x="2078" y="583.333" width="972" height="692">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="44" x="3035.33" y="638.333" width="84" height="89">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="49" x="3833.33" y="506.061" width="227.273" height="157.576">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="50" x="3040" y="1128" width="1177.33" height="158.667">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="51" x="1812.5" y="723.5" width="121.667" height="100.167">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="58" x="5549.83" y="656.5" width="114.5" height="95.8333">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="59" x="5363.33" y="833.333" width="81" height="24">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="61" x="3281.67" y="871" width="223.333" height="46.3333">
+   <properties>
+    <property name="type" value="solid"/>
+   </properties>
+  </object>
+  <object id="62" x="5533" y="258">
+   <properties>
+    <property name="doorName" value="door_c"/>
+    <property name="type" value="doorPoint"/>
    </properties>
    <point/>
   </object>
-  <object id="58" x="5549.83" y="656.5" width="114.5" height="95.8333"/>
-  <object id="59" x="5363.33" y="833.333" width="81" height="24"/>
-  <object id="61" x="3281.67" y="871" width="223.333" height="46.3333"/>
+  <object id="63" x="5484" y="10.6667" width="118.667" height="117.333">
+   <properties>
+    <property name="name" value="door_c"/>
+    <property name="targetDoorName" value="door_b"/>
+    <property name="targetRoomId" value="roomOne"/>
+    <property name="targetWorldName" value="Crossroads"/>
+    <property name="type" value="door"/>
+   </properties>
+  </object>
+  <object id="65" x="4409.09" y="396.97">
+   <properties>
+    <property name="creatureToSpawn" value="Mossfly"/>
+    <property name="type" value="spawningPoint"/>
+   </properties>
+   <point/>
+  </object>
  </objectgroup>
 </map>
