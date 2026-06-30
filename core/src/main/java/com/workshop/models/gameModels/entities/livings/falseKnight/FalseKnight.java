@@ -21,7 +21,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
 
     private Vector2 knightPosition;
     private float decisionTimer = 0f;
-    private float decisionCooldown = 1.5f;
+    private float decisionCooldown = 1.0f;
     private boolean isPhaseTwo = false;
 
     private int comboDamageReceived = 0;
@@ -37,7 +37,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
     public FalseKnight(Vector2 position) {
         super(MAX_HP, position);
         this.state = FalseKnightState.IDLE;
-        this.bodyHitBox = new Rectangle(position.x, position.y, 100, 140);
+        this.bodyHitBox = new Rectangle(position.x, position.y, 220, 300);
         this.maceHitBox = new Rectangle();
     }
 
@@ -73,7 +73,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
 
         // خط دستی position.mulAdd به طور کامل حذف شد.
         // هیت‌باکس‌ها بر اساس جایگاهی که موتور فیزیک تنظیم کرده آپدیت می‌شوند
-        bodyHitBox.set(position.x, position.y, 100, 140);
+        bodyHitBox.setPosition(position.x, position.y);
         updateMaceHitBox();
     }
 
@@ -128,22 +128,30 @@ public class FalseKnight extends CombatLiving implements Moveable {
     }
 
     private void chooseNextMove() {
-        float distance = this.position.dst(knightPosition);
+        // ۱. محاسبه هوشمندانه‌ی فاصله افقی (از مرکز تا مرکز)
+        float bossCenterX = this.position.x + (bodyHitBox.width / 2f);
+        float knightCenterX = knightPosition.x + 30f; // فرض بر اینکه عرض شوالیه حدود ۶۰ پیکسل است
+
+        // قدر مطلق تفاضل ایکس‌ها = فاصله افقی دقیق
+        float distance = Math.abs(bossCenterX - knightCenterX);
+
         float rand = MathUtils.random();
 
+        // واکنش دفاعی در صورت اسپم شدن ضربات
         if (comboDamageReceived >= 3) {
             executeDefensiveLeap();
             return;
         }
 
-        if (distance < 100f) {
+        // ۲. حالا چون فاصله از مرکز است، عدد ۲۰۰ (حدوداً معادل نصف عرض باس + کمی فاصله) منطقی‌ترین عدد برای ضربه نزدیک است
+        if (distance < 200f) {
             if (rand < 0.7f) {
                 executeMaceSlamToKnight();
             } else {
                 executeOffensiveLeap();
             }
         }
-        else if (distance >= 100f && distance <= 400f) {
+        else if (distance >= 200f && distance <= 450f) { // فاصله متوسط
             if (isPhaseTwo) {
                 if (rand < 0.4f) {
                     executeMaceSlamToFloor();
@@ -160,7 +168,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
                 }
             }
         }
-        else {
+        else { // فاصله خیلی دور
             if (rand < 0.7f) {
                 state = FalseKnightState.CHARGE_RUN;
             } else {
@@ -168,7 +176,6 @@ public class FalseKnight extends CombatLiving implements Moveable {
             }
         }
     }
-
     private void updateMaceHitBox() {
         if (state == FalseKnightState.MACE_SLAM_TO_KNIGHT || state == FalseKnightState.MACE_SLAM_TO_FLOOR) {
             float maceRange = 65f;
@@ -184,25 +191,25 @@ public class FalseKnight extends CombatLiving implements Moveable {
 
     private void executeMaceSlamToKnight() {
         state = FalseKnightState.MACE_SLAM_TO_KNIGHT;
-        attackTimer = 0.8f;
+        attackTimer = 0.9f;
     }
 
     private void executeMaceSlamToFloor() {
         state = FalseKnightState.MACE_SLAM_TO_FLOOR;
-        attackTimer = 1.0f;
+        attackTimer = 1.2f;
         hasSpawnedWave = false;
     }
 
     private void executeOffensiveLeap() {
         state = FalseKnightState.LEAP;
-        velocity.y = 520f;
-        float forwardSpeed = isPhaseTwo ? 240f : 150f;
+        velocity.y = 1000f;
+        float forwardSpeed = isPhaseTwo ? 300f : 250f;
         applyHorizontalMovement(direction, velocity, forwardSpeed);
     }
 
     private void executeDefensiveLeap() {
         state = FalseKnightState.LEAP;
-        velocity.y = 420f;
+        velocity.y = 700f;
         float backwardSpeed = 160f;
         applyHorizontalMovement(direction, velocity, -backwardSpeed);
         comboDamageReceived = 0;
@@ -210,6 +217,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
 
     @Override
     public void takeDamage(int damage) {
+        System.out.println("===");
         if (state == FalseKnightState.DEAD) return;
 
         if (state == FalseKnightState.STUNNED || state == FalseKnightState.STUNNED_HIT) {
@@ -266,7 +274,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
 
             if (stunDurationTimer <= 0f) {
                 isPhaseTwo = true;
-                decisionCooldown = 0.75f;
+                decisionCooldown = 0.70f;
                 state = FalseKnightState.IDLE;
             }
         }

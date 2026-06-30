@@ -14,10 +14,12 @@ import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.models.gameModels.entities.livings.enemies.forgottenCrossroadEnemies.Crawlid;
 import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.HuskHornhead;
 import com.workshop.models.gameModels.entities.livings.enemies.greenPathEnemies.Mossfly;
+import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnight;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
 import com.workshop.models.gameModels.worlds.Room;
 import com.workshop.services.MapDataService;
 import com.workshop.views.animationManager.EnemyAnimator;
+import com.workshop.views.animationManager.FalseKnightAnimator;
 import com.workshop.views.animationManager.KnightAnimator;
 import com.workshop.views.animationManager.enums.AnimationMetaData;
 import com.workshop.views.animationManager.enums.CrawlidAnimationData;
@@ -37,6 +39,7 @@ public class GameView {
     private TiledMap currentActiveMap; // برای تشخیص تغییر اتاق
 
     private final KnightAnimator knightAnimator;
+    private final FalseKnightAnimator falseKnightAnimator;
     private final Map<Enemy, EnemyAnimator> enemyAnimators = new HashMap<>();
 
     public GameView() {
@@ -44,6 +47,7 @@ public class GameView {
         batch = new SpriteBatch();
         camera = new OrthographicCamera();
         camera.setToOrtho(false, 800, 600);
+        falseKnightAnimator = new FalseKnightAnimator();
 
         knightAnimator = new KnightAnimator();
     }
@@ -84,8 +88,8 @@ public class GameView {
             animData.put(EnemyState.HIT, MossflyAnimationData.HIT);
 
             // هم در حال مرگ و هم جسدِ روی زمین از یک انیمیشن استفاده می‌کنند
-            animData.put(EnemyState.DYING, HuskHornHeadAnimationData.DEAD);
-            animData.put(EnemyState.DEAD, HuskHornHeadAnimationData.DEAD);
+            animData.put(EnemyState.DYING, MossflyAnimationData.DEAD);
+            animData.put(EnemyState.DEAD,MossflyAnimationData.DEAD);
         }
 
         // اگر دیتایی برای این دشمن پیدا شد، اون رو رجیستر کن
@@ -151,6 +155,10 @@ public class GameView {
             }
         }
 
+        FalseKnight boss = room.getFalseKnight();
+        if (boss != null) {
+            falseKnightAnimator.render(batch, boss, delta);
+        }
         // رسم شوالیه (روی همه قرار می‌گیره)
         knightAnimator.render(batch, knight, delta);
 
@@ -177,6 +185,14 @@ public class GameView {
         }
 
         shapeRenderer.end();
+    }
+
+    // 🌟 این متد اضافه شد تا مشکل کوری دوربین و صفحه آبی حل شود
+    public void resize(int width, int height) {
+        // آپدیت کردن ابعاد دوربین بر اساس سایز جدید پنجره
+        camera.viewportWidth = width;
+        camera.viewportHeight = height;
+        camera.update();
     }
 
     public void dispose() {

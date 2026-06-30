@@ -3,6 +3,17 @@
     "expandedProjectPaths": [
     ],
     "fileStates": {
+        "assets/tileMaps/FalseKnightRoom.tmx": {
+            "expandedObjectLayers": [
+                6
+            ],
+            "scale": 0.25,
+            "selectedLayer": 5,
+            "viewCenter": {
+                "x": 1080,
+                "y": 854
+            }
+        },
         "assets/tileMaps/crossroads_room1.json": {
             "scale": 0.25,
             "selectedLayer": 0,
@@ -23,18 +34,18 @@
             "selectedLayer": 8,
             "viewCenter": {
                 "x": 5863.636363636364,
-                "y": 656.0606060606061
+                "y": 274.24242424242425
             }
         },
         "assets/tileMaps/roomOneOfCrossRoads.tmx": {
             "expandedObjectLayers": [
                 13
             ],
-            "scale": 0.125,
+            "scale": 0.25,
             "selectedLayer": 5,
             "viewCenter": {
-                "x": 2832,
-                "y": 1308
+                "x": 3404,
+                "y": 450
             }
         },
         "assets/tileMaps/roomOneOfGreenPath.tmj": {
@@ -43,6 +54,14 @@
             "viewCenter": {
                 "x": 17984,
                 "y": 10896
+            }
+        },
+        "assets/tileMaps/untitled.tmx": {
+            "scale": 0.331015625,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 1151.0030682086383,
+                "y": 638.9426481000709
             }
         },
         "assets/tileMaps/wp_sil_bush.tsx": {
@@ -64,7 +83,7 @@
             "scaleInDock": 1
         },
         "assets/tileSets/BG_egg_07_0000_Layer-1.tsx": {
-            "scaleInDock": 1
+            "scaleInDock": 0.33
         },
         "assets/tileSets/BG_vines_0020_a.tsx": {
             "scaleInDock": 0.5
@@ -99,6 +118,7 @@
             "scaleInDock": 1
         },
         "assets/tileSets/blacksmith_hut_exterior.tsx": {
+            "dynamicWrapping": false,
             "scaleInDock": 0.25
         },
         "assets/tileSets/break_floor_0004_c2.tsx": {
@@ -127,11 +147,15 @@
         },
         "assets/tileSets/cliffs_lamp.tsx": {
             "dynamicWrapping": false,
-            "scaleInDock": 1
+            "scaleInDock": 0.33
+        },
+        "assets/tileSets/collapse_chunk1.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 0.33
         },
         "assets/tileSets/collapse_chunk3.tsx": {
             "dynamicWrapping": true,
-            "scaleInDock": 0.5
+            "scaleInDock": 0.015625
         },
         "assets/tileSets/collapser_long.tsx": {
             "dynamicWrapping": false,
@@ -232,6 +256,9 @@
         "assets/tileSets/fungd_wall_side_01.tsx": {
             "scaleInDock": 0.5
         },
+        "assets/tileSets/grass3_idle_00015.tsx": {
+            "scaleInDock": 1
+        },
         "assets/tileSets/grass5.tsx": {
             "scaleInDock": 1
         },
@@ -255,7 +282,7 @@
             "scaleInDock": 1
         },
         "assets/tileSets/lake_water0012.tsx": {
-            "scaleInDock": 1
+            "scaleInDock": 0.75
         },
         "assets/tileSets/lamp_01.tsx": {
             "scaleInDock": 1
@@ -276,12 +303,13 @@
             "scaleInDock": 1
         },
         "assets/tileSets/mid_wall_02_0002_02.tsx": {
-            "scaleInDock": 1
+            "scaleInDock": 0.5
         },
         "assets/tileSets/mush_plat_float_01.tsx": {
             "scaleInDock": 1
         },
         "assets/tileSets/mush_plat_float_02.tsx": {
+            "dynamicWrapping": false,
             "scaleInDock": 2
         },
         "assets/tileSets/nailmaster_fung_hut_02.tsx": {
@@ -388,7 +416,7 @@
             }
         }
     },
-    "last.imagePath": "C:/Users/USER/Desktop/hollow knight/project/assets/Architecture & Environment/Spikes & thorns",
+    "last.imagePath": "C:/Users/USER/Desktop/hollow knight/project/assets/Architecture & Environment/Grass & Vines",
     "map.height": 160,
     "map.lastUsedFormat": "tmx",
     "map.tileHeight": 8,

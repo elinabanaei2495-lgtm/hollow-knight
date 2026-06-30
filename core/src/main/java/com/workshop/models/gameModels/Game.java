@@ -34,6 +34,10 @@ public class Game {
         Room cross1 = new Room(new MapDataService(new TmxMapLoader().load("assets/tileMaps/RoomOneOfCrossRoads.tmx")));
         crossroads.addRoom("roomOne", cross1);
 
+        Room cross2 = new Room(new MapDataService(new TmxMapLoader().load("assets/tileMaps/FalseKnightRoom.tmx")));
+        crossroads.addRoom("roomTwo",cross2);
+
+
         World greenPath = new World("GreenPath");
         Room green1 = new Room(new MapDataService(new TmxMapLoader().load("assets/tileMaps/RoomOneOfGreenPath.tmx")));
         greenPath.addRoom("roomThree", green1);
@@ -44,6 +48,14 @@ public class Game {
         // تنظیم نقطه شروع
         this.currWorld = crossroads;
         this.currWorld.setStartingRoom("roomOne");
+
+        // تست مسیر فایل:
+        try {
+            new TmxMapLoader().load("assets/tileMaps/RoomOneOfCrossRoads.tmx");
+            System.out.println("Path check: File found at assets/tileMaps/RoomOneOfCrossRoads.tmx");
+        } catch (Exception e) {
+            System.err.println("Path check: File NOT found at assets/tileMaps/RoomOneOfCrossRoads.tmx");
+        }
         this.currRoom = this.currWorld.getCurrentRoom();
 
         // تنظیم داینامیک جایگاه اولیه شوالیه (New Game) از روی Tiled

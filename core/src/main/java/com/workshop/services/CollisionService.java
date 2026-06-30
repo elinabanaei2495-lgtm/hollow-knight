@@ -91,16 +91,16 @@ public class CollisionService {
         // اگر باس مرده کلاً برخوردی ثبت نکن
         if (boss.getFalseKnightState() == FalseKnightState.DEAD) return;
 
-        // الف) برخورد شوالیه با بدنه (زره) باس -> دمیج معمولی
-        if (knight.getKnightHitBox().overlaps(boss.getBodyHitBox())) {
-            knight.takeDamage(boss.getAmountOfDamage());
-        }
-
-        // ب) برخورد شوالیه با گرز باس (هنگام کوبیدن) -> دمیج دو برابر
+        // الف) برخورد شوالیه با گرز باس (هنگام کوبیدن) -> دمیج دو برابر (مثلاً ۲ ماسک)
+        // 🌟 گرز را اول چک می‌کنیم چون اولویت و دمیج بیشتری دارد
         if (knight.getKnightHitBox().overlaps(boss.getMaceHitBox())) {
-            knight.takeDamage(boss.getAmountOfDamage() * 2);
+            knight.takeDamage(2);
         }
-
+        // ب) برخورد شوالیه با بدنه (زره) باس -> دمیج معمولی (۱ ماسک)
+        // 🌟 حتماً else if می‌ذاریم تا اگه گرز بهش خورد، دیگه زره همزمان بهش دمیج نده!
+        else if (knight.getKnightHitBox().overlaps(boss.getBodyHitBox())) {
+            knight.takeDamage(1);
+        }
     }
 
     private void checkKnightAttackWithBoss(FalseKnight boss) {
@@ -116,7 +116,7 @@ public class CollisionService {
 
         // ساخت هیت‌باکس شمشیر شوالیه (دقیقاً مثل کدی که برای ماب‌های معمولی نوشتی)
         Rectangle attackHitbox = new Rectangle();
-        float attackRange = 40f;
+        float attackRange = 80f;
 
         if (knight.getDirection() == Direction.RIGHT) {
             attackHitbox.set(knight.getPosition().x + 30, knight.getPosition().y, attackRange, 40);

@@ -1,14 +1,18 @@
 package com.workshop;
 
 import com.badlogic.gdx.Game;
-import com.workshop.testing.MapTestScreen;
-import com.workshop.views.screens.GameScreen;
+import com.workshop.models.enums.ScreenMode;
 
 public class Main extends Game {
 
+    // یک متد تمیز برای تعویض اسکرین با استفاده از Enum
+    public void changeScreen(ScreenMode mode) {
+        setScreen(mode.getScreenInstance(this));
+    }
+
     @Override
     public void create() {
-        // رفتن به صفحه تست هنگام اجرای بازی
-        setScreen(new GameScreen());
+        // شروع بازی با منوی اصلی
+        changeScreen(ScreenMode.MAIN_MENU);
     }
 }

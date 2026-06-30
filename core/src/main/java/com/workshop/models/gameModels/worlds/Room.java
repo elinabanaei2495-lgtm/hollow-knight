@@ -62,9 +62,9 @@ public class Room {
                 case "Mossfly":
                     activeEnemies.add(new Mossfly(spawnData.position));
                     break;
-                // case "FalseKnight":
-                //     this.falseKnight = new FalseKnight(spawnData.position);
-                //     break;
+               case "FalseKnight":
+                   this.falseKnight = new FalseKnight(spawnData.position);
+                break;
             }
         }
     }
@@ -83,9 +83,14 @@ public class Room {
         knight.update(delta);
         updateEnemiesLogic(delta, knight);
 
+        // 🌟 تغییر کلیدی اینجاست: چشم‌های باس رو باز می‌کنیم!
         if (falseKnight != null){
+            // اول مختصات لحظه‌ای شوالیه رو به باس می‌دیم
+            falseKnight.updateKnightPosition(knight.getPosition());
+            // بعد به باس می‌گیم خودش رو آپدیت کنه
             falseKnight.update(delta);
         }
+
         updateProjectiles(delta);
 
         applyWorldPhysics(delta, knight);
@@ -107,6 +112,12 @@ public class Room {
     private void checkEnvironmentTriggers(HollowKnight knight) {
         if (parentWorld == null) return;
 
+        // 🌟 سیستم قفل باس‌فایت (Arena Lock):
+        // اگر این اتاق باس دارد و باس هنوز نمرده است، هیچ دری کار نمی‌کند و شوالیه در اتاق حبس می‌شود!
+        if (falseKnight != null && falseKnight.getFalseKnightState() != com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState.DEAD) {
+            return; // خروج از متد (درها نادیده گرفته می‌شوند)
+        }
+
         DoorData hitDoor = triggerService.checkDoorTriggers(knight, mapDataService.getExitDoors());
 
         if (hitDoor != null) {
@@ -122,7 +133,6 @@ public class Room {
             }
         }
     }
-
     private void updateEnemiesLogic(float delta, HollowKnight knight) {
         for(Enemy enemy : activeEnemies) {
             if (enemy instanceof FlyingEnemy) {

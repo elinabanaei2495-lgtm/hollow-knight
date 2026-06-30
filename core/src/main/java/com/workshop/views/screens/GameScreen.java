@@ -2,6 +2,7 @@ package com.workshop.views.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.workshop.Main;
 import com.workshop.controllers.GameController;
 import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.worlds.Room;
@@ -14,41 +15,48 @@ public class GameScreen implements Screen {
     private GameController gameController;
     private GameView gameView;
 
+    public GameScreen(Main main) {
+    }
+
     @Override
     public void show() {
-        // ۱. دریافت مدل (دنیای بازی که در پس‌زمینه لود و آماده شده است)
         gameModel = Game.getInstance();
-
-        // ۲. ساخت ویو (دیگر مپ را در کانستراکتور نمی‌گیرد، چون مپ مدام عوض می‌شود)
         gameView = new GameView();
-
-        // ۳. ساخت کنترلر
         gameController = new GameController(gameModel);
 
-        // ۴. معرفی کنترلر کیبورد
         GameInputHandler inputHandler = new GameInputHandler(gameController);
         Gdx.input.setInputProcessor(inputHandler);
     }
 
     @Override
     public void render(float delta) {
-        // مرحله اول: آپدیت منطق ریاضی و فیزیک
-        gameController.update(delta);
+        // ۱. حل باگ Delta Spike: نهایتاً زمانِ یک فریم را به 0.033 ثانیه (۳۰ فریم) محدود می‌کنیم
+        // این کار باعث می‌شود حتی اگر بازی لگ زد یا منو دیر لود شد، شوالیه از زمین رد نشود!
+        float clampedDelta = Math.min(delta, 1/30f);
 
-        // مرحله دوم: نقاشی کردن اتاق فعلی
+        // استفاده از زمانِ کنترل شده برای آپدیت فیزیک
+        gameController.update(clampedDelta);
+
         Room currRoom = gameModel.getCurrRoom();
         if (currRoom != null) {
-            // کل آبجکت روم رو پاس می‌دیم تا ویو به زنده‌ها، مرده‌ها و مپ دسترسی داشته باشه
             gameView.render(
                 gameModel.getHollowKnight(),
                 currRoom,
-                delta
+                clampedDelta
             );
         }
     }
 
     @Override
-    public void resize(int width, int height) {}
+    public void resize(int width, int height) {
+        // ۲. حل مشکل کوری دوربین: پاس دادن سایز صفحه به کلاس GameView
+        if (gameView != null) {
+            // نکته: حتماً باید متد resize در GameView را نوشته باشی
+            // تا camera و viewport خودشان را با width و height جدید آپدیت کنند
+            gameView.resize(width, height);
+        }
+    }
+
     @Override public void pause() {}
     @Override public void resume() {}
     @Override public void hide() {}
