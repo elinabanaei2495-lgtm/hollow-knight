@@ -49,13 +49,6 @@ public class Game {
         this.currWorld = crossroads;
         this.currWorld.setStartingRoom("roomOne");
 
-        // تست مسیر فایل:
-        try {
-            new TmxMapLoader().load("assets/tileMaps/RoomOneOfCrossRoads.tmx");
-            System.out.println("Path check: File found at assets/tileMaps/RoomOneOfCrossRoads.tmx");
-        } catch (Exception e) {
-            System.err.println("Path check: File NOT found at assets/tileMaps/RoomOneOfCrossRoads.tmx");
-        }
         this.currRoom = this.currWorld.getCurrentRoom();
 
         // تنظیم داینامیک جایگاه اولیه شوالیه (New Game) از روی Tiled

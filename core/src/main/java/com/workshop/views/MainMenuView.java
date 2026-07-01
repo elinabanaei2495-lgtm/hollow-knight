@@ -32,17 +32,16 @@ public class MainMenuView {
         skin = new Skin(Gdx.files.internal("assets/skin/Hollow Knight Skin.json"));
         bgTexture = new Texture(Gdx.files.internal("assets/Backgrounds/main_background.png"));
 
-        // تنظیم کرسر اختصاصی
-        // setupCursor();
+        setupCursor();
         setupUI();
     }
 
-    /*private void setupCursor() {
-        Pixmap pixmap = new Pixmap(Gdx.files.internal("assets/cursor.png")); // آدرس فایل کرسرت
+    private void setupCursor() {
+        Pixmap pixmap = new Pixmap(Gdx.files.internal("assets/Backend/Cursor.png")); // آدرس فایل کرسرت
         customCursor = Gdx.graphics.newCursor(pixmap, pixmap.getWidth() / 2, pixmap.getHeight() / 2);
         Gdx.graphics.setCursor(customCursor);
         pixmap.dispose();
-    }*/
+    }
 
     private void setupUI() {
         Table table = new Table();
@@ -57,7 +56,7 @@ public class MainMenuView {
         com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter parameter =
             new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter();
 
-        parameter.size = 60; // سایز واقعی فونت را بزرگ انتخاب کن (به جای اسکیل)
+        parameter.size = 80; // سایز واقعی فونت را بزرگ انتخاب کن (به جای اسکیل)
         parameter.magFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
         parameter.minFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
 
@@ -69,8 +68,8 @@ public class MainMenuView {
         Label titleLabel = new Label("Hollow Knight", labelStyle);
 
 // ۳. اضافه کردن به جدول (بدون نیاز به setFontScale)
-        table.top().padTop(45);
-        table.add(titleLabel).padBottom(40).row(); // لیبل در سطر اول
+        table.top().padTop(60);
+        table.add(titleLabel).padBottom(55).row(); // لیبل در سطر اول
 
         // ۲. ساخت دکمه‌ها
         TextButton startGameBtn = new TextButton("Start Game", skin);
@@ -80,11 +79,11 @@ public class MainMenuView {
         TextButton exitBtn = new TextButton("Quit Game", skin);
 
         // ۳. اضافه کردن دکمه‌ها به جدول
-        table.add(startGameBtn).padBottom(18).row();
-        table.add(settingsBtn).padBottom(18).row();
-        table.add(guideBtn).padBottom(18).row();
-        table.add(achievementsBtn).padBottom(18).row();
-        table.add(exitBtn).padBottom(18).row();
+        table.add(startGameBtn).padBottom(25).row();
+        table.add(settingsBtn).padBottom(25).row();
+        table.add(guideBtn).padBottom(25).row();
+        table.add(achievementsBtn).padBottom(25).row();
+        table.add(exitBtn).padBottom(25).row();
 
         // اتصال دکمه‌ها (به همین ترتیب بقیه دکمه‌ها را هم اضافه کن)
         startGameBtn.addListener(new ChangeListener() {
