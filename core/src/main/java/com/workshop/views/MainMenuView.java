@@ -5,10 +5,11 @@ import com.badlogic.gdx.graphics.Cursor;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Label; // اضافه شد
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -16,13 +17,16 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.MainMenuController;
+import com.workshop.services.FontManager;
 
 public class MainMenuView {
     private Stage stage;
     private Skin skin;
     private Texture bgTexture;
     private MainMenuController controller;
-    private Cursor customCursor; // برای نگهداری کرسر اختصاصی
+    private Cursor customCursor;
+
+    private BitmapFont titleFont; // 🌟 متغیر فونت برای آزادسازی در انتهای کار
 
     public MainMenuView(MainMenuController controller) {
         this.controller = controller;
@@ -37,7 +41,7 @@ public class MainMenuView {
     }
 
     private void setupCursor() {
-        Pixmap pixmap = new Pixmap(Gdx.files.internal("assets/Backend/Cursor.png")); // آدرس فایل کرسرت
+        Pixmap pixmap = new Pixmap(Gdx.files.internal("assets/Backend/Cursor.png"));
         customCursor = Gdx.graphics.newCursor(pixmap, pixmap.getWidth() / 2, pixmap.getHeight() / 2);
         Gdx.graphics.setCursor(customCursor);
         pixmap.dispose();
@@ -49,43 +53,27 @@ public class MainMenuView {
         table.setBackground(new TextureRegionDrawable(new TextureRegion(bgTexture)));
         stage.addActor(table);
 
-        // ۱. اضافه کردن عنوان بازی به بالای صفحه
-        com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator generator =
-            new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator(Gdx.files.internal("assets/skin/TrajanPro-Regular.ttf"));
+        // 🌟 دریافت فونت با سایز 80 در یک خط!
+        titleFont = FontManager.getInstance().createFont(80);
 
-        com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter parameter =
-            new com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter();
-
-        parameter.size = 80; // سایز واقعی فونت را بزرگ انتخاب کن (به جای اسکیل)
-        parameter.magFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
-        parameter.minFilter = com.badlogic.gdx.graphics.Texture.TextureFilter.Linear;
-
-        com.badlogic.gdx.graphics.g2d.BitmapFont largeFont = generator.generateFont(parameter);
-        generator.dispose(); // آزاد کردن حافظه ژنراتور
-
-// ۲. ساختِ لیبل با فونتِ جدید و با کیفیت
-        Label.LabelStyle labelStyle = new Label.LabelStyle(largeFont, com.badlogic.gdx.graphics.Color.WHITE);
+        Label.LabelStyle labelStyle = new Label.LabelStyle(titleFont, com.badlogic.gdx.graphics.Color.WHITE);
         Label titleLabel = new Label("Hollow Knight", labelStyle);
 
-// ۳. اضافه کردن به جدول (بدون نیاز به setFontScale)
         table.top().padTop(60);
-        table.add(titleLabel).padBottom(55).row(); // لیبل در سطر اول
+        table.add(titleLabel).padBottom(55).row();
 
-        // ۲. ساخت دکمه‌ها
         TextButton startGameBtn = new TextButton("Start Game", skin);
         TextButton settingsBtn = new TextButton("Settings", skin);
         TextButton guideBtn = new TextButton("Guide", skin);
         TextButton achievementsBtn = new TextButton("Achievements", skin);
         TextButton exitBtn = new TextButton("Quit Game", skin);
 
-        // ۳. اضافه کردن دکمه‌ها به جدول
         table.add(startGameBtn).padBottom(25).row();
         table.add(settingsBtn).padBottom(25).row();
         table.add(guideBtn).padBottom(25).row();
         table.add(achievementsBtn).padBottom(25).row();
         table.add(exitBtn).padBottom(25).row();
 
-        // اتصال دکمه‌ها (به همین ترتیب بقیه دکمه‌ها را هم اضافه کن)
         startGameBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) { controller.onStartGameClicked(); }
@@ -94,6 +82,16 @@ public class MainMenuView {
         exitBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) { controller.onExitClicked(); }
+        });
+
+        settingsBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) { controller.onSettingsClicked(); }
+        });
+
+        achievementsBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) { controller.onAchievementsClicked(); }
         });
     }
 
@@ -112,6 +110,6 @@ public class MainMenuView {
         stage.dispose();
         skin.dispose();
         bgTexture.dispose();
-        //customCursor.dispose(); // آزاد کردن حافظه کرسر
+        titleFont.dispose();
     }
 }

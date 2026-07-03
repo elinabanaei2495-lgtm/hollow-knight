@@ -2,7 +2,8 @@ package com.workshop.services;
 
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
-import com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionState;
+import com.workshop.services.eventManagers.AchievementManager;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -25,9 +26,12 @@ public class GraveyardService {
             if (enemy.getState() == EnemyState.DEAD) {
                 deadCorpses.add(enemy);
                 iterator.remove();
+
+                // 🌟 ارسال نوعِ دشمن مرده به مدیر دستاوردها 🌟
+                String enemyType = enemy.getClass().getSimpleName();
+                AchievementManager.getInstance().registerEnemyKilled(enemyType);
             }
         }
-
     }
 
     public void respawnAll(List<Enemy> roomActiveEnemies) {

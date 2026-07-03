@@ -7,11 +7,11 @@
             "expandedObjectLayers": [
                 6
             ],
-            "scale": 0.25,
+            "scale": 0.5,
             "selectedLayer": 5,
             "viewCenter": {
-                "x": 1080,
-                "y": 854
+                "x": 930,
+                "y": 979
             }
         },
         "assets/tileMaps/crossroads_room1.json": {
@@ -30,11 +30,11 @@
             "expandedObjectLayers": [
                 12
             ],
-            "scale": 0.33,
+            "scale": 0.5,
             "selectedLayer": 8,
             "viewCenter": {
-                "x": 5863.636363636364,
-                "y": 274.24242424242425
+                "x": 1126,
+                "y": 729
             }
         },
         "assets/tileMaps/roomOneOfCrossRoads.tmx": {

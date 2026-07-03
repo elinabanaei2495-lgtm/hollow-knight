@@ -15,6 +15,7 @@ import com.workshop.services.GraveyardService;
 import com.workshop.services.MapDataService;
 import com.workshop.services.PhysicsService;
 import com.workshop.services.TriggerService;
+import com.workshop.services.eventManagers.AchievementManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,11 +84,13 @@ public class Room {
         knight.update(delta);
         updateEnemiesLogic(delta, knight);
 
-        // 🌟 تغییر کلیدی اینجاست: چشم‌های باس رو باز می‌کنیم!
-        if (falseKnight != null){
-            // اول مختصات لحظه‌ای شوالیه رو به باس می‌دیم
+        if (falseKnight != null) {
+            // 🌟 ماشه دستاورد باس فایت 🌟
+            if (falseKnight.getFalseKnightState() == com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState.DEAD) {
+                AchievementManager.getInstance().unlock(com.workshop.models.enums.AchievementType.DEFEAT_FALSE_KNIGHT);
+            }
+
             falseKnight.updateKnightPosition(knight.getPosition());
-            // بعد به باس می‌گیم خودش رو آپدیت کنه
             falseKnight.update(delta);
         }
 
@@ -95,9 +98,9 @@ public class Room {
 
         applyWorldPhysics(delta, knight);
         collisionService.update(delta);
+
         graveyardService.collectCorpses(this.activeEnemies);
 
-        // مدیریت تایمر درها برای جلوگیری از افتادن در لوپ
         if (doorCooldown > 0) {
             doorCooldown -= delta;
         } else {
@@ -112,16 +115,37 @@ public class Room {
     private void checkEnvironmentTriggers(HollowKnight knight) {
         if (parentWorld == null) return;
 
-        // 🌟 سیستم قفل باس‌فایت (Arena Lock):
-        // اگر این اتاق باس دارد و باس هنوز نمرده است، هیچ دری کار نمی‌کند و شوالیه در اتاق حبس می‌شود!
+        // قفل بودن درها موقع زنده بودن باس
         if (falseKnight != null && falseKnight.getFalseKnightState() != com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState.DEAD) {
-            return; // خروج از متد (درها نادیده گرفته می‌شوند)
+            return;
         }
 
         DoorData hitDoor = triggerService.checkDoorTriggers(knight, mapDataService.getExitDoors());
 
         if (hitDoor != null) {
-            // پاس دادن targetDoorName برای تعیین دقیق نقطه‌ی فرود
+
+            // 🌟 بررسی رسیدن به محل پایان بازی (مثلاً دری به اسم final_door)
+            if (hitDoor.targetDoorName.equals("final_door") /* یا هر اسمی که تو Tiled دادی */) {
+
+                // چک می‌کنیم آیا باس رو کشته؟ (استفاده از سیستم دستاورد به عنوان منبع حقیقت)
+                boolean isBossDead = AchievementManager.getInstance().isUnlocked(com.workshop.models.enums.AchievementType.DEFEAT_FALSE_KNIGHT);
+
+                if (isBossDead) {
+                    // ۱. باز کردن دستاورد پایان بازی
+                    AchievementManager.getInstance().unlock(com.workshop.models.enums.AchievementType.COMPLETION);
+
+                    // ۲. چک کردن زمان برای دستاورد اسپیدران (از مدل Game می‌گیریم)
+                    if (Game.getInstance().getTotalPlayTime() <= 240f) {
+                       AchievementManager.getInstance().unlock(com.workshop.models.enums.AchievementType.SPEEDRUN);
+                    }
+
+                    System.out.println("VICTORY! You finished the game!");
+                    // اینجا می‌تونی دستور لود کردن منوی تیتراژ پایان (Credits) رو بدی
+                    return;
+                }
+            }
+
+            // انتقال عادی بین اتاق‌ها
             if (hitDoor.targetWorldName != null && !hitDoor.targetWorldName.equals(parentWorld.getWorldName())) {
                 Game.getInstance().transitionToDifferentWorld(
                     hitDoor.targetWorldName,

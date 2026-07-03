@@ -20,6 +20,17 @@ public class Game {
     private World currWorld = null;
     private Room currRoom = null;
 
+    // در کلاس Game
+    private float totalPlayTime = 0f;
+
+    public void addPlayTime(float delta) {
+        this.totalPlayTime += delta;
+    }
+
+    public float getTotalPlayTime() {
+        return this.totalPlayTime;
+    }
+
     private Game() {
         initWorlds();
     }
