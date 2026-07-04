@@ -1,46 +1,46 @@
 package com.workshop.controllers;
 
+import com.badlogic.gdx.math.Vector2; // 🌟 ایمپورت ضروری برای مختصات جادو
+import com.workshop.Main;
+import com.workshop.models.enums.ScreenMode;
 import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.entities.livings.enums.Direction;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
 import com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionState;
-import com.workshop.services.eventManagers.AchievementManager;
-import com.workshop.models.enums.AchievementType;
+import com.workshop.models.gameModels.entities.projectiles.HowlingWraiths;
+import com.workshop.models.gameModels.entities.projectiles.VengefulSpirit; // 🌟 ایمپورت ضروری کلاس جادو
 
 public class GameController {
 
     private final Game gameModel;
-    private float totalPlayTime = 0f; // تایمر کل بازی
+    private final Main mainGame;
 
-    public GameController(Game gameModel) {
+    public GameController(Game gameModel, Main mainGame) {
         this.gameModel = gameModel;
+        this.mainGame = mainGame;
     }
 
     public void update(float delta) {
-        // تایمر رو می‌دیم به مدل اصلی بازی تا همه بتونن بخوننش
         gameModel.addPlayTime(delta);
 
         HollowKnight knight = gameModel.getHollowKnight();
 
-        // این فقط به معنی مرگ شوالیه است
         if (knight.isReadyToEndGame()) {
             System.out.println("GAME OVER! Knight is dead.");
-            // اینجا فقط باید منطق ریستارت یا منوی باخت اجرا بشه
             return;
         }
 
         gameModel.update(delta);
     }
 
-    // =========================================
-    // بقیه کدهای ورودی (InputHandler) مثل قبل هستند...
-    // =========================================
-
+    // 🌟 بررسی وضعیت‌های قفل‌کننده (FOCUS و CAST_SPELL اضافه شدند)
     private boolean canControlKnight() {
         HollowKnight knight = gameModel.getHollowKnight();
         return knight.getActionState() != ActionState.DEAD &&
             knight.getActionState() != ActionState.HIT &&
-            knight.getActionState() != ActionState.DASH;
+            knight.getActionState() != ActionState.DASH &&
+            knight.getActionState() != ActionState.FOCUS &&
+            knight.getActionState() != ActionState.CAST_SPELL; // <-- جلوگیری از حرکت موقع شلیک
     }
 
     public void onMoveRightPressed() {
@@ -70,4 +70,60 @@ public class GameController {
     public void onJumpReleased() {
         gameModel.getHollowKnight().stopJump();
     }
+
+    public void onFocusPressed() {
+        HollowKnight knight = gameModel.getHollowKnight();
+
+        if (canControlKnight()) {
+            knight.startFocus();
+        }
+        else if (knight.getActionState() == ActionState.FOCUS) {
+            knight.setFocusButtonHeld(true);
+        }
+    }
+
+    public void onFocusReleased() {
+        gameModel.getHollowKnight().setFocusButtonHeld(false);
+    }
+
+    public void onInventoryPressed() {
+        if (canControlKnight()) {
+            gameModel.getHollowKnight().stopHorizontalMovement();
+            mainGame.changeScreen(ScreenMode.INVENTORY_MENU);
+        }
+    }
+
+    //  متد جدید پرتاب جادو
+    public void onCastSpellPressed() {
+        HollowKnight knight = gameModel.getHollowKnight();
+
+        if (canControlKnight()) {
+            if (knight.castSpell()) {
+
+                // محاسبه نقطه شروع شلیک (کمی جلوتر از خود شوالیه)
+                float spawnX = (knight.getDirection() == Direction.RIGHT) ?
+                    knight.getPosition().x + 80 : knight.getPosition().x - 80;
+                float spawnY = knight.getPosition().y + 40;
+
+                VengefulSpirit spirit = new VengefulSpirit(new Vector2(spawnX, spawnY), knight.getDirection());
+
+                // اضافه کردن جادو به لیست پرتابه‌های فعال در بازی
+                gameModel.getCurrRoom().getActiveProjectiles().add(spirit);
+            }
+        }
+    }
+
+    public void onUpwardSpellPressed() {
+        HollowKnight knight = gameModel.getHollowKnight();
+
+        if (canControlKnight()) {
+            if (knight.castUpwardSpell()) {
+
+                HowlingWraiths wraiths = new HowlingWraiths(knight);
+
+                gameModel.getCurrRoom().getActiveProjectiles().add(wraiths);
+            }
+        }
+    }
+
 }

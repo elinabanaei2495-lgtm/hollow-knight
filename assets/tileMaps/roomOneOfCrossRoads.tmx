@@ -717,7 +717,7 @@
 </data>
  </layer>
  <objectgroup id="13" name="Objects">
-  <object id="1" x="2955.64" y="862.061" width="1583.27" height="416.242">
+  <object id="1" x="2955.64" y="862.061" width="1617.27" height="416.242">
    <properties>
     <property name="type" value="solid"/>
    </properties>
@@ -757,8 +757,9 @@
     <property name="type" value="solid"/>
    </properties>
   </object>
-  <object id="12" x="4535.33" y="1137" width="1222.67" height="141">
+  <object id="12" x="4587.33" y="1137" width="1170.67" height="141">
    <properties>
+    <property name="deadly" type="bool" value="true"/>
     <property name="type" value="solid"/>
    </properties>
   </object>
@@ -889,7 +890,7 @@
     <property name="type" value="solid"/>
    </properties>
   </object>
-  <object id="54" x="1921.21" y="1024.24">
+  <object id="54" x="1921.21" y="1060.24">
    <properties>
     <property name="creatureToSpawn" value="HollowKnight"/>
     <property name="type" value="spawningPoint"/>

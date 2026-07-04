@@ -10,7 +10,7 @@
             "scale": 0.5,
             "selectedLayer": 5,
             "viewCenter": {
-                "x": 930,
+                "x": 1626,
                 "y": 979
             }
         },
@@ -425,7 +425,7 @@
     "openFiles": [
     ],
     "project": "maps.tiled-project",
-    "property.type": "string",
+    "property.type": "bool",
     "recentFiles": [
         "assets/tileSets/fung_new_0054_Layer-288.tsx",
         "assets/tileMaps/roomOneOfGreenPath.tmj"

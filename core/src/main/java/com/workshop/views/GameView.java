@@ -14,7 +14,7 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
-import com.badlogic.gdx.utils.Align; // 🌟 ایمپورت اضافه شده برای وسط‌چین کردن
+import com.badlogic.gdx.utils.Align;
 
 import com.workshop.models.enums.AchievementType;
 import com.workshop.models.enums.EventType;
@@ -25,14 +25,16 @@ import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.Hu
 import com.workshop.models.gameModels.entities.livings.enemies.greenPathEnemies.Mossfly;
 import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnight;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
+import com.workshop.models.gameModels.entities.projectiles.Projectile; // 🌟 ایمپورت کلاس پرتابه
 import com.workshop.models.gameModels.worlds.Room;
 import com.workshop.services.eventManagers.EventListener;
 import com.workshop.services.eventManagers.EventManager;
-import com.workshop.services.FontManager; // 🌟 ایمپورت مدیر فونت
+import com.workshop.services.FontManager;
 import com.workshop.services.MapDataService;
 import com.workshop.views.animationManager.EnemyAnimator;
 import com.workshop.views.animationManager.FalseKnightAnimator;
 import com.workshop.views.animationManager.KnightAnimator;
+import com.workshop.views.animationManager.ProjectileAnimator; // 🌟 ایمپورت انیماتور پرتابه
 import com.workshop.views.animationManager.enums.AnimationMetaData;
 import com.workshop.views.animationManager.enums.CrawlidAnimationData;
 import com.workshop.views.animationManager.enums.HuskHornHeadAnimationData;
@@ -67,6 +69,7 @@ public class GameView implements EventListener {
 
     private final KnightAnimator knightAnimator;
     private final FalseKnightAnimator falseKnightAnimator;
+    private final ProjectileAnimator projectileAnimator; // 🌟 متغیر انیماتور پرتابه
     private final Map<Enemy, EnemyAnimator> enemyAnimators = new HashMap<>();
 
     public GameView() {
@@ -80,10 +83,9 @@ public class GameView implements EventListener {
 
         fullMaskTex = new Texture(Gdx.files.internal("assets/animations/HUD/FilledHealthShine_000.png"));
         emptyMaskTex = new Texture(Gdx.files.internal("assets/animations/HUD/EmptyHealth.png"));
-        fullSoulTex = new Texture(Gdx.files.internal("assets/animations/HUD/HUD Cln_254.png"));
+        fullSoulTex = new Texture(Gdx.files.internal("assets/animations/HUD/FullHealthBar_005.png"));
         emptySoulTex = new Texture(Gdx.files.internal("assets/animations/HUD/HealthBar_005.png"));
 
-        // 🌟 ساخت فونت با سایز ۵۵ از FontManager
         font = FontManager.getInstance().createFont(45);
         glyphLayout = new GlyphLayout();
 
@@ -92,6 +94,7 @@ public class GameView implements EventListener {
 
         falseKnightAnimator = new FalseKnightAnimator();
         knightAnimator = new KnightAnimator();
+        projectileAnimator = new ProjectileAnimator(); // 🌟 ساخت انیماتور پرتابه
     }
 
     @Override
@@ -104,7 +107,6 @@ public class GameView implements EventListener {
             popupMessage = "Achievement Unlocked:\n" + achievement.title;
         }
 
-        // فقط تایمر رو ریست می‌کنیم (محاسبه چیدمان رو به رندر منتقل کردیم تا داینامیک بشه)
         popupTimer = POPUP_DURATION;
         popupAlpha = 0f;
     }
@@ -236,6 +238,14 @@ public class GameView implements EventListener {
         }
 
         knightAnimator.render(batch, knight, delta);
+
+        // 🌟 رندر کردن پرتابه‌های فعال
+        for (Projectile proj : room.getActiveProjectiles()) {
+            if (proj.isActive()) {
+                projectileAnimator.render(batch, proj);
+            }
+        }
+
         batch.end();
     }
 
@@ -243,24 +253,25 @@ public class GameView implements EventListener {
         batch.setProjectionMatrix(uiCamera.combined);
         batch.begin();
 
-        int maxHealth = 5;
+        int maxHealth = 8;
         int currentHealth = knight.getHp();
         float maskStartX = 120f;
-        float maskStartY = uiCamera.viewportHeight - 80f;
+        float maskStartY = uiCamera.viewportHeight - 100f;
         float maskSpacing = 60f;
 
         for (int i = 0; i < maxHealth; i++) {
             float x = maskStartX + (i * maskSpacing);
             if (i < currentHealth) {
-                batch.draw(fullMaskTex, x, maskStartY, 50, 50);
+                batch.draw(fullMaskTex, x, maskStartY, 80, 100);
             } else {
-                batch.draw(emptyMaskTex, x, maskStartY, 50, 50);
+                batch.draw(emptyMaskTex, x, maskStartY, 80, 100);
             }
         }
 
-        float soulX = 20f;
-        float soulY = uiCamera.viewportHeight - 120f;
-        batch.draw(emptySoulTex, soulX, soulY, 80, 80);
+        float soulX = 10f;
+        float soulY = uiCamera.viewportHeight - 110f;
+
+        batch.draw(emptySoulTex, soulX, soulY, 140, 120);
 
         float maxSoul = knight.getMaxSoul();
         float targetSoul = knight.getSoul();
@@ -270,19 +281,18 @@ public class GameView implements EventListener {
         if (percent > 0f) {
             int texWidth = fullSoulTex.getWidth();
             int texHeight = fullSoulTex.getHeight();
+
             int srcHeight = (int)(texHeight * percent);
             int srcY = texHeight - srcHeight;
-            float drawHeight = 80f * percent;
 
-            batch.draw(fullSoulTex, soulX, soulY, 80, drawHeight, 0, srcY, texWidth, srcHeight, false, false);
+            float drawHeight = 120f * percent;
+
+            batch.draw(fullSoulTex, soulX, soulY, 140, drawHeight, 0, srcY, texWidth, srcHeight, false, false);
         }
 
-        // 🌟 ۴. رسم پاپ‌آپ‌های پیام با چینش جدید
-        // 🌟 ۴. رسم پاپ‌آپ‌های پیام با کنترل دقیق رنگ و مکان
         if (popupTimer > 0) {
             popupTimer -= delta;
 
-            // افکت Fade (محاسبه شفافیت)
             if (popupTimer > POPUP_DURATION - 0.5f) {
                 popupAlpha += delta * 2f;
             } else if (popupTimer < 0.5f) {
@@ -292,25 +302,11 @@ public class GameView implements EventListener {
             }
             popupAlpha = MathUtils.clamp(popupAlpha, 0f, 1f);
 
-            // 🎨 تنظیم رنگ:
-            // اعداد به ترتیب: (قرمز، سبز، آبی، شفافیت)
-            // اگر رنگ کاملاً سفید می‌خوای، سه تای اول رو 1f بذار.
-            // اگر همون زرد/طلایی رو دوست داشتی: (1f, 0.9f, 0.5f, popupAlpha)
             font.setColor(new Color(1f, 1f, 1f, popupAlpha));
 
-            // 📐 تنظیم چینش متن (بدون باگ برای چند خطی‌ها):
-            // وقتی عرض هدف رو 0 می‌دیم و از Align.center استفاده می‌کنیم،
-            // LibGDX متن رو دقیقاً حول محور Xای که بهش می‌دیم وسط‌چین می‌کنه.
             glyphLayout.setText(font, popupMessage, font.getColor(), 0, Align.center, false);
 
-            // 🎯 تنظیم مکان دقیق روی صفحه (X و Y):
-
-            // X: دقیقاً وسط عرض مانیتور
             float textX = uiCamera.viewportWidth / 2f;
-
-            // Y: وسطِ ارتفاع مانیتور.
-            // برای اینکه یکم بیاد پایین‌تر، یه مقدار ازش کم می‌کنیم (مثلاً 50 پیکسل).
-            // هرچی عدد 50f رو بیشتر کنی، متن پایین‌تر میاد.
             float textY = (uiCamera.viewportHeight ) - 80f;
 
             font.draw(batch, glyphLayout, textX, textY);
@@ -320,13 +316,10 @@ public class GameView implements EventListener {
     }
 
     public void resize(int width, int height) {
-        // ۱. آپدیت سایز دوربین دنیای بازی (چون مرکزش دنبال شوالیه است، همین براش کافیه)
         camera.viewportWidth = width;
         camera.viewportHeight = height;
         camera.update();
 
-        // 🌟 ۲. آپدیت دوربین رابط کاربری (UI)
-        // استفاده از setToOrtho باعث میشه هم سایز جدید رو بگیره و هم نقطه صفر و صفر رو بندازه گوشه پایین-چپ مانیتور!
         uiCamera.setToOrtho(false, width, height);
         uiCamera.update();
     }
@@ -338,9 +331,10 @@ public class GameView implements EventListener {
         emptyMaskTex.dispose();
         fullSoulTex.dispose();
         emptySoulTex.dispose();
-        font.dispose(); // آزادسازی فونت ۵۵
+        font.dispose();
 
         if (mapRenderer != null) mapRenderer.dispose();
         knightAnimator.dispose();
+        projectileAnimator.dispose(); // 🌟 آزادسازی پرتابه از حافظه
     }
 }

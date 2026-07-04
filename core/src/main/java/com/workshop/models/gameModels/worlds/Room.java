@@ -170,7 +170,10 @@ public class Room {
     }
 
     private void applyWorldPhysics(float delta, HollowKnight knight) {
-        boolean applyKnightGravity = (knight.getActionState() != ActionState.DASH);
+        // 🌟 تغییر کلیدی: اگر در حال CAST_SPELL است، جاذبه روی او اعمال نشود!
+        boolean applyKnightGravity = (knight.getActionState() != ActionState.DASH &&
+            knight.getActionState() != ActionState.CAST_SPELL);
+
         physicsService.applyPhysics(
             knight.getPosition(), knight.getVelocity(), knight.getKnightHitBox(),
             knight, mapDataService.getSolidBlocks(), delta, applyKnightGravity
@@ -196,6 +199,7 @@ public class Room {
         for (int i = activeProjectiles.size() - 1; i >= 0; i--) {
             Projectile proj = activeProjectiles.get(i);
             proj.update(delta);
+            physicsService.checkProjectileWallCollision(proj, mapDataService.getSolidBlocks());
             if (!proj.isActive()) {
                 activeProjectiles.remove(i);
             }

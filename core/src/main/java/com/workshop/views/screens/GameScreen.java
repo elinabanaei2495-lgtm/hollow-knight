@@ -14,15 +14,17 @@ public class GameScreen implements Screen {
     private Game gameModel;
     private GameController gameController;
     private GameView gameView;
+    private Main mainGame;
 
     public GameScreen(Main main) {
+        mainGame= main;
     }
 
     @Override
     public void show() {
         gameModel = Game.getInstance();
         gameView = new GameView();
-        gameController = new GameController(gameModel);
+        gameController = new GameController(gameModel,mainGame);
 
         GameInputHandler inputHandler = new GameInputHandler(gameController);
         Gdx.input.setInputProcessor(inputHandler);

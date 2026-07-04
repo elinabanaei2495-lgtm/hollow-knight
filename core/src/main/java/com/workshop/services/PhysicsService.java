@@ -4,8 +4,9 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.workshop.models.gameModels.entities.livings.CombatLiving;
+import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
+import com.workshop.models.gameModels.entities.projectiles.Projectile; // 🌟 ایمپورت کلاس پرتابه
 import com.workshop.models.gameModels.worlds.SolidBlock;
-import com.workshop.services.PhysicState;
 
 public class PhysicsService {
 
@@ -13,12 +14,10 @@ public class PhysicsService {
 
     public void applyPhysics(Vector2 pos, Vector2 vel, Rectangle hitbox, CombatLiving entity, Array<SolidBlock> mapBlocks, float delta, boolean applyGravity) {
 
-        // ۱. پاک کردن وضعیت‌های فیزیکی فریم قبلی
         if (entity != null) {
             entity.activePhysicStates.clear();
         }
 
-        // ۲. اعمال فیزیک و ثبت وضعیت‌های جدید
         applyHorizontalPhysics(pos, vel, hitbox, entity, mapBlocks, delta);
         applyVerticalPhysics(pos, vel, hitbox, entity, mapBlocks, delta, applyGravity);
     }
@@ -27,19 +26,21 @@ public class PhysicsService {
         pos.x += vel.x * delta;
         hitbox.setX(pos.x);
 
-        // ترفند حرفه‌ای: ساخت یک هیت‌باکس موقت که از بالا و پایین ۲ پیکسل کوتاه‌تر است
-        // این کار باعث می‌شود شوالیه هنگام راه رفتن روی زمین، به درزِ بین بلوک‌های کف گیر نکند
         Rectangle horizHitbox = new Rectangle(hitbox.x, hitbox.y + 1, hitbox.width, hitbox.height - 4);
 
         for (SolidBlock block : mapBlocks) {
             if (horizHitbox.overlaps(block.getBounds())) {
 
+                // برخورد با بلوک کُشنده (تیغ‌ها) در محور افقی
                 if (block.isDeadly() && entity != null) {
                     entity.takeDamage(1);
-                    continue;
+
+                    if (entity instanceof HollowKnight) {
+                        resetToSafePosition(pos, vel, hitbox, (HollowKnight) entity);
+                    }
+                    return;
                 }
 
-                // ثبت برخورد و هُل دادن کاراکتر به بیرون
                 if (vel.x > 0) {
                     pos.x = block.getBounds().x - hitbox.width;
                     if (entity != null) entity.activePhysicStates.add(PhysicState.WALL_RIGHT);
@@ -49,8 +50,8 @@ public class PhysicsService {
                 }
 
                 vel.x = 0;
-                hitbox.setX(pos.x);       // آپدیت هیت‌باکس اصلی
-                horizHitbox.setX(pos.x);  // آپدیت هیت‌باکس موقت برای بلوک‌های بعدی در این حلقه
+                hitbox.setX(pos.x);
+                horizHitbox.setX(pos.x);
             }
         }
     }
@@ -64,39 +65,66 @@ public class PhysicsService {
         pos.y += vel.y * delta;
         hitbox.setY(pos.y);
 
-        // ترفند حرفه‌ای: ساخت هیت‌باکسی که از چپ و راست ۲ پیکسل لاغرتر است
-        // تا هنگام پریدن نزدیک دیوارها، به درزِ بین بلوک‌های عمودی گیر نکند
         Rectangle vertHitbox = new Rectangle(hitbox.x + 2, hitbox.y, hitbox.width - 4, hitbox.height);
 
         for (SolidBlock block : mapBlocks) {
             if (vertHitbox.overlaps(block.getBounds())) {
 
+                // برخورد با بلوک کُشنده (تیغ‌ها) در محور عمودی
                 if (block.isDeadly() && entity != null) {
                     entity.takeDamage(1);
-                    continue;
+
+                    if (entity instanceof HollowKnight) {
+                        resetToSafePosition(pos, vel, hitbox, (HollowKnight) entity);
+                    }
+                    return;
                 }
 
-                // --- جراحی اصلی اینجاست ---
-                // محاسبه عمق نفوذ (Penetration Depth)
-                float overlapTop = (hitbox.y + hitbox.height) - block.getBounds().y; // چقدر سر شوالیه گیر کرده در بلوکِ بالایی
-                float overlapBottom = (block.getBounds().y + block.getBounds().height) - hitbox.y; // چقدر پای شوالیه گیر کرده در بلوکِ پایینی
+                float overlapTop = (hitbox.y + hitbox.height) - block.getBounds().y;
+                float overlapBottom = (block.getBounds().y + block.getBounds().height) - hitbox.y;
 
-                // مقایسه می‌کنیم: کدوم بخش کمتر نفوذ کرده؟ همون جهتِ برخورد واقعیه!
                 if (overlapTop < overlapBottom) {
-                    // سر شوالیه به سقف خورده
                     pos.y = block.getBounds().y - hitbox.height;
-                    vel.y = 0; // متوقف کردن پرش
+                    vel.y = 0;
                     if (entity != null) entity.activePhysicStates.add(PhysicState.CEILING);
                 } else {
-                    // پای شوالیه به زمین خورده (لندینگ)
                     pos.y = block.getBounds().y + block.getBounds().height;
-                    vel.y = 0; // متوقف کردن سقوط
-                    if (entity != null) entity.activePhysicStates.add(PhysicState.GROUND);
+                    vel.y = 0;
+                    if (entity != null) {
+                        entity.activePhysicStates.add(PhysicState.GROUND);
+
+                        // ذخیره نقطه‌ی امن فقط برای شوالیه
+                        if (entity instanceof HollowKnight) {
+                            ((HollowKnight) entity).saveSafePosition(pos.x, pos.y);
+                        }
+                    }
                 }
 
-                // آپدیت کردن هیت‌باکس‌ها بعد از اصلاحِ موقعیت
                 hitbox.setY(pos.y);
                 vertHitbox.setY(pos.y);
+            }
+        }
+    }
+
+    private void resetToSafePosition(Vector2 pos, Vector2 vel, Rectangle hitbox, HollowKnight knight) {
+        if (knight.getLastSafePosition() != null) {
+            pos.set(knight.getLastSafePosition());
+            vel.set(0, 0);
+            hitbox.setPosition(pos.x, pos.y);
+        }
+    }
+
+    // 🌟 متد بررسی برخورد پرتابه‌ها با دیوارهای محیطی
+    public void checkProjectileWallCollision(Projectile projectile, Array<SolidBlock> mapBlocks) {
+        if (!projectile.isActive()) return;
+        if (projectile instanceof com.workshop.models.gameModels.entities.projectiles.HowlingWraiths) {
+            return; // خروج فوری از متد
+        }
+
+        for (SolidBlock block : mapBlocks) {
+            if (projectile.getHitbox().overlaps(block.getBounds())) {
+                projectile.deactivate(); // پرتابه به دیوار خورد و نابود شد
+                break;
             }
         }
     }

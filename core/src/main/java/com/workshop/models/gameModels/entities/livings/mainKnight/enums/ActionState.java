@@ -6,5 +6,6 @@ public enum ActionState {
     DASH,
     HIT,
     FOCUS,
+    CAST_SPELL,
     DEAD
 }

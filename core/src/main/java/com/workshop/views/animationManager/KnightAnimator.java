@@ -24,6 +24,9 @@ public class KnightAnimator extends BaseAnimator {
     private final Animation<TextureRegion> hitAnimation;
     private final Animation<TextureRegion> deadAnimation;
 
+    // 🌟 اضافه شدن متغیر انیمیشن فوکوس
+    private final Animation<TextureRegion> focusAnimation;
+
     private float stateTime = 0f;
     private Animation<TextureRegion> currentAnimation;
 
@@ -43,6 +46,9 @@ public class KnightAnimator extends BaseAnimator {
         hitAnimation = createAnimation(KnightAnimationData.HIT, 0.1f);
         deadAnimation = createAnimation(KnightAnimationData.DEAD, 0.15f);
 
+        // 🌟 مقداردهی انیمیشن فوکوس (سرعت 0.1f باعث می‌شود افکت‌های درخشش نرم و روان به نظر برسند)
+        focusAnimation = createAnimation(KnightAnimationData.FOCUS, 0.1f);
+
         currentAnimation = idleAnimation;
     }
 
@@ -53,7 +59,9 @@ public class KnightAnimator extends BaseAnimator {
             currentAnimation = nextAnimation;
             stateTime = 0f;
         } else {
-            stateTime += delta;
+            if (knight.getActionState() != ActionState.CAST_SPELL) {
+                stateTime += delta;
+            }
         }
 
         boolean isLooping = isAnimationLooping(knight);
@@ -68,7 +76,6 @@ public class KnightAnimator extends BaseAnimator {
         // جادوی تغییر سایز (Scale) و تنظیم مرکز (Offset)
         // ==========================================
 
-        // ۱. ضریب بزرگ‌نمایی عکس (با این عدد بازی کن تا به سایز دلخواه برسی، مثلا 2.5f یا 3.0f)
         float scale = 1.4f;
 
         float hitBoxX = knight.getKnightHitBox().x;
@@ -76,22 +83,13 @@ public class KnightAnimator extends BaseAnimator {
         float hitBoxWidth = knight.getKnightHitBox().width;
         float hitBoxHeight = knight.getKnightHitBox().height;
 
-        // ۲. ابعاد جدیدی که قرار است روی مانیتور نقاشی شود
         float drawWidth = hitBoxWidth * scale;
         float drawHeight = hitBoxHeight * scale;
 
         float drawX = hitBoxX - (drawWidth - hitBoxWidth) / 2f;
-
         float drawY = hitBoxY;
 
-        batch.draw(
-            currentFrame,
-            drawX,
-            drawY,
-            drawWidth,
-            drawHeight
-        );
-        // ۵. رسم نهایی عکسِ بزرگ‌شده با مختصات جدید
+        // 🌟 رسم نهایی (بخش کپی‌شده و تکراری در کد قبلی پاک شد)
         batch.draw(
             currentFrame,
             drawX,
@@ -105,10 +103,15 @@ public class KnightAnimator extends BaseAnimator {
         ActionState action = knight.getActionState();
         MovementState movement = knight.getMovementState();
 
-        // اولویت اول: اکشن‌های حیاتی و مرگبار
+        if (action == ActionState.CAST_SPELL) {
+            return currentAnimation;
+        }
+
+        // اولویت اول: اکشن‌های حیاتی و مرگبار (فوکوس در همینجا قرار می‌گیرد)
         if (action == ActionState.DEAD) return deadAnimation;
         if (action == ActionState.HIT) return hitAnimation;
         if (action == ActionState.DASH) return dashAnimation;
+        if (action == ActionState.FOCUS) return focusAnimation; // 🌟 بازگرداندن انیمیشن در هنگام هیل کردن
 
         // اولویت دوم: حالت‌های ترکیبی حمله
         if (action == ActionState.ATTACK) {
@@ -132,12 +135,12 @@ public class KnightAnimator extends BaseAnimator {
         return idleAnimation;
     }
 
-    // ورودی متد رو تغییر دادیم تا کل آبجکت شوالیه رو بگیره
     private boolean isAnimationLooping(HollowKnight knight) {
         ActionState action = knight.getActionState();
         MovementState movement = knight.getMovementState();
 
         // ۱. اکشن‌هایی که نباید تکرار بشن (حمله، دمیج، مرگ، دش)
+        // 🌟 نکته: فوکوس اینجا نیست، بنابراین در دسته‌ی "سایر حرکات" قرار می‌گیرد و مدام لوپ می‌شود
         if (action == ActionState.ATTACK ||
             action == ActionState.DASH ||
             action == ActionState.HIT ||
@@ -146,14 +149,13 @@ public class KnightAnimator extends BaseAnimator {
         }
 
         // ۲. حرکت‌هایی که نباید تکرار بشن (پرش و سقوط)
-        // وقتی انیمیشن پرش تموم بشه، روی فریم آخر فریز میشه تا زمانی که جاذبه کاراکتر رو پایین بکشه
         if (movement == MovementState.JUMP ||
             movement == MovementState.DOUBLE_JUMP ||
             movement == MovementState.FALL) {
             return false;
         }
 
-        // ۳. بقیه موارد (مثل راه رفتن و ایستادن) باید مدام تکرار بشن
+        // ۳. بقیه موارد (مثل راه رفتن، ایستادن و فوکوس) باید مدام تکرار بشن
         return true;
     }
 }

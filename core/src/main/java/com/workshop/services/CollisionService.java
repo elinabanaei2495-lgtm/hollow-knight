@@ -34,16 +34,25 @@ public class CollisionService {
             checkKnightAttackWithBoss(falseKnight);
         }
         if (activeProjectiles != null && !activeProjectiles.isEmpty()) {
-            checkProjectiles(activeProjectiles,room.getActiveEnemies(),falseKnight);
+            checkProjectiles(activeProjectiles, room.getActiveEnemies(), falseKnight);
         }
     }
 
     private void checkKnightWithEnemies() {
         List<Enemy> enemies = room.getActiveEnemies();
         for (Enemy enemy : enemies) {
+            // 🌟 باگ اول: اگر دشمن مرده یا در حال مرگه، نه ضربه می‌زنه نه درگیر میشه
+            if (enemy.getState() == EnemyState.DEAD || enemy.getState() == EnemyState.DYING) {
+                continue;
+            }
+
             if (knight.getKnightHitBox().overlaps(enemy.getEnemyHitBox())) {
                 enemy.collideWithKnight(knight.getPosition());
-                knight.takeDamage(enemy.getAmountOfDamage());
+
+                // 🌟 باگ دوم: پاس دادنِ مرکزِ افقیِ دشمن برای پرتابِ درستِ شوالیه
+                float enemyCenterX = enemy.getPosition().x + (enemy.getEnemyHitBox().width / 2f);
+                knight.takeDamage(enemy.getAmountOfDamage(), enemyCenterX);
+
                 break;
             }
         }
@@ -65,16 +74,17 @@ public class CollisionService {
         }
 
         for (Enemy enemy : enemies) {
+            // 🌟 حل باگ اره برقی! وضعیت HIT دوباره اضافه شد
             if (enemy.getState() == EnemyState.HIT ||
-                enemy.getState() == EnemyState.DEAD) {
+                enemy.getState() == EnemyState.DEAD ||
+                enemy.getState() == EnemyState.DYING) {
                 continue;
             }
+
             if (attackHitbox.overlaps(enemy.getEnemyHitBox())) {
                 knight.applyAttackRecoil();
-                enemy.takeDamage(1);
-
-                // 🌟 ۱۱ واحد سول در صورت حمله موفق به ماب معمولی
-                knight.addSoul(11);
+                enemy.takeDamage(knight.getNailDamage());
+                knight.addSoul(knight.getSoulGain());
             }
         }
     }
@@ -82,11 +92,13 @@ public class CollisionService {
     private void checkKnightWithBoss(FalseKnight boss) {
         if (boss.getFalseKnightState() == FalseKnightState.DEAD) return;
 
+        float bossCenterX = boss.getPosition().x + (boss.getBodyHitBox().width / 2f);
+
         if (knight.getKnightHitBox().overlaps(boss.getMaceHitBox())) {
-            knight.takeDamage(2);
+            knight.takeDamage(2, bossCenterX); // 🌟 استفاده از متد جدید
         }
         else if (knight.getKnightHitBox().overlaps(boss.getBodyHitBox())) {
-            knight.takeDamage(1);
+            knight.takeDamage(1, bossCenterX); // 🌟 استفاده از متد جدید
         }
     }
 
@@ -110,10 +122,8 @@ public class CollisionService {
 
         if (attackHitbox.overlaps(boss.getBodyHitBox())) {
             knight.applyAttackRecoil();
-            boss.takeDamage(1);
-
-            // 🌟 ۱۱ واحد سول در صورت حمله موفق به باس
-            knight.addSoul(11);
+            boss.takeDamage(knight.getNailDamage());
+            knight.addSoul(knight.getSoulGain());
         }
     }
 
@@ -124,22 +134,40 @@ public class CollisionService {
             if (proj.isFriendly()) {
                 if (enemies != null) {
                     for (Enemy enemy : enemies) {
-                        if (enemy.getState() == EnemyState.DEAD) continue;
+                        if (enemy.getState() == EnemyState.DEAD || enemy.getState() == EnemyState.DYING) continue;
+
                         if (proj.getHitbox().overlaps(enemy.getEnemyHitBox())) {
-                            enemy.takeDamage(proj.getDamage());
-                            break;
+
+                            if (proj instanceof com.workshop.models.gameModels.entities.projectiles.HowlingWraiths) {
+                                if (((com.workshop.models.gameModels.entities.projectiles.HowlingWraiths) proj).isPulseActive()) {
+                                    enemy.takeDamage(proj.getDamage());
+                                }
+                                continue;
+                            } else {
+                                enemy.takeDamage(proj.getDamage());
+                                if (proj.isPiercing()) continue;
+                                else { proj.deactivate(); break; }
+                            }
                         }
                     }
                 }
                 if (proj.isActive() && falseKnight != null && falseKnight.getFalseKnightState() != FalseKnightState.DEAD) {
                     if (proj.getHitbox().overlaps(falseKnight.getBodyHitBox())) {
-                        falseKnight.takeDamage(proj.getDamage());
-                        proj.deactivate();
+                        if (proj instanceof com.workshop.models.gameModels.entities.projectiles.HowlingWraiths) {
+                            if (((com.workshop.models.gameModels.entities.projectiles.HowlingWraiths) proj).isPulseActive()) {
+                                falseKnight.takeDamage(proj.getDamage());
+                            }
+                        } else {
+                            falseKnight.takeDamage(proj.getDamage());
+                            if (!proj.isPiercing()) proj.deactivate();
+                        }
                     }
                 }
             } else {
                 if (proj.getHitbox().overlaps(knight.getKnightHitBox())) {
-                    knight.takeDamage(proj.getDamage());
+                    // 🌟 اگر تیر دشمن به شوالیه خورد، مرکزِ پرتابه رو به عنوان منبع پرتاب پاس میدیم
+                    float projCenterX = proj.getHitbox().x + (proj.getHitbox().width / 2f);
+                    knight.takeDamage(proj.getDamage(), projCenterX);
                     proj.deactivate();
                 }
             }
