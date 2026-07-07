@@ -5,6 +5,7 @@ import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.FlyingEnemy;
 import com.workshop.models.gameModels.entities.livings.enemies.forgottenCrossroadEnemies.Crawlid;
+import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.GuardianCrystal;
 import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.HuskHornhead;
 import com.workshop.models.gameModels.entities.livings.enemies.greenPathEnemies.Mossfly;
 import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnight;
@@ -68,6 +69,9 @@ public class Room {
                case "FalseKnight":
                    this.falseKnight = new FalseKnight(spawnData.position);
                 break;
+                case "Crystallized":
+                    activeEnemies.add(new GuardianCrystal(spawnData.position));
+                    break;
             }
         }
     }
@@ -167,6 +171,9 @@ public class Room {
             }
             else if (enemy instanceof HuskHornhead) {
                 ((HuskHornhead) enemy).setKnightPosition(knight.getPosition());
+            }
+            else if (enemy instanceof GuardianCrystal) {
+                ((GuardianCrystal) enemy).updateKnightPosition(knight.getPosition());
             }
             enemy.update(delta);
         }

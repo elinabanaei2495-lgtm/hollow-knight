@@ -13,6 +13,7 @@ import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.Align;
 
@@ -21,6 +22,7 @@ import com.workshop.models.enums.EventType;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.models.gameModels.entities.livings.enemies.forgottenCrossroadEnemies.Crawlid;
+import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.GuardianCrystal;
 import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.HuskHornhead;
 import com.workshop.models.gameModels.entities.livings.enemies.greenPathEnemies.Mossfly;
 import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnight;
@@ -35,10 +37,7 @@ import com.workshop.views.animationManager.EnemyAnimator;
 import com.workshop.views.animationManager.FalseKnightAnimator;
 import com.workshop.views.animationManager.KnightAnimator;
 import com.workshop.views.animationManager.ProjectileAnimator; // 🌟 ایمپورت انیماتور پرتابه
-import com.workshop.views.animationManager.enums.AnimationMetaData;
-import com.workshop.views.animationManager.enums.CrawlidAnimationData;
-import com.workshop.views.animationManager.enums.HuskHornHeadAnimationData;
-import com.workshop.views.animationManager.enums.MossflyAnimationData;
+import com.workshop.views.animationManager.enums.*;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -143,6 +142,14 @@ public class GameView implements EventListener {
             animData.put(EnemyState.DYING, MossflyAnimationData.DEAD);
             animData.put(EnemyState.DEAD, MossflyAnimationData.DEAD);
         }
+        else if (enemy instanceof GuardianCrystal) {
+            animData.put(EnemyState.NORMAL_MOVING, GuardianCrystalAnimationData.NORMAL_MOVING);
+            animData.put(EnemyState.MOVING_TOWARD_KNIGHT, GuardianCrystalAnimationData.MOVING_TOWARD_KNIGHT);
+            animData.put(EnemyState.ATTACKING, GuardianCrystalAnimationData.ATTACKING);
+            animData.put(EnemyState.HIT, GuardianCrystalAnimationData.HIT);
+            animData.put(EnemyState.DYING, GuardianCrystalAnimationData.DEAD);
+            animData.put(EnemyState.DEAD, GuardianCrystalAnimationData.DEAD);
+        }
 
         if (!animData.isEmpty()) {
             registerEnemy(enemy, animData);
@@ -164,6 +171,8 @@ public class GameView implements EventListener {
         renderEntities(knight, room, delta);
         mapRenderer.render(mapData.getMainLayers());
         mapRenderer.render(mapData.getForegroundLayers());
+        //debug
+        drawDebugHitboxes(knight, room);
 
         renderUI(knight, delta);
     }
@@ -247,6 +256,50 @@ public class GameView implements EventListener {
         }
 
         batch.end();
+
+        // رندر لیزر گاردین کریستال (قبلا لیزر هیچ رندری نداشت و نامرئی بود)
+        renderGuardianLasers(room);
+    }
+
+    private void renderGuardianLasers(Room room) {
+        boolean anyLaser = false;
+        for (Enemy enemy : room.getActiveEnemies()) {
+            if (enemy instanceof GuardianCrystal) {
+                GuardianCrystal gc = (GuardianCrystal) enemy;
+                if ((gc.isAiming() || gc.isFiring()) && gc.getLaserHitBox().width > 0) {
+                    anyLaser = true;
+                    break;
+                }
+            }
+        }
+        if (!anyLaser) return;
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+
+        for (Enemy enemy : room.getActiveEnemies()) {
+            if (!(enemy instanceof GuardianCrystal)) continue;
+            GuardianCrystal gc = (GuardianCrystal) enemy;
+            Rectangle laser = gc.getLaserHitBox();
+            if (laser.width <= 0) continue;
+
+            if (gc.isAiming()) {
+                // خط باریک قرمز هشدار هنگام نشانه‌گیری
+                shapeRenderer.setColor(1f, 0.3f, 0.4f, 0.35f);
+                shapeRenderer.rect(laser.x, laser.y, laser.width, laser.height);
+            } else if (gc.isFiring()) {
+                // هاله بیرونی و هسته روشن لیزر
+                shapeRenderer.setColor(1f, 0.4f, 0.75f, 0.45f);
+                shapeRenderer.rect(laser.x, laser.y - 6f, laser.width, laser.height + 12f);
+                shapeRenderer.setColor(1f, 0.85f, 0.95f, 0.95f);
+                shapeRenderer.rect(laser.x, laser.y, laser.width, laser.height);
+            }
+        }
+
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
     private void renderUI(HollowKnight knight, float delta) {
@@ -336,5 +389,65 @@ public class GameView implements EventListener {
         if (mapRenderer != null) mapRenderer.dispose();
         knightAnimator.dispose();
         projectileAnimator.dispose(); // 🌟 آزادسازی پرتابه از حافظه
+    }
+
+    // 🌟 متد رسم هیت‌باکس‌ها برای دیباگ بصری
+    private void drawDebugHitboxes(HollowKnight knight, Room room) {
+        // تنظیم دوربین برای رسم خطوط دقیقاً روی مختصات دنیای بازی
+        shapeRenderer.setProjectionMatrix(camera.combined);
+
+        // فعال کردن حالت محو (Blend) در صورت نیاز به رنگ‌های نیمه‌شفاف
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+
+        // ۱. هیت‌باکس شوالیه (سبز)
+        shapeRenderer.setColor(Color.GREEN);
+        Rectangle knightBox = knight.getKnightHitBox();
+        shapeRenderer.rect(knightBox.x, knightBox.y, knightBox.width, knightBox.height);
+
+        // ۲. هیت‌باکس حمله شوالیه (زرد)
+        if (knight.getActionState() == com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionState.ATTACK) {
+            shapeRenderer.setColor(Color.YELLOW);
+            float attackRange = 80f; // همان بردی که در CollisionService دارید
+            float attackX = (knight.getDirection() == com.workshop.models.gameModels.entities.livings.enums.Direction.RIGHT) ?
+                knightBox.x + 30 : knightBox.x - attackRange;
+            shapeRenderer.rect(attackX, knightBox.y, attackRange, 40);
+        }
+
+        // ۳. هیت‌باکس دشمنان عادی (قرمز)
+        shapeRenderer.setColor(Color.RED);
+        for (Enemy enemy : room.getActiveEnemies()) {
+            if (enemy.getState() != EnemyState.DEAD) {
+                Rectangle eBox = enemy.getEnemyHitBox();
+                shapeRenderer.rect(eBox.x, eBox.y, eBox.width, eBox.height);
+            }
+        }
+
+        // ۴. هیت‌باکس باس‌فایت (بنفش)
+        FalseKnight boss = room.getFalseKnight();
+        if (boss != null && boss.getFalseKnightState() != com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState.DEAD) {
+            shapeRenderer.setColor(Color.PURPLE);
+            Rectangle bossBody = boss.getBodyHitBox();
+            shapeRenderer.rect(bossBody.x, bossBody.y, bossBody.width, bossBody.height);
+
+            Rectangle mace = boss.getMaceHitBox();
+            if (mace != null) {
+                shapeRenderer.rect(mace.x, mace.y, mace.width, mace.height);
+            }
+        }
+
+        // ۵. هیت‌باکس پرتابه‌ها (آبی فیروزه‌ای)
+        shapeRenderer.setColor(Color.CYAN);
+        for (Projectile proj : room.getActiveProjectiles()) {
+            if (proj.isActive()) {
+                Rectangle pBox = proj.getHitbox();
+                shapeRenderer.rect(pBox.x, pBox.y, pBox.width, pBox.height);
+            }
+        }
+
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 }

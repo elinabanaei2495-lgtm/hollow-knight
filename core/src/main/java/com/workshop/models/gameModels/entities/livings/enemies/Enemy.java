@@ -81,7 +81,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
     }
 
     // این متد نهایی (final) است تا منطقِ اصلی آپدیت در کل دشمنان یکپارچه بماند
-    public final void update(float delta) {
+    public void update(float delta) {
         if (state == EnemyState.DEAD) return;
 
         // اگر در حال مرگ است، فقط تایمرِ مرگ را آپدیت کن و از متد خارج شو
@@ -122,7 +122,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
     }
 
     public boolean isFacingRight(){
-        return velocity.x < 0;
+        return velocity.x >= 0;
     }
 
     protected abstract void normalMoving();

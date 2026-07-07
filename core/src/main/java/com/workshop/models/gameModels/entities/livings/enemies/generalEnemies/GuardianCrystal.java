@@ -13,7 +13,7 @@ public class GuardianCrystal extends GroundEnemy {
 
     private Vector2 knightPosition;
 
-    private final float VISION_RANGE = 450f;
+    private final float VISION_RANGE = 600f;
 
     private final Rectangle laserHitBox = new Rectangle();
     private float currentLaserLength = 0f;
@@ -24,15 +24,43 @@ public class GuardianCrystal extends GroundEnemy {
     private float enrageTimer = 0f;
     private final float ENRAGE_DURATION = 4.0f;
 
-    public GuardianCrystal(Vector2 position, Direction startDirection) {
+    public GuardianCrystal(Vector2 position) {
         super(5, position);
-        this.currentDirection = startDirection;
+        this.currentDirection = Direction.RIGHT;
         this.state = EnemyState.NORMAL_MOVING;
-        this.enemyHitBox = new Rectangle(position.x, position.y, 60, 90);
+        this.enemyHitBox = new Rectangle(position.x, position.y, 100, 140);
     }
 
     public void updateKnightPosition(Vector2 knightPosition) {
         this.knightPosition = knightPosition;
+    }
+
+    // ناحیه مرده برای جلوگیری از چپ/راست شدن پیاپی جهت وقتی شوالیه دقیقا بالای دشمن است
+    private static final float DIRECTION_DEADZONE = 30f;
+
+    private float getCenterX() {
+        return position.x + enemyHitBox.width / 2f;
+    }
+
+    private void faceKnight() {
+        if (knightPosition == null) return;
+        float dx = knightPosition.x - getCenterX();
+        if (Math.abs(dx) > DIRECTION_DEADZONE) {
+            currentDirection = (dx > 0) ? Direction.RIGHT : Direction.LEFT;
+        }
+    }
+
+    private void cancelLaser() {
+        isAiming = false;
+        isFiring = false;
+        laserHitBox.set(0, 0, 0, 0);
+    }
+
+    @Override
+    public void collideWithKnight(Vector2 knightPosition) {
+        // برخورد بدنی نباید گاردین را وارد ATTACKING (لیزر) کند یا به آن ناک‌بک بدهد؛
+        // دمیج تماس به شوالیه در CollisionService جداگانه اعمال می‌شود.
+        // (قبلا متد ارثی باعث می‌شد هر فریم بین Shoot/Run سوییچ کند => لرزش شدید انیمیشن)
     }
 
     @Override
@@ -84,8 +112,9 @@ public class GuardianCrystal extends GroundEnemy {
 
     @Override
     protected void beforeAttacking() {
+        faceKnight();
         state = EnemyState.ATTACKING;
-        shootTimer = 0.4f;
+        shootTimer = 1.0f; // 🌟 افزایش زمان به 0.8 ثانیه تا ۷ فریمِ کامل فرصت پخش داشته باشند
     }
 
     private void attacking(float delta) {
@@ -93,10 +122,12 @@ public class GuardianCrystal extends GroundEnemy {
         shootTimer -= delta;
         currentLaserLength = calculateLaserLengthToWall();
 
-        if (shootTimer > 0.1f) {
+        if (shootTimer > 0.4f) {
+            // 🌟 ۰.۶ ثانیه اول (فریم ۱ تا ۶) فقط هدف‌گیری می‌کند و دمیج نمی‌زند
             handleAimingPhase();
         }
         else if (shootTimer > 0f) {
+            // 🌟 ۰.۲ ثانیه آخر (فریم آخر انیمیشن)، لیزر فعال می‌شود
             handleFiringPhase();
         }
         else {
@@ -106,9 +137,7 @@ public class GuardianCrystal extends GroundEnemy {
 
     private void movingTowardKnight() {
         // فقط تعیین جهت نسبت به شوالیه و اعمال سرعت
-        if (knightPosition != null) {
-            currentDirection = (knightPosition.x > position.x) ? Direction.RIGHT : Direction.LEFT;
-        }
+        faceKnight();
 
         applyHorizontalMovement(currentDirection, velocity, 280f);
     }
@@ -116,7 +145,14 @@ public class GuardianCrystal extends GroundEnemy {
     private void handleAimingPhase() {
         isAiming = true;
         isFiring = false;
-        laserHitBox.set(0, 0, 0, 0);
+
+        // خط باریک نشانه‌گیری (فقط برای رندر؛ دمیج فقط در isFiring اعمال می‌شود)
+        float aimY = position.y + 53;
+        if (currentDirection == Direction.RIGHT) {
+            laserHitBox.set(position.x + 60, aimY, currentLaserLength, 4f);
+        } else {
+            laserHitBox.set(position.x + 40 - currentLaserLength, aimY, currentLaserLength, 4f);
+        }
     }
 
     private void handleFiringPhase() {
@@ -129,14 +165,12 @@ public class GuardianCrystal extends GroundEnemy {
         if (currentDirection == Direction.RIGHT) {
             laserHitBox.set(position.x + 60, laserY, currentLaserLength, laserHeight);
         } else {
-            laserHitBox.set(position.x - currentLaserLength, laserY, currentLaserLength, laserHeight);
+            laserHitBox.set(position.x + 40 - currentLaserLength, laserY, currentLaserLength, laserHeight);
         }
     }
 
     private void finishAttackingAndEnrage() {
-        isAiming = false;
-        isFiring = false;
-        laserHitBox.set(0, 0, 0, 0);
+        cancelLaser();
 
         state = EnemyState.MOVING_TOWARD_KNIGHT;
         enrageTimer = ENRAGE_DURATION;
@@ -145,14 +179,22 @@ public class GuardianCrystal extends GroundEnemy {
     private boolean isKnightInVision() {
         if (knightPosition == null) return false;
 
-        float distanceX = Math.abs(knightPosition.x - position.x);
+        float distanceX = Math.abs(knightPosition.x - getCenterX());
         float distanceY = Math.abs(knightPosition.y - position.y);
 
-        if (distanceX <= VISION_RANGE && distanceY <= 80f) {
-            if (currentDirection == Direction.RIGHT && knightPosition.x > position.x) {
+        // --- برای دیباگ: اگر خواستی این دو خط رو از کامنت دربیار تا دقیق ببینی فاصله‌ها چنده ---
+        // System.out.println("Knight X: " + knightPosition.x + " | Enemy X: " + position.x + " | Dir: " + currentDirection);
+        // System.out.println("Dist X: " + distanceX + " | Dist Y: " + distanceY);
+
+        if (distanceX <= VISION_RANGE && distanceY <= 150f) {
+
+            // شوالیه سمت راستشه و دشمن هم داره راست رو نگاه می‌کنه
+            if (currentDirection == Direction.RIGHT && knightPosition.x > getCenterX()) {
                 return true;
             }
-            if (currentDirection == Direction.LEFT && knightPosition.x < position.x) {
+
+            // شوالیه سمت چپشه و دشمن هم داره چپ رو نگاه می‌کنه
+            if (currentDirection == Direction.LEFT && knightPosition.x < getCenterX()) {
                 return true;
             }
         }
@@ -171,16 +213,19 @@ public class GuardianCrystal extends GroundEnemy {
         decreaseHp(damage);
         EventManager.getInstance().notify(EventType.TAKE_DAMAGE, null);
 
+        faceKnight();
+
         if (getHp() <= 0) {
             startDying();
-            isAiming = false;
-            isFiring = false;
-            laserHitBox.set(0, 0, 0, 0);
+            cancelLaser();
             return;
         }
 
+        // اگر وسط نشانه‌گیری/شلیک ضربه خورد، لیزر باید کامل قطع شود (قبلا فلگ‌ها فعال می‌ماندند)
+        cancelLaser();
+
         state = EnemyState.HIT;
-        hitTimer = 0.15f;
+        hitTimer = 0.20f;
     }
 
     @Override
@@ -192,6 +237,25 @@ public class GuardianCrystal extends GroundEnemy {
             }
         }
     }
+
+    public final void update(float delta) {
+        if (state == EnemyState.DEAD) return;
+
+        // اگر در حال مرگ است، فقط تایمرِ مرگ را آپدیت کن و از متد خارج شو
+        if (state == EnemyState.DYING) {
+            updateDying(delta);
+            return;
+        }
+
+        // این دو خط فقط زمانی اجرا میشن که دشمن زنده باشه و در حال مرگ نباشه
+        enemyAI(delta);
+        updateHit(delta);
+
+        // 🌟 اصلاح بسیار مهم:
+        // فقط مختصات آپدیت می‌شود تا عرض و ارتفاعی که در فرزندان تنظیم کردیم دست‌نخورده بماند
+        enemyHitBox.setPosition(position.x, position.y);
+    }
+
 
     public Rectangle getLaserHitBox() { return laserHitBox; }
     public float getCurrentLaserLength() { return currentLaserLength; }

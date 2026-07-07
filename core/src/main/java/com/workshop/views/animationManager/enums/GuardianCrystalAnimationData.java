@@ -2,9 +2,9 @@ package com.workshop.views.animationManager.enums;
 
 public enum GuardianCrystalAnimationData implements AnimationMetaData{
     NORMAL_MOVING("assets/animations/Crystallized/Idle.png",5,5,1),
-    MOVING_TOWARD_KNIGHT("assets/animations/Crystallized/Shoot.png",7,7,1),
-    ATTACKING("assets/animations/Crystallized/Run.png",6,6,1),
-    DEAD("assets/animations/Crystallized/Death Air.png",8,8,1),
+    MOVING_TOWARD_KNIGHT("assets/animations/Crystallized/Run.png",6,6,1),
+    ATTACKING("assets/animations/Crystallized/Shoot.png",7,7,1),
+    DEAD("assets/animations/Crystallized/Death Air.png",3,3,1),
     HIT("assets/animations/Crystallized/Idle.png",5,5,1);
 
     private final String filePath;

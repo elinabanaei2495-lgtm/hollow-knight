@@ -10,8 +10,8 @@
             "scale": 0.5,
             "selectedLayer": 5,
             "viewCenter": {
-                "x": 1626,
-                "y": 979
+                "x": 230,
+                "y": 975
             }
         },
         "assets/tileMaps/crossroads_room1.json": {
@@ -44,8 +44,8 @@
             "scale": 0.5,
             "selectedLayer": 5,
             "viewCenter": {
-                "x": 5142,
-                "y": 1035
+                "x": 1662,
+                "y": 783
             }
         },
         "assets/tileMaps/roomOneOfGreenPath.tmj": {
@@ -425,7 +425,7 @@
     "openFiles": [
     ],
     "project": "maps.tiled-project",
-    "property.type": "bool",
+    "property.type": "string",
     "recentFiles": [
         "assets/tileSets/fung_new_0054_Layer-288.tsx",
         "assets/tileMaps/roomOneOfGreenPath.tmj"

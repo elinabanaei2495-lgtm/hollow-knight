@@ -73,4 +73,11 @@ public abstract class GroundEnemy extends Enemy {
         }
         state = EnemyState.HIT;
     }
+
+    @Override
+    public boolean isFacingRight() {
+        // جهت نمایش از جهت منطقی دشمن می‌آید نه از سرعت لحظه‌ای
+        // (سرعت هنگام ایستادن صفر و هنگام ناک‌بک برعکس می‌شود و اسپرایت را می‌لرزاند)
+        return currentDirection == Direction.RIGHT;
+    }
 }

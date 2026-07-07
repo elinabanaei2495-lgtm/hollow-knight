@@ -28,7 +28,7 @@ public class EnemyAnimator extends BaseAnimator {
         }
 
         // یک مقدار پیش‌فرض برای جلوگیری از ارور NullPointer
-        currentAnimation = animations.get(EnemyState.NORMAL_MOVING);
+       // currentAnimation = animations.get(EnemyState.NORMAL_MOVING);
     }
 
     public void render(SpriteBatch batch, Enemy enemy, float delta) {
@@ -57,7 +57,7 @@ public class EnemyAnimator extends BaseAnimator {
 
         // ۴. چرخاندن عکس بر اساس جهت حرکت
         // فرض می‌کنیم متد getDirection() یا isFacingLeft() در مدل دشمن وجود دارد
-        boolean isFacingRight = !enemy.isFacingRight();
+        boolean isFacingRight = enemy.isFacingRight();
         if (currentFrame.isFlipX() != isFacingRight) {
             currentFrame.flip(true, false);
         }

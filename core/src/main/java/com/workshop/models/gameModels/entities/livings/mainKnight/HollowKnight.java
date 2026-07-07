@@ -217,7 +217,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     public void hasHitted() {
         actionState = ActionState.HIT;
-        hitTimer = 0.2f;
+        hitTimer = 0.4f;
         knockbackTimer = 0.25f;
 
         float knockbackForce = 450f;
