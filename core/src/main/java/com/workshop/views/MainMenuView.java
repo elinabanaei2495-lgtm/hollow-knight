@@ -93,6 +93,11 @@ public class MainMenuView {
             @Override
             public void changed(ChangeEvent event, Actor actor) { controller.onAchievementsClicked(); }
         });
+
+        guideBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) { controller.onGuideClicked(); }
+        });
     }
 
     public void render(float delta) {

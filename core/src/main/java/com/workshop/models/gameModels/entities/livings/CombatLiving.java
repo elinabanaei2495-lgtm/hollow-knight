@@ -1,7 +1,9 @@
 package com.workshop.models.gameModels.entities.livings;
 
 import com.badlogic.gdx.math.Vector2;
+import com.workshop.models.enums.EventType;
 import com.workshop.services.PhysicState;
+import com.workshop.services.eventManagers.EventManager;
 
 import java.util.EnumSet;
 

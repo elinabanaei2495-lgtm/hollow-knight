@@ -2,10 +2,12 @@ package com.workshop.models.gameModels;
 
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.math.Vector2;
+import com.workshop.models.enums.EventType;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
 import com.workshop.models.gameModels.worlds.Room;
 import com.workshop.models.gameModels.worlds.World;
 import com.workshop.services.MapDataService;
+import com.workshop.services.eventManagers.EventManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,6 +24,20 @@ public class Game {
 
     // در کلاس Game
     private float totalPlayTime = 0f;
+    private boolean godMode = false;
+    private boolean noclip = false;
+    private boolean emergencyHealArmed = false;
+    // این متغیر را بالای کلاس (کنار بقیه فیلدها) تعریف کن
+    private boolean falseKnightDefeated = false;
+
+
+    public boolean isEmergencyHealArmed() {
+        return emergencyHealArmed;
+    }
+
+    public void setEmergencyHealArmed(boolean emergencyHealArmed) {
+        this.emergencyHealArmed = emergencyHealArmed;
+    }
 
     public void addPlayTime(float delta) {
         this.totalPlayTime += delta;
@@ -85,9 +101,30 @@ public class Game {
         if (nextWorld != null) {
             this.currWorld = nextWorld;
             this.currWorld.transitionToRoom(targetRoomId, targetDoorName);
+           EventManager.getInstance().notify(EventType.WORLD_CHANGED, currWorld.getWorldName());
         } else {
             System.err.println("خطا: دنیایی با نام '" + targetWorldName + "' پیدا نشد!");
         }
+    }
+
+    public void reset() {
+        // ۱. پاک کردن تمام دنیاها و مپ‌های قبلی از حافظه
+        this.worlds.clear();
+
+        // ۲. ریست کردن متغیرهای وضعیت بازی
+        this.totalPlayTime = 0f;
+        this.falseKnightDefeated = false;
+
+        // ۳. ریست کردن وضعیت شوالیه
+        this.hollowKnight.setHp(8);
+        this.hollowKnight.setSoul(0);
+        // نکته: موقعیت (Position) شوالیه در متد initWorlds تنظیم می‌شود
+
+        // ۴. ساخت دوباره‌ی دنیاها از صفر (انگار بازی تازه باز شده)
+        initWorlds();
+
+        // ۵. پرتاب رویداد برای پخش شدن موزیکِ مپِ شروع
+        com.workshop.services.eventManagers.EventManager.getInstance().notify(com.workshop.models.enums.EventType.WORLD_CHANGED, this.currWorld.getWorldName());
     }
 
     public static float getGravity() { return gravity; }
@@ -95,4 +132,26 @@ public class Game {
     public World getCurrWorld() { return currWorld; }
     public Room getCurrRoom() { return currRoom; }
     public void setCurrRoom(Room currRoom) { this.currRoom = currRoom; }
+    public boolean isGodMode() {
+        return godMode;
+    }
+
+    public void setGodMode(boolean godMode) {
+        this.godMode = godMode;
+    }
+
+    public boolean isNoclip() {
+        return noclip;
+    }
+
+    public void setNoclip(boolean noclip) {
+        this.noclip = noclip;
+    }
+    public boolean isFalseKnightDefeated() {
+        return falseKnightDefeated;
+    }
+
+    public void setFalseKnightDefeated(boolean falseKnightDefeated) {
+        this.falseKnightDefeated = falseKnightDefeated;
+    }
 }

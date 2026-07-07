@@ -3,12 +3,16 @@ package com.workshop.models.gameModels.entities.livings.mainKnight;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.workshop.models.enums.CharmType; // 🌟 ایمپورت اینام چارم‌ها
+import com.workshop.models.enums.EventType;
+import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.entities.Moveable;
 import com.workshop.models.gameModels.entities.livings.CombatLiving;
 import com.workshop.models.gameModels.entities.livings.mainKnight.enums.Ability;
 import com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionState;
 import com.workshop.models.gameModels.entities.livings.enums.Direction;
 import com.workshop.models.gameModels.entities.livings.mainKnight.enums.MovementState;
+import com.workshop.services.eventManagers.AudioManager;
+import com.workshop.services.eventManagers.EventManager;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -26,7 +30,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private static final int MAX_SOUL = 99;
     private int currentSoul = 0;
 
-    // 🌟 متغیرهای سیستم چارم (Inventory)
     private static final int MAX_NOTCHES = 3;
     private Set<CharmType> activeCharms = new HashSet<>();
 
@@ -57,8 +60,8 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private Rectangle knightHitBox = new Rectangle(position.x, position.y, 125, 160);
     private Vector2 lastSafePosition = new Vector2();
     private float spellCastTimer = 0f;
+    private float reviveTimer = 0f;
 
-    // 🌟 ۲. متد جدید برای شلیک
 
     private HollowKnight(Vector2 position) {
         super(8, position); // فرض بر این است که خون مکس شوالیه ۵ است
@@ -198,6 +201,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
             attackTimer = 0.5f;
             attackCooldownTimer = 0.55f;
         }
+        EventManager.getInstance().notify(EventType.KNIGHT_ATTACK, null);
     }
 
     public void applyAttackRecoil() {
@@ -209,19 +213,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
         } else if (direction == Direction.LEFT) {
             velocity.x = recoilForce;
         }
-    }
-
-    @Override
-    public void takeDamage(int damage) {
-        if (actionState == ActionState.HIT || actionState == ActionState.DEAD) return;
-
-        System.out.println("HP: " + hp);
-        decreaseHp(damage);
-        if (getHp() <= 0) {
-            die();
-            return;
-        }
-        hasHitted();
     }
 
     public void hasHitted() {
@@ -281,6 +272,14 @@ public class HollowKnight extends CombatLiving implements Moveable {
         if (actionState == ActionState.DEAD) {
             handleDeathAnimation(delta);
             return;
+        }
+
+        // مدیریت تایمر احیا برای افکت بصری خالی شدن و پر شدن دوباره ماسک
+        if (reviveTimer > 0) {
+            reviveTimer -= delta;
+            if (reviveTimer <= 0) {
+                hp = 1;
+            }
         }
 
         updateTimers(delta);
@@ -358,15 +357,12 @@ public class HollowKnight extends CombatLiving implements Moveable {
         }
     }
 
-    // ==========================================
-    // 🌟 سیستم سول و فوکوس
-    // ==========================================
-
     public void addSoul(int amount) {
         currentSoul += amount;
         if (currentSoul > MAX_SOUL) {
             currentSoul = MAX_SOUL;
         }
+        EventManager.getInstance().notify(EventType.SOUL_GAIN, null);
     }
 
     public void startFocus() {
@@ -376,6 +372,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
         actionState = ActionState.FOCUS;
         isFocusButtonHeld = true;
 
+        EventManager.getInstance().notify(EventType.FOCUS_START, null);
         // 🌟 اعمال چارم Quick Focus
         focusTimer = hasCharm(CharmType.QUICK_FOCUS) ? 0.8f : 1.5f;
     }
@@ -392,7 +389,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
         focusTimer -= delta;
         if (focusTimer <= 0f) {
 
-            if (currentSoul >= 22 && getHp() < 5) { // فرض بر ۵ بودن مکس خون
+            if (currentSoul >= 22 && getHp() < 8) { // فرض بر ۵ بودن مکس خون
                 currentSoul -= 22;
                 hp++;
                 System.out.println("Healed! HP: " + getHp() + ", SOUL: " + currentSoul);
@@ -433,20 +430,50 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
         return true;
     }
-    // 🌟 متد جدید: دمیج خوردن با در نظر گرفتن موقعیت دشمن
-    public void takeDamage(int damage, float sourceX) {
+    // 🌟 متد اول: دمیج محیطی
+    public void takeDamage(int damage) {
+        if (Game.getInstance().isGodMode()) return;
         if (actionState == ActionState.HIT || actionState == ActionState.DEAD) return;
 
-        System.out.println("HP: " + hp);
         decreaseHp(damage);
+
         if (getHp() <= 0) {
-            die();
-            return;
+            if (Game.getInstance().isEmergencyHealArmed()) {
+                hp = 0; // 🌟 ماسک واقعاً خالی می‌شود تا گرافیک آپدیت شود
+                reviveTimer = 0.4f; // 🌟 0.4 ثانیه مکث دراماتیک
+                Game.getInstance().setEmergencyHealArmed(false);
+                return;
+            } else {
+                die();
+                return;
+            }
         }
+        EventManager.getInstance().notify(EventType.TAKE_DAMAGE, null);
+    }
+
+    // 🌟 متد دوم: دمیج دشمن (با جهت)
+    public void takeDamage(int damage, float sourceX) {
+        if (Game.getInstance().isGodMode()) return;
+        if (actionState == ActionState.HIT || actionState == ActionState.DEAD) return;
+
+        decreaseHp(damage);
+
+        if (getHp() <= 0) {
+            if (Game.getInstance().isEmergencyHealArmed()) {
+                hp = 0; // 🌟 ماسک خالی می‌شود
+                reviveTimer = 0.4f; // 🌟 روشن کردن تایمر
+                Game.getInstance().setEmergencyHealArmed(false);
+                hasHitted(sourceX); // شوالیه همچنان به عقب پرت می‌شود
+                return;
+            } else {
+                die();
+                return;
+            }
+        }
+        EventManager.getInstance().notify(EventType.TAKE_DAMAGE, null);
         hasHitted(sourceX);
     }
 
-    // 🌟 متد جدید: پرتاب شدن به جهتِ صحیح
     public void hasHitted(float sourceX) {
         actionState = ActionState.HIT;
         hitTimer = 0.2f;
@@ -510,4 +537,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     public int getSoul() { return currentSoul; }
     public int getMaxSoul() { return MAX_SOUL; }
+    public void setSoul(int amount) {this.currentSoul = amount;}
+
+
 }

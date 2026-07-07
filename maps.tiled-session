@@ -41,11 +41,11 @@
             "expandedObjectLayers": [
                 13
             ],
-            "scale": 0.25,
+            "scale": 0.5,
             "selectedLayer": 5,
             "viewCenter": {
-                "x": 3404,
-                "y": 450
+                "x": 5142,
+                "y": 1035
             }
         },
         "assets/tileMaps/roomOneOfGreenPath.tmj": {

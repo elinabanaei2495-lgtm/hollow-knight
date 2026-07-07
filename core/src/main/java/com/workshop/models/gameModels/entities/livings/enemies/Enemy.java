@@ -2,9 +2,11 @@ package com.workshop.models.gameModels.entities.livings.enemies;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.workshop.models.enums.EventType;
 import com.workshop.models.gameModels.entities.Moveable;
 import com.workshop.models.gameModels.entities.livings.CombatLiving;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
+import com.workshop.services.eventManagers.EventManager;
 
 public abstract class Enemy extends CombatLiving implements Moveable {
 
@@ -50,6 +52,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
         if (state == EnemyState.HIT || state == EnemyState.DEAD || state == EnemyState.DYING) return;
 
         decreaseHp(damage);
+        EventManager.getInstance().notify(EventType.TAKE_DAMAGE, null);
 
         if (getHp() <= 0) {
             startDying(); // آغاز فرآیند مرگ به جای مرگِ درجا

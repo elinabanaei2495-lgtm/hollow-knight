@@ -2,10 +2,12 @@ package com.workshop.models.gameModels.entities.livings.enemies.generalEnemies;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.workshop.models.enums.EventType;
 import com.workshop.models.gameModels.entities.livings.enemies.GroundEnemy;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.models.gameModels.entities.livings.enums.Direction;
 import com.workshop.services.PhysicState;
+import com.workshop.services.eventManagers.EventManager;
 
 public class GuardianCrystal extends GroundEnemy {
 
@@ -167,6 +169,7 @@ public class GuardianCrystal extends GroundEnemy {
         if (state == EnemyState.DEAD || state == EnemyState.DYING) return;
 
         decreaseHp(damage);
+        EventManager.getInstance().notify(EventType.TAKE_DAMAGE, null);
 
         if (getHp() <= 0) {
             startDying();

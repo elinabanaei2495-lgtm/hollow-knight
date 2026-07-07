@@ -30,16 +30,36 @@ public class AchievementManager {
     }
 
     public void unlock(AchievementType achievement) {
-        // این شرط باعث میشه حتی اگه هزار بار تابع صدا زده بشه، دستاورد فقط یک بار باز بشه
         if (!unlockedAchievements.contains(achievement)) {
             unlockedAchievements.add(achievement);
 
-            // خبر دادن به کل بازی از طریق بلندگوی مرکزی
+            // خبر دادن به کل بازی
             EventManager.getInstance().notify(EventType.ACHIEVEMENT_UNLOCKED, achievement);
+
+            // 🌟 ذخیره فوری در فایل سراسری به محض باز شدن اچیومنت
+            com.workshop.services.SaveManager.getInstance().saveGlobalData();
         }
     }
 
+    // 🌟 این متدها را به انتهای کلاس اضافه کن
+    public Set<AchievementType> getUnlockedAchievements() {
+        return unlockedAchievements;
+    }
+
+    public void setUnlockedAchievements(Set<AchievementType> unlockedAchievements) {
+        this.unlockedAchievements = unlockedAchievements;
+    }
+
+    public Set<String> getKilledEnemyTypes() {
+        return killedEnemyTypes;
+    }
+
+    public void setKilledEnemyTypes(Set<String> killedEnemyTypes) {
+        this.killedEnemyTypes = killedEnemyTypes;
+    }
     public boolean isUnlocked(AchievementType achievement) {
         return unlockedAchievements.contains(achievement);
     }
+
+
 }

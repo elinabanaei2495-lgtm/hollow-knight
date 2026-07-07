@@ -1,14 +1,17 @@
 package com.workshop.controllers;
 
-import com.badlogic.gdx.math.Vector2; // 🌟 ایمپورت ضروری برای مختصات جادو
+import com.badlogic.gdx.math.Vector2;
 import com.workshop.Main;
+import com.workshop.models.enums.EventType;
 import com.workshop.models.enums.ScreenMode;
 import com.workshop.models.gameModels.Game;
+import com.workshop.models.gameModels.entities.livings.enemies.Enemy; // 🌟 اضافه شده برای Kill Insta
 import com.workshop.models.gameModels.entities.livings.enums.Direction;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
 import com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionState;
 import com.workshop.models.gameModels.entities.projectiles.HowlingWraiths;
-import com.workshop.models.gameModels.entities.projectiles.VengefulSpirit; // 🌟 ایمپورت ضروری کلاس جادو
+import com.workshop.models.gameModels.entities.projectiles.VengefulSpirit;
+import com.workshop.services.eventManagers.EventManager;
 
 public class GameController {
 
@@ -42,6 +45,10 @@ public class GameController {
             knight.getActionState() != ActionState.FOCUS &&
             knight.getActionState() != ActionState.CAST_SPELL; // <-- جلوگیری از حرکت موقع شلیک
     }
+
+    // ====================================================
+    // ⚔️ متدهای بازی اصلی (بدون هیچ تغییری)
+    // ====================================================
 
     public void onMoveRightPressed() {
         if (canControlKnight()) gameModel.getHollowKnight().moveInDirection(Direction.RIGHT);
@@ -126,4 +133,72 @@ public class GameController {
         }
     }
 
+    // ====================================================
+    // 🚁 متدهای حرکت پرواز در حالت Noclip
+    // ====================================================
+
+    public void onMoveUpPressed() {
+        if (canControlKnight() && Game.getInstance().isNoclip()) {
+            gameModel.getHollowKnight().getVelocity().y = 400f;
+        }
+    }
+
+    public void onMoveDownPressed() {
+        if (canControlKnight() && Game.getInstance().isNoclip()) {
+            gameModel.getHollowKnight().getVelocity().y = -400f;
+        }
+    }
+
+    public void onVerticalMovementReleased() {
+        //left
+        if (canControlKnight() && Game.getInstance().isNoclip()) {
+            gameModel.getHollowKnight().getVelocity().y = 0f;
+        }
+    }
+
+    // ====================================================
+    // ====================================================
+
+    public void onToggleGodMode() {
+        Game.getInstance().setGodMode(!Game.getInstance().isGodMode());
+    }
+
+    public void onToggleNoclip() {
+        //left
+        Game.getInstance().setNoclip(!Game.getInstance().isNoclip());
+    }
+
+    public void onHealEmergency() {
+        if (canControlKnight()) {
+            Game.getInstance().setEmergencyHealArmed(true);
+        }
+    }
+
+    public void onSoulRefill() {
+        if (canControlKnight()) {
+            HollowKnight knight = gameModel.getHollowKnight();
+            knight.addSoul(knight.getMaxSoul());
+        }
+    }
+
+    public void onKillInsta() {
+        if (gameModel != null && gameModel.getCurrRoom() != null) {
+            for (Enemy enemy : gameModel.getCurrRoom().getActiveEnemies()) {
+                enemy.takeDamage(100);
+            }
+        }
+    }
+
+    public void onTeleportToBoss() {
+        if (gameModel != null) {
+            // مقادیر استرینگ زیر را با Tiled مپ خودت تنظیم کن
+            gameModel.transitionToDifferentWorld("Crossroads", "roomTwo", "door_d");
+        }
+    }
+
+    public void onPauseKeyPressed() {
+        EventManager.getInstance().notify(EventType.WORLD_CHANGED, "MainMenu");
+        // فرض بر این است که game متغیر کلاس Main شماست
+        mainGame.changeScreen(ScreenMode.PAUSE_MENU);
+    }
 }

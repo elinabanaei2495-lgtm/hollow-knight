@@ -242,7 +242,7 @@ public class GameView implements EventListener {
         // 🌟 رندر کردن پرتابه‌های فعال
         for (Projectile proj : room.getActiveProjectiles()) {
             if (proj.isActive()) {
-                projectileAnimator.render(batch, proj);
+                projectileAnimator.render(batch, proj, delta);
             }
         }
 

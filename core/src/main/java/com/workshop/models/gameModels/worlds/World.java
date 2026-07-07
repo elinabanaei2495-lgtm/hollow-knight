@@ -10,6 +10,7 @@ public class World {
     private final String worldName;
     private final Map<String, Room> rooms;
     private Room currentRoom;
+    private String currentRoomId;
 
     public World(String worldName) {
         this.worldName = worldName;
@@ -23,6 +24,7 @@ public class World {
 
     public void setStartingRoom(String startingRoomId) {
         this.currentRoom = rooms.get(startingRoomId);
+        this.currentRoomId = startingRoomId;
     }
 
     // متد جابه‌جایی با استفاده از اسم درِ مقصد
@@ -31,6 +33,7 @@ public class World {
 
         if (nextRoom != null) {
             this.currentRoom = nextRoom;
+            this.currentRoomId = targetRoomId;
 
             // پیدا کردن درِ مقصد در اتاق جدید و گرفتن مختصات پادریِ آن
             DoorData targetDoor = this.currentRoom.getMapDataService().getDoorByName(targetDoorName);
@@ -61,4 +64,5 @@ public class World {
 
     public String getWorldName() { return worldName; }
     public Room getCurrentRoom() { return currentRoom; }
+    public String getCurrentRoomId() { return currentRoomId; }
 }

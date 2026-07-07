@@ -1,7 +1,6 @@
 package com.workshop.views.animationManager.enums;
 
 public enum HuskHornHeadAnimationData implements AnimationMetaData{
-
     NORMAL_MOVING("assets/animations/Husk_HornHead/Walk.png",7,7,1),
     MOVING_TOWARD_KNIGHT("assets/animations/Husk_HornHead/Attack Lunge.png",12,12,1),
     ATTACKING("assets/animations/Husk_HornHead/Attack Lunge_011.png",1,1,1),

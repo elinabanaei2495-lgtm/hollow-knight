@@ -30,7 +30,7 @@ public class InventoryMenuController {
     // پردازش دکمه بازگشت
     public void onBackClicked() {
         // بازگشت به صفحه اصلی بازی (فرض بر این است که نام حالت بازی شما GAME است)
-        mainGame.changeScreen(ScreenMode.Game);
+        mainGame.changeScreen(ScreenMode.GAME);
     }
 
     // برای دسترسی View به وضعیت شوالیه

@@ -18,6 +18,10 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.StartGameController;
 import com.workshop.services.FontManager;
 
+// ایمپورت‌های جدید برای سیستم سیو
+import com.workshop.services.SaveManager;
+import com.workshop.models.save.GameState;
+
 public class StartGameView {
     private Stage stage;
     private Skin skin;
@@ -25,7 +29,7 @@ public class StartGameView {
     private Texture frameIconTexture;
     private StartGameController controller;
 
-    private BitmapFont titleFont; // 🌟 متغیر فونت
+    private BitmapFont titleFont;
 
     public StartGameView(StartGameController controller) {
         this.controller = controller;
@@ -45,7 +49,6 @@ public class StartGameView {
         table.setBackground(new TextureRegionDrawable(new TextureRegion(bgTexture)));
         stage.addActor(table);
 
-        // 🌟 دریافت فونت با سایز 80
         titleFont = FontManager.getInstance().createFont(80);
 
         Label.LabelStyle labelStyle = new Label.LabelStyle(titleFont, com.badlogic.gdx.graphics.Color.WHITE);
@@ -54,29 +57,54 @@ public class StartGameView {
         table.top().padTop(45);
         table.add(titleLabel).padBottom(40).row();
 
+        // دکمه شروع بازی جدید
         ImageTextButton newGameBtn = createIconButton("Start New Game", frameIconTexture);
-        ImageTextButton btnGame1   = createIconButton("First Game", frameIconTexture);
-        ImageTextButton btnGame2   = createIconButton("Second Game", frameIconTexture);
-        ImageTextButton btnGame3   = createIconButton("Third Game", frameIconTexture);
-        ImageTextButton btnGame4   = createIconButton("Fourth Game", frameIconTexture);
-
-        TextButton backBtn = new TextButton("Back", skin);
-
         table.add(newGameBtn).fillX().padBottom(30).row();
-        table.add(btnGame1).fillX().padBottom(15).row();
-        table.add(btnGame2).fillX().padBottom(15).row();
-        table.add(btnGame3).fillX().padBottom(15).row();
-        table.add(btnGame4).fillX().padBottom(30).row();
-        table.add(backBtn).padBottom(18).row();
 
         newGameBtn.addListener(new ChangeListener() {
             @Override
-            public void changed(ChangeEvent event, Actor actor) { controller.onStartNewGameClicked(); }
+            public void changed(ChangeEvent event, Actor actor) {
+                controller.onStartNewGameClicked();
+            }
         });
+
+        // خواندن فایل‌های ذخیره از SaveManager
+        GameState[] slots = SaveManager.getInstance().getAllSaveSlots();
+
+        // ساخت ۴ دکمه برای اسلات‌ها به صورت داینامیک
+        for (int i = 0; i < 4; i++) {
+            final int slotIndex = i + 1;
+            final GameState state = slots[i];
+
+            // اگر اسلات پر بود نام مکان را بنویس، اگر نه بنویس Empty Slot
+            String buttonText = (state != null) ? "Game " + slotIndex + " - " + state.currentWorldName : "Empty Game";
+
+            ImageTextButton slotBtn = createIconButton(buttonText, frameIconTexture);
+
+            // تنظیم فاصله برای دکمه آخر
+            float bottomPad = (i == 3) ? 30f : 15f;
+            table.add(slotBtn).fillX().padBottom(bottomPad).row();
+
+            slotBtn.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    if (state != null) {
+                        // فقط اگر اسلات پر بود، دستور لود کردن را به کنترلر بفرست
+                        controller.onLoadGameClicked(slotIndex);
+                    }
+                }
+            });
+        }
+
+        // دکمه بازگشت
+        TextButton backBtn = new TextButton("Back", skin);
+        table.add(backBtn).padBottom(18).row();
 
         backBtn.addListener(new ChangeListener() {
             @Override
-            public void changed(ChangeEvent event, Actor actor) { controller.onBackClicked(); }
+            public void changed(ChangeEvent event, Actor actor) {
+                controller.onBackClicked();
+            }
         });
     }
 
@@ -108,6 +136,6 @@ public class StartGameView {
         skin.dispose();
         bgTexture.dispose();
         frameIconTexture.dispose();
-        titleFont.dispose(); // 🌟 آزادسازی حافظه فونت
+        titleFont.dispose();
     }
 }

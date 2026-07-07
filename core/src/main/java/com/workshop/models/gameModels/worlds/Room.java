@@ -1,5 +1,6 @@
 package com.workshop.models.gameModels.worlds;
 
+import com.workshop.models.enums.AchievementType;
 import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.FlyingEnemy;
@@ -7,6 +8,7 @@ import com.workshop.models.gameModels.entities.livings.enemies.forgottenCrossroa
 import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.HuskHornhead;
 import com.workshop.models.gameModels.entities.livings.enemies.greenPathEnemies.Mossfly;
 import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnight;
+import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
 import com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionState;
 import com.workshop.models.gameModels.entities.projectiles.Projectile;
@@ -86,8 +88,9 @@ public class Room {
 
         if (falseKnight != null) {
             // 🌟 ماشه دستاورد باس فایت 🌟
-            if (falseKnight.getFalseKnightState() == com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState.DEAD) {
-                AchievementManager.getInstance().unlock(com.workshop.models.enums.AchievementType.DEFEAT_FALSE_KNIGHT);
+            if (falseKnight.getFalseKnightState() == FalseKnightState.DEAD) {
+                AchievementManager.getInstance().unlock(AchievementType.DEFEAT_FALSE_KNIGHT);
+                Game.getInstance().setFalseKnightDefeated(true);
             }
 
             falseKnight.updateKnightPosition(knight.getPosition());
@@ -210,6 +213,10 @@ public class Room {
         if (projectile != null) {
             this.activeProjectiles.add(projectile);
         }
+    }
+
+    public void removeBoss() {
+        this.falseKnight = null;
     }
 
     public List<Enemy> getActiveEnemies() { return activeEnemies; }

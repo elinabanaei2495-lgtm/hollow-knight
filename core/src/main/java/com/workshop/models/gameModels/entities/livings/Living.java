@@ -17,6 +17,10 @@ public abstract class Living extends Entity {
         return hp;
     }
 
+    public void setHp(int hp) {
+        this.hp = hp;
+    }
+
     public void decreaseHp(int decreasingHp) {
         this.hp -= decreasingHp;
     }
@@ -24,6 +28,4 @@ public abstract class Living extends Entity {
     public void increaseHp(int increasingHp) {
         this.hp += increasingHp;
     }
-
-
 }

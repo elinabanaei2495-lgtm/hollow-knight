@@ -10,10 +10,11 @@ public enum ScreenMode {
     MAIN_MENU(MainMenuScreen::new),
     START_GAME_MENU(StartGameScreen::new),
     SETTINGS_MENU(SettingsScreen::new),
-    GUIDE_MENU(GuideScreen::new),
+    GUIDE_MENU(GuideMenuScreen::new),
     ACHIEVEMENTS_MENU(AchievementScreen::new),
     INVENTORY_MENU(InventoryMenuScreen::new),
-    Game(GameScreen::new);
+    GAME(GameScreen::new),
+    PAUSE_MENU(PauseMenuScreen::new);
 
     // استفاده از Function به جای Supplier (ورودی: Main، خروجی: Screen)
     private final Function<Main, Screen> screenBuilder;

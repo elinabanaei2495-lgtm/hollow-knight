@@ -16,7 +16,7 @@ public class SettingsScreen implements Screen {
         this.game = game;
 
         // ۱. کنترلر را همینجا می‌سازیم (اگر کنترلرتان به Main نیاز دارد، game را به آن پاس دهید)
-        this.controller = new SettingsController();
+        this.controller = new SettingsController(game);
 
         // ۲. کنترلر را به ویو می‌دهیم
         this.settingsView = new SettingsMenuView(controller);

@@ -3,12 +3,14 @@ package com.workshop.models.gameModels.entities.livings.falseKnight;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.workshop.models.enums.EventType;
 import com.workshop.models.gameModels.entities.Moveable;
 import com.workshop.models.gameModels.entities.livings.CombatLiving;
 import com.workshop.models.gameModels.entities.livings.enums.Direction;
 import com.workshop.models.gameModels.entities.projectiles.Wave;
 import com.workshop.models.gameModels.worlds.Room;
 import com.workshop.services.PhysicState;
+import com.workshop.services.eventManagers.EventManager;
 
 public class FalseKnight extends CombatLiving implements Moveable {
 
@@ -229,6 +231,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
                 state = FalseKnightState.STUNNED_HIT;
                 hitTimer = 0.1f;
             }
+            EventManager.getInstance().notify(EventType.TAKE_DAMAGE, null);
             return;
         }
 
@@ -307,6 +310,11 @@ public class FalseKnight extends CombatLiving implements Moveable {
         }
     }
 
+    public void forcePhaseTwo() {
+        this.isPhaseTwo = true;
+        this.decisionCooldown = 0.70f;
+    }
+
     @Override public void attack() {}
     @Override protected void hasHitted() {}
 
@@ -318,4 +326,6 @@ public class FalseKnight extends CombatLiving implements Moveable {
     public Vector2 getVelocity() {
         return velocity;
     }
+
+
 }
