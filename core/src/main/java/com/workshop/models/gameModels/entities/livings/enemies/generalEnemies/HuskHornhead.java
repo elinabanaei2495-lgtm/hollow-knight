@@ -9,16 +9,14 @@ import com.workshop.services.PhysicState;
 
 public class HuskHornhead extends GroundEnemy {
 
-    private final float walkDuration = 3.0f;
-    private final float restDuration = 1.5f;
-    private float movementTimer = walkDuration;
+    private static final float WALK_DURATION = 3.0f;
+    private static final float REST_DURATION = 1.5f;
+    private static final float CHARGE_SPEED = 350f;
+    private static final float VISION_WIDTH = 350f;
+    private static final float VISION_HEIGHT = 80f;
+
+    private float movementTimer = WALK_DURATION;
     private boolean isResting = false;
-
-    private final float chargeSpeed = 350f;
-
-    private final float visionWidth = 350f;
-    private final float loseSightWidth = 550f;
-    private final float visionHeight = 80f;
 
     private Vector2 knightPosition;
 
@@ -26,7 +24,7 @@ public class HuskHornhead extends GroundEnemy {
         super(3, position);
         this.speed = 120f;
         this.enemyHitBox = new Rectangle(position.x, position.y, 75, 150);
-        this.collisionKnockback = 250f; // پرتابِ بیشتر وقتی با شوالیه شاخ به شاخ میشه
+        this.collisionKnockback = 250f;
         this.damageKnockback = 200f;
     }
 
@@ -43,12 +41,14 @@ public class HuskHornhead extends GroundEnemy {
         }
     }
 
+    /** هدف‌گیری کور: فقط جهت محل فعلی شوالیه قفل می‌شود و دیگر به‌روز نمی‌شود */
     @Override
     protected void beforeAttacking() {
-        state = EnemyState.MOVING_TOWARD_KNIGHT;
-        if (knightPosition != null) {
-            currentDirection = (knightPosition.x > this.position.x) ? Direction.RIGHT : Direction.LEFT;
+        if (knightPosition == null) {
+            return;
         }
+        currentDirection = (knightPosition.x > position.x) ? Direction.RIGHT : Direction.LEFT;
+        state = EnemyState.MOVING_TOWARD_KNIGHT;
     }
 
     @Override
@@ -57,62 +57,75 @@ public class HuskHornhead extends GroundEnemy {
             return;
         }
 
-        // ۱. چک کردن برخورد با دیوار در هر وضعیتی که هست
-        boolean hitWall = (currentDirection == Direction.RIGHT && activePhysicStates.contains(PhysicState.WALL_RIGHT)) ||
-            (currentDirection == Direction.LEFT && activePhysicStates.contains(PhysicState.WALL_LEFT));
-
-        if (hitWall) {
-            // اگر در حال هجوم بود، حرکتش رو نرمال کن و بگو راه بره
-            if (state == EnemyState.MOVING_TOWARD_KNIGHT) {
-                state = EnemyState.NORMAL_MOVING;
-                isResting = false;
-                movementTimer = walkDuration;
-            }
-            reverseDirection(); // در هر صورت جهتش رو عوض کن
-        }
-
-        // ۲. منطق حالت عادی
         if (state == EnemyState.NORMAL_MOVING) {
-            movementTimer -= delta;
-
-            if (movementTimer <= 0) {
-                isResting = !isResting;
-                movementTimer = isResting ? restDuration : walkDuration;
-                if (!isResting) reverseDirection();
-            }
-
-            normalMoving();
-
-            if (isKnightInVision(visionWidth)) {
+            patrol(delta);
+            if (isKnightInVision()) {
                 beforeAttacking();
             }
-        }
-        // ۳. منطق حالت هجوم
-        else if (state == EnemyState.MOVING_TOWARD_KNIGHT) {
-            if (!isKnightInVision(loseSightWidth)) {
-                state = EnemyState.NORMAL_MOVING;
-                isResting = true;
-                movementTimer = restDuration;
-                velocity.x = 0;
-            } else {
-                applyHorizontalMovement(currentDirection, velocity, chargeSpeed);
-            }
+        } else if (state == EnemyState.MOVING_TOWARD_KNIGHT) {
+            charge();
         }
     }
 
-    private boolean isKnightInVision(float currentVisionWidth) {
-        if (knightPosition == null) return false;
+    /** گشت‌زنی عادی: راه رفتن و استراحت متناوب + برگشتن از دیوار */
+    private void patrol(float delta) {
+        if (hasHitWallInDirection(currentDirection)) {
+            reverseDirection();
+        }
 
-        float deltaX = knightPosition.x - this.position.x;
-        float deltaY = Math.abs(knightPosition.y - this.position.y);
+        movementTimer -= delta;
+        if (movementTimer <= 0) {
+            isResting = !isResting;
+            movementTimer = isResting ? REST_DURATION : WALK_DURATION;
+            if (!isResting) {
+                reverseDirection();
+            }
+        }
 
-        if (deltaY > visionHeight / 2) {
+        normalMoving();
+    }
+
+    /** هجوم کور در جهت قفل‌شده؛ فقط دیوار یا سقوط از لبه متوقفش می‌کند */
+    private void charge() {
+        boolean hitWall = hasHitWallInDirection(currentDirection);
+        boolean isFallingOffLedge = !activePhysicStates.contains(PhysicState.GROUND);
+
+        if (hitWall || isFallingOffLedge) {
+            stopChargeAndRest();
+            return;
+        }
+
+        applyHorizontalMovement(currentDirection, velocity, CHARGE_SPEED);
+    }
+
+    private void stopChargeAndRest() {
+        state = EnemyState.NORMAL_MOVING;
+        isResting = true;
+        movementTimer = REST_DURATION;
+        velocity.x = 0;
+    }
+
+    private boolean hasHitWallInDirection(Direction direction) {
+        return (direction == Direction.RIGHT && activePhysicStates.contains(PhysicState.WALL_RIGHT))
+            || (direction == Direction.LEFT && activePhysicStates.contains(PhysicState.WALL_LEFT));
+    }
+
+    /** دید فقط در جهت نگاه فعلی و در محدوده‌ی دید معمولی (بدون محدوده‌ی جدا برای گم کردن) */
+    private boolean isKnightInVision() {
+        if (knightPosition == null) {
             return false;
         }
 
-        if (currentDirection == Direction.RIGHT && deltaX > 0 && deltaX <= currentVisionWidth) {
-            return true;
+        float deltaX = knightPosition.x - position.x;
+        float deltaY = Math.abs(knightPosition.y - position.y);
+
+        if (deltaY > VISION_HEIGHT / 2f) {
+            return false;
         }
-        return currentDirection == Direction.LEFT && deltaX < 0 && Math.abs(deltaX) <= currentVisionWidth;
+
+        if (currentDirection == Direction.RIGHT) {
+            return deltaX > 0 && deltaX <= VISION_WIDTH;
+        }
+        return deltaX < 0 && -deltaX <= VISION_WIDTH;
     }
 }

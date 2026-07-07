@@ -172,7 +172,7 @@ public class GameView implements EventListener {
         mapRenderer.render(mapData.getMainLayers());
         mapRenderer.render(mapData.getForegroundLayers());
         //debug
-        drawDebugHitboxes(knight, room);
+        //drawDebugHitboxes(knight, room);
 
         renderUI(knight, delta);
     }

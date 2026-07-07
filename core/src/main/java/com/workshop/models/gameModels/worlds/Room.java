@@ -3,7 +3,6 @@ package com.workshop.models.gameModels.worlds;
 import com.workshop.models.enums.AchievementType;
 import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
-import com.workshop.models.gameModels.entities.livings.enemies.FlyingEnemy;
 import com.workshop.models.gameModels.entities.livings.enemies.forgottenCrossroadEnemies.Crawlid;
 import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.GuardianCrystal;
 import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.HuskHornhead;
@@ -166,8 +165,8 @@ public class Room {
     }
     private void updateEnemiesLogic(float delta, HollowKnight knight) {
         for(Enemy enemy : activeEnemies) {
-            if (enemy instanceof FlyingEnemy) {
-                ((FlyingEnemy) enemy).updateKnightPosition(knight.getPosition());
+            if (enemy instanceof Mossfly) {
+                ((Mossfly) enemy).updateKnightPosition(knight.getPosition());
             }
             else if (enemy instanceof HuskHornhead) {
                 ((HuskHornhead) enemy).setKnightPosition(knight.getPosition());
@@ -190,7 +189,11 @@ public class Room {
         );
 
         for (Enemy enemy : activeEnemies) {
-            boolean applyEnemyGravity = !(enemy instanceof FlyingEnemy);
+            // دشمن پرنده فقط تا وقتی زنده است از جاذبه معاف است؛ جسدش باید روی زمین بیفتد
+            boolean applyEnemyGravity = true;
+            if (enemy instanceof Mossfly) {
+                applyEnemyGravity = ((Mossfly) enemy).isAffectedByGravity();
+            }
             physicsService.applyPhysics(
                 enemy.getPosition(), enemy.getVelocity(), enemy.getEnemyHitBox(),
                 enemy, mapDataService.getSolidBlocks(), delta, applyEnemyGravity

@@ -25,8 +25,6 @@ public class CollisionService {
     // --- تنظیمات شمشیر شوالیه ---
     private static final float NAIL_RANGE_ON_ENEMIES = 60f;
     private static final float NAIL_RANGE_ON_BOSS = 80f;
-    private static final float NAIL_HITBOX_HEIGHT = 40f;
-    private static final float NAIL_HITBOX_OFFSET_X = 30f;
 
     private final HollowKnight knight;
     private final Room room;
@@ -212,12 +210,18 @@ public class CollisionService {
     // ابزارهای کمکی
     // ==========================================
 
+    /**
+     * هیت‌باکس شمشیر: از لبه‌ی بدن شوالیه شروع می‌شود (نه از داخل بدن)
+     * و ارتفاعش برابر ارتفاع خود شوالیه است تا دشمنان پرنده‌ی روبروی سر هم ضربه بخورند.
+     */
     private Rectangle buildNailHitbox(float range) {
-        float x = (knight.getDirection() == Direction.RIGHT)
-            ? knight.getPosition().x + NAIL_HITBOX_OFFSET_X
-            : knight.getPosition().x - range;
+        Rectangle knightBox = knight.getKnightHitBox();
 
-        return new Rectangle(x, knight.getPosition().y, range, NAIL_HITBOX_HEIGHT);
+        float attackStartX = (knight.getDirection() == Direction.RIGHT)
+            ? knightBox.x + knightBox.width
+            : knightBox.x - range;
+
+        return new Rectangle(attackStartX, knightBox.y, range, knightBox.height);
     }
 
     private boolean isDeadOrDying(Enemy enemy) {
