@@ -7,20 +7,20 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.workshop.models.gameModels.entities.projectiles.HowlingWraiths;
 import com.workshop.models.gameModels.entities.projectiles.Projectile;
 import com.workshop.models.gameModels.entities.projectiles.VengefulSpirit;
+import com.workshop.models.gameModels.entities.projectiles.Wave; // 🌟 ۱. ایمپورت کلاس موج
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class ProjectileAnimator {
 
-    // نگهداری انیمیشن‌ها برای هر نوع پرتابه
     private final Map<Class<? extends Projectile>, Animation<TextureRegion>> animations = new HashMap<>();
     private final Map<Class<? extends Projectile>, Float> stateTimes = new HashMap<>();
 
     public ProjectileAnimator() {
-        // فرض: فریم‌ها در یک عکس و در ستون‌ها چیده شده‌اند (مثلا 4 فریم)
         animations.put(VengefulSpirit.class, createAnimation("assets/animations/Projectile/SoulBall.png", 4, 0.15f));
         animations.put(HowlingWraiths.class, createAnimation("assets/animations/Effects/SoulScream.png", 13, 0.12f));
+        animations.put(Wave.class, createAnimation("assets/animations/Projectile/ShockWave.png", 4, 0.1f));
     }
 
     private Animation<TextureRegion> createAnimation(String path, int frameCount, float frameDuration) {
@@ -30,7 +30,6 @@ public class ProjectileAnimator {
 
         TextureRegion[][] tmp = TextureRegion.split(tex, frameWidth, frameHeight);
 
-        // تبدیل به آرایه معمولی
         TextureRegion[] frames = new TextureRegion[frameCount];
         int index = 0;
         for (int i = 0; i < tmp.length; i++) {
@@ -41,10 +40,7 @@ public class ProjectileAnimator {
             }
         }
 
-        // 🌟 راه حل اصلی: استفاده از متد استاتیک برای ساخت انیمیشن یا کست کردن صریح
-        // اگر باز هم ارور داد، از کلاس Array خودِ libGDX استفاده می‌کنیم که امن‌تر است
         com.badlogic.gdx.utils.Array<TextureRegion> framesArray = new com.badlogic.gdx.utils.Array<>(frames);
-
         return new Animation<TextureRegion>(frameDuration, framesArray, Animation.PlayMode.NORMAL);
     }
 
@@ -53,12 +49,15 @@ public class ProjectileAnimator {
         Animation<TextureRegion> anim = animations.get(projClass);
 
         if (anim != null) {
-            // آپدیت زمان انیمیشن برای این پرتابه خاص
             float stateTime = stateTimes.getOrDefault(projClass, 0f) + delta;
             stateTimes.put(projClass, stateTime);
 
-            // گرفتن فریم (کلمه کلیدی isAnimationFinished فریم آخر را ثابت نگه می‌دارد)
             TextureRegion currentFrame = anim.getKeyFrame(stateTime, false);
+
+            boolean isMovingLeft = proj.getVelocity() < 0;
+            if (currentFrame.isFlipX() != isMovingLeft) {
+                currentFrame.flip(true, false);
+            }
 
             batch.draw(currentFrame, proj.getHitbox().x, proj.getHitbox().y,
                 proj.getHitbox().width, proj.getHitbox().height);

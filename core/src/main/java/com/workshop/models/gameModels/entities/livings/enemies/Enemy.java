@@ -51,6 +51,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
         // اگر در حال مرگ هست، دیگه دمیج جدید نخوره
         if (state == EnemyState.HIT || state == EnemyState.DEAD || state == EnemyState.DYING) return;
 
+        startHitFlash(); // شروع چشمک زدن اسپرایت بعد از ضربه خوردن
         decreaseHp(damage);
         EventManager.getInstance().notify(EventType.TAKE_DAMAGE, null);
 
@@ -101,6 +102,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
 
     // متد جدید برای هندل کردن زمان مرگ
     protected void updateDying(float delta) {
+        updateHitFlash(delta); // چشمک زدن در لحظه مرگ هم ادامه پیدا می‌کند
         dyingTimer -= delta;
         if (dyingTimer <= 0f) {
             state = EnemyState.DEAD; // مرگ قطعی! حالا GraveyardService جنازه رو جمع می‌کنه

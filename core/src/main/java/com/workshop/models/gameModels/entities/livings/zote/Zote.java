@@ -14,8 +14,8 @@ import com.workshop.services.eventManagers.EventManager;
  */
 public class Zote extends Entity {
 
-    private static final float WIDTH = 180f;
-    private static final float HEIGHT = 300f;
+    private static final float WIDTH = 90f;
+    private static final float HEIGHT = 150f;
 
     private static final String[] DIALOGUE_LINES = {
         "I am Zote the Mighty, a knight of great renown. Cross me, and you shall know regret.",

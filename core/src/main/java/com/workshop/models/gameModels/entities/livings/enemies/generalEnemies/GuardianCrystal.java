@@ -13,7 +13,7 @@ public class GuardianCrystal extends GroundEnemy {
 
     private Vector2 knightPosition;
 
-    private final float VISION_RANGE = 600f;
+    private final float VISION_RANGE = 1000f;
 
     private final Rectangle laserHitBox = new Rectangle();
     private float currentLaserLength = 0f;

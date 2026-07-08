@@ -219,8 +219,9 @@ public class FalseKnight extends CombatLiving implements Moveable {
 
     @Override
     public void takeDamage(int damage) {
-        System.out.println("===");
         if (state == FalseKnightState.DEAD) return;
+
+        startHitFlash(); // چشمک زدن اسپرایت باس بعد از ضربه خوردن
 
         if (state == FalseKnightState.STUNNED || state == FalseKnightState.STUNNED_HIT) {
             decreaseHp(damage);

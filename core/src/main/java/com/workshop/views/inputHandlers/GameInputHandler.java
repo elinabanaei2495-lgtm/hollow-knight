@@ -67,7 +67,16 @@ public class GameInputHandler extends InputAdapter {
                 gameController.onDashPressed();
             }
             else if (keycode == Input.Keys.X) {
-                gameController.onAttackPressed();
+                // ضربه جهت‌دار: اگر بالا یا پایین همزمان با X نگه داشته شده باشد
+                if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
+                    gameController.onUpAttackPressed();
+                }
+                else if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+                    gameController.onDownAttackPressed();
+                }
+                else {
+                    gameController.onAttackPressed();
+                }
             }
             else if (keycode == Input.Keys.A) {
                 gameController.onFocusPressed(); // دکمه شروع فوکوس

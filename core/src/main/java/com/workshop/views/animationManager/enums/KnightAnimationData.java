@@ -11,7 +11,10 @@ public enum KnightAnimationData implements AnimationMetaData {
     // انیمیشن‌های حمله
     ATTACK("assets/animations/SlashAlt.png", 5, 5, 1),
     RUN_ATTACK("assets/animations/SlashAlt.png", 5, 5, 1),
-    AIR_ATTACK("assets/animations/UpSlash.png", 5, 5, 1),
+    AIR_ATTACK("assets/animations/SlashAlt.png", 5, 5, 1),
+
+    UP_ATTACK("assets/animations/UpSlash.png", 5, 5, 1),
+    DOWN_ATTACK("assets/animations/DownSlash.png", 5, 5, 1),
 
     // اکشن‌ها
     FOCUS("assets/animations/Focus.png",4,4,1),

@@ -76,7 +76,10 @@ public class EnemyAnimator extends BaseAnimator {
         float drawY = hitBoxY;
 
         // ۶. رسم نهایی
-        batch.draw(currentFrame, drawX, drawY, drawWidth, drawHeight);
+        // هنگام چشمک زدن بعد از ضربه خوردن، بعضی فریم‌ها رسم نمی‌شوند
+        if (enemy.isHitFlashVisible()) {
+            batch.draw(currentFrame, drawX, drawY, drawWidth, drawHeight);
+        }
     }
 
     // متد کمکی برای تعیین اینکه کدام استیت‌ها فقط یک بار پخش می‌شوند

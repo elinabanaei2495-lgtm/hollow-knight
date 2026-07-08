@@ -37,6 +37,7 @@ import com.workshop.views.animationManager.EnemyAnimator;
 import com.workshop.views.animationManager.FalseKnightAnimator;
 import com.workshop.views.animationManager.KnightAnimator;
 import com.workshop.views.animationManager.ZoteAnimator;
+import com.workshop.views.animationManager.SlashEffectAnimator;
 import com.workshop.views.animationManager.ProjectileAnimator; // 🌟 ایمپورت انیماتور پرتابه
 import com.workshop.views.animationManager.enums.*;
 
@@ -75,6 +76,7 @@ public class GameView implements EventListener {
 
     private final KnightAnimator knightAnimator;
     private final ZoteAnimator zoteAnimator;
+    private final SlashEffectAnimator slashEffectAnimator;
     private final FalseKnightAnimator falseKnightAnimator;
     private final ProjectileAnimator projectileAnimator; // 🌟 متغیر انیماتور پرتابه
     private final Map<Enemy, EnemyAnimator> enemyAnimators = new HashMap<>();
@@ -93,7 +95,7 @@ public class GameView implements EventListener {
         fullSoulTex = new Texture(Gdx.files.internal("assets/animations/HUD/FullHealthBar_005.png"));
         emptySoulTex = new Texture(Gdx.files.internal("assets/animations/HUD/HealthBar_005.png"));
 
-        font = FontManager.getInstance().createFont(35);
+        font = FontManager.getInstance().createFont(45);
         glyphLayout = new GlyphLayout();
 
         EventManager.getInstance().addListener(EventType.SHOW_MESSAGE_POPUP, this);
@@ -104,6 +106,7 @@ public class GameView implements EventListener {
         falseKnightAnimator = new FalseKnightAnimator();
         knightAnimator = new KnightAnimator();
         zoteAnimator = new ZoteAnimator();
+        slashEffectAnimator = new SlashEffectAnimator();
         projectileAnimator = new ProjectileAnimator(); // 🌟 ساخت انیماتور پرتابه
     }
 
@@ -278,6 +281,7 @@ public class GameView implements EventListener {
         }
 
         knightAnimator.render(batch, knight, delta);
+        slashEffectAnimator.render(batch, knight, delta); // افکت ضربه شمشیر روی شوالیه رسم می‌شود
 
         // 🌟 رندر کردن پرتابه‌های فعال
         for (Projectile proj : room.getActiveProjectiles()) {
@@ -452,6 +456,7 @@ public class GameView implements EventListener {
         if (mapRenderer != null) mapRenderer.dispose();
         knightAnimator.dispose();
         zoteAnimator.dispose();
+        slashEffectAnimator.dispose();
         projectileAnimator.dispose(); // 🌟 آزادسازی پرتابه از حافظه
     }
 }

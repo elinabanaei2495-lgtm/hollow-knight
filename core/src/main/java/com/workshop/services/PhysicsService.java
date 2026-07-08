@@ -44,6 +44,12 @@ public class PhysicsService {
 
                 // برخورد با بلوک کُشنده (تیغ‌ها) در محور افقی
                 if (block.isDeadly() && entity != null) {
+                    // هنگام پوگو، تیغ به شوالیه دمیج نمی‌زند و او را به بالا پرتاب می‌کند
+                    if (entity instanceof HollowKnight && ((HollowKnight) entity).isPogoSlashing()) {
+                        ((HollowKnight) entity).pogoBounce();
+                        return;
+                    }
+
                     entity.takeDamage(1);
 
                     if (entity instanceof HollowKnight) {
@@ -83,6 +89,12 @@ public class PhysicsService {
 
                 // برخورد با بلوک کُشنده (تیغ‌ها) در محور عمودی
                 if (block.isDeadly() && entity != null) {
+                    // هنگام پوگو، تیغ به شوالیه دمیج نمی‌زند و او را به بالا پرتاب می‌کند
+                    if (entity instanceof HollowKnight && ((HollowKnight) entity).isPogoSlashing()) {
+                        ((HollowKnight) entity).pogoBounce();
+                        return;
+                    }
+
                     entity.takeDamage(1);
 
                     if (entity instanceof HollowKnight) {

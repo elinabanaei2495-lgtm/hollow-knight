@@ -4,7 +4,6 @@ import com.badlogic.gdx.math.Rectangle;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.GuardianCrystal;
-import com.workshop.models.gameModels.entities.livings.enums.Direction;
 import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnight;
 import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
@@ -12,6 +11,7 @@ import com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionSt
 import com.workshop.models.gameModels.entities.projectiles.HowlingWraiths;
 import com.workshop.models.gameModels.entities.projectiles.Projectile;
 import com.workshop.models.gameModels.worlds.Room;
+import com.workshop.models.gameModels.worlds.SolidBlock;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +39,7 @@ public class CollisionService {
 
         checkEnemiesTouchingKnight();
         checkKnightAttackOnEnemies();
+        checkPogoOnSpikes();
 
         if (boss != null) {
             checkBossTouchingKnight(boss);
@@ -66,6 +67,9 @@ public class CollisionService {
 
             if (knight.getKnightHitBox().overlaps(enemy.getEnemyHitBox())) {
                 enemy.collideWithKnight(knight.getPosition());
+
+                // هنگام پوگو (ضربه رو به پایین روی هوا) برخورد بدنه به شوالیه دمیج نمی‌زند
+                if (knight.isPogoSlashing()) continue;
 
                 // مرکز افقی دشمن به عنوان منبع ضربه پاس داده می‌شود تا جهت ناک‌بک درست باشد
                 float enemyCenterX = getCenterX(enemy.getEnemyHitBox());
@@ -101,16 +105,16 @@ public class CollisionService {
     // ==========================================
 
     private void checkKnightAttackOnEnemies() {
-        if (knight.getActionState() != ActionState.ATTACK) return;
+        if (!knight.isAttacking()) return;
 
-        Rectangle nailHitbox = buildNailHitbox(NAIL_RANGE_ON_ENEMIES);
+        Rectangle nailHitbox = knight.buildNailHitbox(NAIL_RANGE_ON_ENEMIES);
 
         for (Enemy enemy : room.getActiveEnemies()) {
             // دشمنی که تازه ضربه خورده (HIT) تا پایان مصونیتش دوباره ضربه نمی‌خورد
             if (enemy.getState() == EnemyState.HIT || isDeadOrDying(enemy)) continue;
 
             if (nailHitbox.overlaps(enemy.getEnemyHitBox())) {
-                knight.applyAttackRecoil();
+                applyNailHitReaction();
                 enemy.takeDamage(knight.getNailDamage());
                 knight.addSoul(knight.getSoulGain());
             }
@@ -119,6 +123,9 @@ public class CollisionService {
 
     private void checkBossTouchingKnight(FalseKnight boss) {
         if (boss.getFalseKnightState() == FalseKnightState.DEAD) return;
+
+        // هنگام پوگو برخورد با بدنه یا گرز باس به شوالیه دمیج نمی‌زند
+        if (knight.isPogoSlashing()) return;
 
         float bossCenterX = getCenterX(boss.getBodyHitBox());
 
@@ -130,13 +137,13 @@ public class CollisionService {
     }
 
     private void checkKnightAttackOnBoss(FalseKnight boss) {
-        if (knight.getActionState() != ActionState.ATTACK) return;
+        if (!knight.isAttacking()) return;
         if (boss.getFalseKnightState() == FalseKnightState.DEAD) return;
 
-        Rectangle nailHitbox = buildNailHitbox(NAIL_RANGE_ON_BOSS);
+        Rectangle nailHitbox = knight.buildNailHitbox(NAIL_RANGE_ON_BOSS);
 
         if (nailHitbox.overlaps(boss.getBodyHitBox())) {
-            knight.applyAttackRecoil();
+            applyNailHitReaction();
             boss.takeDamage(knight.getNailDamage());
             knight.addSoul(knight.getSoulGain());
         }
@@ -210,18 +217,31 @@ public class CollisionService {
     // ابزارهای کمکی
     // ==========================================
 
-    /**
-     * هیت‌باکس شمشیر: از لبه‌ی بدن شوالیه شروع می‌شود (نه از داخل بدن)
-     * و ارتفاعش برابر ارتفاع خود شوالیه است تا دشمنان پرنده‌ی روبروی سر هم ضربه بخورند.
-     */
-    private Rectangle buildNailHitbox(float range) {
-        Rectangle knightBox = knight.getKnightHitBox();
+    // ==========================================
+    // پوگو جامپ و واکنش اصابت شمشیر
+    // ==========================================
 
-        float attackStartX = (knight.getDirection() == Direction.RIGHT)
-            ? knightBox.x + knightBox.width
-            : knightBox.x - range;
+    /** واکنش شوالیه به اصابت شمشیر: ضربه عادی ← ریکویل افقی، ضربه رو به پایین روی هوا ← پوگو */
+    private void applyNailHitReaction() {
+        if (knight.isPogoSlashing()) {
+            knight.pogoBounce();
+        } else if (knight.getActionState() == ActionState.ATTACK) {
+            knight.applyAttackRecoil();
+        }
+    }
 
-        return new Rectangle(attackStartX, knightBox.y, range, knightBox.height);
+    /** پوگو روی تیغ‌ها: اگر شمشیر ضربه‌ی رو به پایین به بلوک کشنده برسد، بدون دمیج به بالا پرتاب می‌شود */
+    private void checkPogoOnSpikes() {
+        if (!knight.isPogoSlashing()) return;
+
+        Rectangle nailHitbox = knight.buildNailHitbox(NAIL_RANGE_ON_ENEMIES);
+
+        for (SolidBlock block : room.getMapDataService().getSolidBlocks()) {
+            if (block.isDeadly() && nailHitbox.overlaps(block.getBounds())) {
+                knight.pogoBounce();
+                break;
+            }
+        }
     }
 
     private boolean isDeadOrDying(Enemy enemy) {

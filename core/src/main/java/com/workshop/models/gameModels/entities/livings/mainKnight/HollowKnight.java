@@ -25,6 +25,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private static final float JUMP_VELOCITY = 1000f;
     private static final float DOUBLE_JUMP_VELOCITY = 800f;
     private static final float DASH_SPEED = 1200f;
+    private static final float POGO_BOUNCE_VELOCITY = 800f; // سرعت پرش پوگو بعد از ضربه رو به پایین
     private static final float NOCLIP_FLY_SPEED = 900f; // سرعت بیشتر حرکت در حالت نوکلیپ
 
     // متغیرهای سیستم سول
@@ -192,11 +193,26 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     @Override
     public void attack() {
+        startAttack(ActionState.ATTACK);
+    }
+
+    /** ضربه رو به بالا (بالا + X) */
+    public void attackUp() {
+        startAttack(ActionState.ATTACK_UP);
+    }
+
+    /** ضربه رو به پایین (پایین + X) — روی هوا امکان پوگو دارد */
+    public void attackDown() {
+        startAttack(ActionState.ATTACK_DOWN);
+    }
+
+    /** منطق مشترک هر سه نوع ضربه شمشیر */
+    private void startAttack(ActionState attackState) {
         if (direction == null || attackCooldownTimer > 0) {
             return;
         }
 
-        actionState = ActionState.ATTACK;
+        actionState = attackState;
 
         // 🌟 اعمال چارم Quick Slash
         if (hasCharm(CharmType.QUICK_SLASH)) {
@@ -207,6 +223,45 @@ public class HollowKnight extends CombatLiving implements Moveable {
             attackCooldownTimer = 0.55f;
         }
         EventManager.getInstance().notify(EventType.KNIGHT_ATTACK, null);
+    }
+
+    /** آیا شوالیه در حال یکی از سه نوع ضربه شمشیر است؟ */
+    public boolean isAttacking() {
+        return actionState == ActionState.ATTACK ||
+            actionState == ActionState.ATTACK_UP ||
+            actionState == ActionState.ATTACK_DOWN;
+    }
+
+    /** پوگو فقط وقتی معنا دارد که ضربه رو به پایین روی هوا زده شود */
+    public boolean isPogoSlashing() {
+        return actionState == ActionState.ATTACK_DOWN && !isOnGround();
+    }
+
+    /** پرش پوگو: پرتاب به بالا و ریست شدن محدودیت دش و دابل‌جامپ */
+    public void pogoBounce() {
+        velocity.y = POGO_BOUNCE_VELOCITY;
+        canDoubleJump = true;
+        canDash = true;
+        movementState = MovementState.JUMP;
+    }
+
+    /**
+     * هیت‌باکس شمشیر بر اساس نوع ضربه:
+     * عادی ← روبروی شوالیه، رو به بالا ← کمی بالای سر، رو به پایین ← کمی پایین‌تر از پاها
+     */
+    public Rectangle buildNailHitbox(float range) {
+        if (actionState == ActionState.ATTACK_UP) {
+            return new Rectangle(knightHitBox.x, knightHitBox.y + knightHitBox.height, knightHitBox.width, range);
+        }
+        if (actionState == ActionState.ATTACK_DOWN) {
+            return new Rectangle(knightHitBox.x, knightHitBox.y - range, knightHitBox.width, range);
+        }
+
+        float attackStartX = (direction == Direction.RIGHT)
+            ? knightHitBox.x + knightHitBox.width
+            : knightHitBox.x - range;
+
+        return new Rectangle(attackStartX, knightHitBox.y, range, knightHitBox.height);
     }
 
     public void applyAttackRecoil() {
@@ -386,7 +441,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     @Override
     public void updateAttack(float delta) {
-        if (actionState != ActionState.ATTACK) return;
+        if (!isAttacking()) return;
 
         attackTimer -= delta;
         if (attackTimer <= 0f) {
@@ -472,6 +527,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
         if (Game.getInstance().isGodMode()) return;
         if (actionState == ActionState.HIT || actionState == ActionState.DEAD) return;
 
+        startHitFlash(); // چشمک زدن اسپرایت بعد از ضربه خوردن
         decreaseHp(damage);
 
         if (getHp() <= 0) {
@@ -493,6 +549,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
         if (Game.getInstance().isGodMode()) return;
         if (actionState == ActionState.HIT || actionState == ActionState.DEAD) return;
 
+        startHitFlash(); // چشمک زدن اسپرایت بعد از ضربه خوردن
         decreaseHp(damage);
 
         if (getHp() <= 0) {

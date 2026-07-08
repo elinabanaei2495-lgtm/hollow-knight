@@ -5,14 +5,10 @@ import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.services.PhysicState;
 
-/**
- * تنها دشمن پرنده‌ی بازی. تمام مکانیزم‌های پرواز (که قبلا در FlyingEnemy بود) داخل همین کلاس است.
- * رفتار: تا وقتی شوالیه را ندیده بی‌حرکت است؛ به محض دیدن او بلند می‌شود و از آن به بعد تا لحظه‌ی مرگ،
- * هر فریم موقعیت فعلی شوالیه را دنبال می‌کند (هیچ محدوده‌ی گم کردنی وجود ندارد).
- */
+
 public class Mossfly extends Enemy {
 
-    private static final float VISION_RANGE = 500f;
+    private static final float VISION_RANGE = 550f;
     private static final float FLY_SPEED = 250f;
     private static final float TAKE_OFF_DURATION = 0.5f;
     private static final float OBSTACLE_BOUNCE_DURATION = 0.3f;

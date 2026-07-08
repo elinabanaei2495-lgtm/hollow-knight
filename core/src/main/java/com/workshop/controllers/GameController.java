@@ -72,6 +72,14 @@ public class GameController {
         if (canControlKnight()) gameModel.getHollowKnight().attack();
     }
 
+    public void onUpAttackPressed() {
+        if (canControlKnight()) gameModel.getHollowKnight().attackUp();
+    }
+
+    public void onDownAttackPressed() {
+        if (canControlKnight()) gameModel.getHollowKnight().attackDown();
+    }
+
     public void onHorizontalMovementReleased() {
         gameModel.getHollowKnight().stopHorizontalMovement();
     }

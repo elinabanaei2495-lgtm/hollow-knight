@@ -73,7 +73,10 @@ public class FalseKnightAnimator extends BaseAnimator {
         float drawY = hitBoxY;
 
         // رسم نهایی (فقط یک بار)
-        batch.draw(currentFrame, drawX, drawY, drawWidth, drawHeight);
+        // هنگام چشمک زدن بعد از ضربه خوردن، بعضی فریم‌ها رسم نمی‌شوند
+        if (boss.getFalseKnightState() == FalseKnightState.DEAD || boss.isHitFlashVisible()) {
+            batch.draw(currentFrame, drawX, drawY, drawWidth, drawHeight);
+        }
     }
 
     private Animation<TextureRegion> getAppropriateAnimation(FalseKnight boss) {

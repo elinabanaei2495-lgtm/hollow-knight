@@ -20,6 +20,8 @@ public class KnightAnimator extends BaseAnimator {
     private final Animation<TextureRegion> attackAnimation;
     private final Animation<TextureRegion> runAttackAnimation;
     private final Animation<TextureRegion> airAttackAnimation;
+    private final Animation<TextureRegion> upAttackAnimation;
+    private final Animation<TextureRegion> downAttackAnimation;
     private final Animation<TextureRegion> dashAnimation;
     private final Animation<TextureRegion> hitAnimation;
     private final Animation<TextureRegion> deadAnimation;
@@ -41,6 +43,8 @@ public class KnightAnimator extends BaseAnimator {
         attackAnimation = createAnimation(KnightAnimationData.ATTACK, 0.1f);
         runAttackAnimation = createAnimation(KnightAnimationData.RUN_ATTACK, 0.1f);
         airAttackAnimation = createAnimation(KnightAnimationData.AIR_ATTACK, 0.1f);
+        upAttackAnimation = createAnimation(KnightAnimationData.UP_ATTACK, 0.1f);
+        downAttackAnimation = createAnimation(KnightAnimationData.DOWN_ATTACK, 0.1f);
 
         dashAnimation = createAnimation(KnightAnimationData.DASH, 0.08f);
         hitAnimation = createAnimation(KnightAnimationData.HIT, 0.1f);
@@ -90,13 +94,16 @@ public class KnightAnimator extends BaseAnimator {
         float drawY = hitBoxY;
 
         // 🌟 رسم نهایی (بخش کپی‌شده و تکراری در کد قبلی پاک شد)
-        batch.draw(
-            currentFrame,
-            drawX,
-            drawY,
-            drawWidth,
-            drawHeight
-        );
+        // هنگام چشمک زدن بعد از ضربه خوردن، بعضی فریم‌ها رسم نمی‌شوند
+        if (knight.getActionState() == ActionState.DEAD || knight.isHitFlashVisible()) {
+            batch.draw(
+                currentFrame,
+                drawX,
+                drawY,
+                drawWidth,
+                drawHeight
+            );
+        }
     }
 
     private Animation<TextureRegion> getAppropriateAnimation(HollowKnight knight) {
@@ -114,6 +121,9 @@ public class KnightAnimator extends BaseAnimator {
         if (action == ActionState.FOCUS) return focusAnimation; // 🌟 بازگرداندن انیمیشن در هنگام هیل کردن
 
         // اولویت دوم: حالت‌های ترکیبی حمله
+        if (action == ActionState.ATTACK_UP) return upAttackAnimation;
+        if (action == ActionState.ATTACK_DOWN) return downAttackAnimation;
+
         if (action == ActionState.ATTACK) {
             // حمله روی هوا
             if (movement == MovementState.JUMP || movement == MovementState.DOUBLE_JUMP || movement == MovementState.FALL) {
@@ -142,6 +152,8 @@ public class KnightAnimator extends BaseAnimator {
         // ۱. اکشن‌هایی که نباید تکرار بشن (حمله، دمیج، مرگ، دش)
         // 🌟 نکته: فوکوس اینجا نیست، بنابراین در دسته‌ی "سایر حرکات" قرار می‌گیرد و مدام لوپ می‌شود
         if (action == ActionState.ATTACK ||
+            action == ActionState.ATTACK_UP ||
+            action == ActionState.ATTACK_DOWN ||
             action == ActionState.DASH ||
             action == ActionState.HIT ||
             action == ActionState.DEAD) {
