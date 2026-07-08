@@ -1,6 +1,7 @@
 package com.workshop.models.gameModels.worlds;
 
 import com.workshop.models.enums.AchievementType;
+import com.workshop.models.enums.EventType;
 import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.forgottenCrossroadEnemies.Crawlid;
@@ -10,6 +11,7 @@ import com.workshop.models.gameModels.entities.livings.enemies.greenPathEnemies.
 import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnight;
 import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
+import com.workshop.models.gameModels.entities.livings.zote.Zote;
 import com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionState;
 import com.workshop.models.gameModels.entities.projectiles.Projectile;
 import com.workshop.services.CollisionService;
@@ -18,6 +20,7 @@ import com.workshop.services.MapDataService;
 import com.workshop.services.PhysicsService;
 import com.workshop.services.TriggerService;
 import com.workshop.services.eventManagers.AchievementManager;
+import com.workshop.services.eventManagers.EventManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +35,10 @@ public class Room {
 
     private World parentWorld;
     private FalseKnight falseKnight;
+    private Zote zote;
+
+    // آیا شوالیه همین الان داخل ناحیه ملاقات زوت است؟ (برای اعلان فقط در لحظه ورود)
+    private boolean knightInsideZoteZone = false;
 
     private final ArrayList<Projectile> activeProjectiles = new ArrayList<>();
     private final List<Enemy> activeEnemies = new ArrayList<>();
@@ -70,6 +77,9 @@ public class Room {
                 break;
                 case "Crystallized":
                     activeEnemies.add(new GuardianCrystal(spawnData.position));
+                    break;
+                case "Zote":
+                    this.zote = new Zote(spawnData.position);
                     break;
             }
         }
@@ -112,6 +122,8 @@ public class Room {
         } else {
             checkEnvironmentTriggers(knight);
         }
+
+        checkZoteMeetingTrigger(knight);
     }
 
     public void respawnRoomEnemies() {
@@ -121,8 +133,11 @@ public class Room {
     private void checkEnvironmentTriggers(HollowKnight knight) {
         if (parentWorld == null) return;
 
+        // چیت نوکلیپ: شرط‌های ورود و خروج درها نادیده گرفته می‌شوند
+        boolean ignoreDoorConditions = Game.getInstance().isNoclip();
+
         // قفل بودن درها موقع زنده بودن باس
-        if (falseKnight != null && falseKnight.getFalseKnightState() != com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState.DEAD) {
+        if (!ignoreDoorConditions && falseKnight != null && falseKnight.getFalseKnightState() != com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState.DEAD) {
             return;
         }
 
@@ -163,6 +178,19 @@ public class Room {
             }
         }
     }
+    /** نمایش پیام راهنمای گفتگو با زوت، فقط در لحظه ورود شوالیه به ناحیه meetZote */
+    private void checkZoteMeetingTrigger(HollowKnight knight) {
+        if (zote == null) return;
+
+        boolean isInsideNow = triggerService.isKnightInsideZone(knight, mapDataService.getMeetZoteZone());
+
+        if (isInsideNow && !knightInsideZoteZone && !zote.isInConversation()) {
+            EventManager.getInstance().notify(EventType.SHOW_MESSAGE_POPUP, "Press E to talk to Zote");
+        }
+
+        knightInsideZoteZone = isInsideNow;
+    }
+
     private void updateEnemiesLogic(float delta, HollowKnight knight) {
         for(Enemy enemy : activeEnemies) {
             if (enemy instanceof Mossfly) {
@@ -180,13 +208,21 @@ public class Room {
 
     private void applyWorldPhysics(float delta, HollowKnight knight) {
         // 🌟 تغییر کلیدی: اگر در حال CAST_SPELL است، جاذبه روی او اعمال نشود!
-        boolean applyKnightGravity = (knight.getActionState() != ActionState.DASH &&
-            knight.getActionState() != ActionState.CAST_SPELL);
+        if (Game.getInstance().isNoclip()) {
+            // چیت نوکلیپ: نه جاذبه و نه برخورد با موانع روی شوالیه اثر دارد
+            physicsService.applyNoclipMovement(
+                knight.getPosition(), knight.getVelocity(), knight.getKnightHitBox(),
+                knight, delta
+            );
+        } else {
+            boolean applyKnightGravity = (knight.getActionState() != ActionState.DASH &&
+                knight.getActionState() != ActionState.CAST_SPELL);
 
-        physicsService.applyPhysics(
-            knight.getPosition(), knight.getVelocity(), knight.getKnightHitBox(),
-            knight, mapDataService.getSolidBlocks(), delta, applyKnightGravity
-        );
+            physicsService.applyPhysics(
+                knight.getPosition(), knight.getVelocity(), knight.getKnightHitBox(),
+                knight, mapDataService.getSolidBlocks(), delta, applyKnightGravity
+            );
+        }
 
         for (Enemy enemy : activeEnemies) {
             // دشمن پرنده فقط تا وقتی زنده است از جاذبه معاف است؛ جسدش باید روی زمین بیفتد
@@ -229,6 +265,8 @@ public class Room {
         this.falseKnight = null;
     }
 
+    public Zote getZote() { return zote; }
+    public boolean isKnightAtZoteMeetingZone() { return knightInsideZoteZone; }
     public List<Enemy> getActiveEnemies() { return activeEnemies; }
     public FalseKnight getFalseKnight() { return falseKnight; }
     public CollisionService getCollisionService() { return collisionService; }

@@ -3,6 +3,7 @@ package com.workshop.services.eventManagers;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.math.MathUtils;
 import com.workshop.models.enums.EventType;
 import com.workshop.services.eventManagers.EventListener;
 import com.workshop.services.eventManagers.EventManager;
@@ -47,6 +48,7 @@ public class AudioManager implements EventListener {
         em.addListener(EventType.SOUL_GAIN, this);
         em.addListener(EventType.FOCUS_START, this);
         em.addListener(EventType.WORLD_CHANGED, this);
+        em.addListener(EventType.ZOTE_DIALOGUE_LINE_CHANGED, this);
     }
 
     @Override
@@ -63,6 +65,9 @@ public class AudioManager implements EventListener {
                 break;
             case FOCUS_START:
                 playSound("focus_cast");
+                break;
+            case ZOTE_DIALOGUE_LINE_CHANGED:
+                playRandomZoteVoice();
                 break;
             case WORLD_CHANGED:
                 if (data instanceof String) {
@@ -95,6 +100,12 @@ public class AudioManager implements EventListener {
         if (sound != null) {
             sound.play(sfxVolume);
         }
+    }
+
+    /** با هر خط جدید دیالوگ زوت، یکی از ۶ صدای او به صورت تصادفی پخش می‌شود */
+    private void playRandomZoteVoice() {
+        int voiceNumber = MathUtils.random(1, 6);
+        playSound("zote_voice_" + voiceNumber);
     }
 
     public void playMusic(String name, boolean loop, float fadeTime) {

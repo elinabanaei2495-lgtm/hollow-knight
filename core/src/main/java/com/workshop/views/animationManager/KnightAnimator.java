@@ -76,7 +76,7 @@ public class KnightAnimator extends BaseAnimator {
         // جادوی تغییر سایز (Scale) و تنظیم مرکز (Offset)
         // ==========================================
 
-        float scale = 1.6f;
+        float scale = 1.4f;
 
         float hitBoxX = knight.getKnightHitBox().x;
         float hitBoxY = knight.getKnightHitBox().y;

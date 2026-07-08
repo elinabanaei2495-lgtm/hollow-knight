@@ -8,6 +8,7 @@ import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy; // 🌟 اضافه شده برای Kill Insta
 import com.workshop.models.gameModels.entities.livings.enums.Direction;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
+import com.workshop.models.gameModels.entities.livings.zote.Zote;
 import com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionState;
 import com.workshop.models.gameModels.entities.projectiles.HowlingWraiths;
 import com.workshop.models.gameModels.entities.projectiles.VengefulSpirit;
@@ -43,7 +44,8 @@ public class GameController {
             knight.getActionState() != ActionState.HIT &&
             knight.getActionState() != ActionState.DASH &&
             knight.getActionState() != ActionState.FOCUS &&
-            knight.getActionState() != ActionState.CAST_SPELL; // <-- جلوگیری از حرکت موقع شلیک
+            knight.getActionState() != ActionState.CAST_SPELL && // <-- جلوگیری از حرکت موقع شلیک
+            !isTalkingToZote(); // <-- قفل شدن کنترل هنگام گفتگو با زوت
     }
 
     // ====================================================
@@ -139,20 +141,19 @@ public class GameController {
 
     public void onMoveUpPressed() {
         if (canControlKnight() && Game.getInstance().isNoclip()) {
-            gameModel.getHollowKnight().getVelocity().y = 400f;
+            gameModel.getHollowKnight().flyUp();
         }
     }
 
     public void onMoveDownPressed() {
         if (canControlKnight() && Game.getInstance().isNoclip()) {
-            gameModel.getHollowKnight().getVelocity().y = -400f;
+            gameModel.getHollowKnight().flyDown();
         }
     }
 
     public void onVerticalMovementReleased() {
-        //left
-        if (canControlKnight() && Game.getInstance().isNoclip()) {
-            gameModel.getHollowKnight().getVelocity().y = 0f;
+        if (Game.getInstance().isNoclip()) {
+            gameModel.getHollowKnight().stopVerticalFlight();
         }
     }
 
@@ -164,8 +165,13 @@ public class GameController {
     }
 
     public void onToggleNoclip() {
-        //left
-        Game.getInstance().setNoclip(!Game.getInstance().isNoclip());
+        boolean noclipEnabled = !Game.getInstance().isNoclip();
+        Game.getInstance().setNoclip(noclipEnabled);
+
+        // هنگام خاموش شدن چیت، سرعت عمودی صفر می‌شود تا شوالیه به هوا پرتاب نشود
+        if (!noclipEnabled) {
+            gameModel.getHollowKnight().stopVerticalFlight();
+        }
     }
 
     public void onHealEmergency() {
@@ -194,6 +200,39 @@ public class GameController {
             // مقادیر استرینگ زیر را با Tiled مپ خودت تنظیم کن
             gameModel.transitionToDifferentWorld("Crossroads", "roomTwo", "door_d");
         }
+    }
+
+    // ====================================================
+    // گفتگو با زوت
+    // ====================================================
+
+    /** کلید E: اگر شوالیه داخل ناحیه ملاقات زوت باشد، گفتگو شروع می‌شود */
+    public void onInteractPressed() {
+        Zote zote = getZoteInCurrentRoom();
+        if (zote == null || zote.isInConversation()) return;
+
+        if (canControlKnight() && gameModel.getCurrRoom().isKnightAtZoteMeetingZone()) {
+            gameModel.getHollowKnight().stopHorizontalMovement();
+            zote.startConversation();
+        }
+    }
+
+    /** کلید Enter: ورق زدن دیالوگ‌های زوت */
+    public void onDialogueAdvancePressed() {
+        Zote zote = getZoteInCurrentRoom();
+        if (zote != null && zote.isInConversation()) {
+            zote.advanceConversation();
+        }
+    }
+
+    private Zote getZoteInCurrentRoom() {
+        return (gameModel.getCurrRoom() != null) ? gameModel.getCurrRoom().getZote() : null;
+    }
+
+    /** هنگام گفتگو با زوت، کنترل شوالیه قفل می‌ماند */
+    private boolean isTalkingToZote() {
+        Zote zote = getZoteInCurrentRoom();
+        return zote != null && zote.isInConversation();
     }
 
     public void onPauseKeyPressed() {

@@ -25,6 +25,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private static final float JUMP_VELOCITY = 1000f;
     private static final float DOUBLE_JUMP_VELOCITY = 800f;
     private static final float DASH_SPEED = 1200f;
+    private static final float NOCLIP_FLY_SPEED = 900f; // سرعت بیشتر حرکت در حالت نوکلیپ
 
     // متغیرهای سیستم سول
     private static final int MAX_SOUL = 99;
@@ -68,6 +69,10 @@ public class HollowKnight extends CombatLiving implements Moveable {
     }
 
     private float getAppropriateSpeed() {
+        // چیت نوکلیپ: سرعت حرکت بیشتر از حالت عادی
+        if (Game.getInstance().isNoclip()) {
+            return NOCLIP_FLY_SPEED;
+        }
         return RUN_SPEED;
     }
 
@@ -217,7 +222,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     public void hasHitted() {
         actionState = ActionState.HIT;
-        hitTimer = 0.4f;
+        hitTimer = 0.2f;
         knockbackTimer = 0.25f;
 
         float knockbackForce = 450f;
@@ -296,6 +301,11 @@ public class HollowKnight extends CombatLiving implements Moveable {
     }
 
     public void updateMovement(float delta) {
+        if (Game.getInstance().isNoclip()) {
+            updateNoclipMovement();
+            return;
+        }
+
         updateAirTransitions();
 
         switch (movementState) {
@@ -304,6 +314,33 @@ public class HollowKnight extends CombatLiving implements Moveable {
             case WALK, RUN -> normalMoving();
             case IDLE -> idle();
         }
+    }
+
+    // ==========================================
+    // پرواز آزاد در حالت چیت نوکلیپ
+    // ==========================================
+
+    /** در نوکلیپ انیمیشن‌های حرکتی غیرفعال‌اند (همیشه IDLE) و فقط جابه‌جایی ساده انجام می‌شود */
+    private void updateNoclipMovement() {
+        movementState = MovementState.IDLE;
+
+        if (isMovingHorizontally) {
+            applyHorizontalMovement(direction, velocity, NOCLIP_FLY_SPEED);
+        } else {
+            velocity.x = 0;
+        }
+    }
+
+    public void flyUp() {
+        velocity.y = NOCLIP_FLY_SPEED;
+    }
+
+    public void flyDown() {
+        velocity.y = -NOCLIP_FLY_SPEED;
+    }
+
+    public void stopVerticalFlight() {
+        velocity.y = 0f;
     }
 
     public void updateAction(float delta) {

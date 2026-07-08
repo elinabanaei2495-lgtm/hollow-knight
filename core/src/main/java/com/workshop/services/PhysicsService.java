@@ -22,6 +22,17 @@ public class PhysicsService {
         applyVerticalPhysics(pos, vel, hitbox, entity, mapBlocks, delta, applyGravity);
     }
 
+    /** حرکت آزاد در حالت چیت نوکلیپ: نه جاذبه اعمال می‌شود و نه برخورد با بلوک‌ها */
+    public void applyNoclipMovement(Vector2 pos, Vector2 vel, Rectangle hitbox, CombatLiving entity, float delta) {
+        if (entity != null) {
+            entity.activePhysicStates.clear();
+        }
+
+        pos.x += vel.x * delta;
+        pos.y += vel.y * delta;
+        hitbox.setPosition(pos.x, pos.y);
+    }
+
     private void applyHorizontalPhysics(Vector2 pos, Vector2 vel, Rectangle hitbox, CombatLiving entity, Array<SolidBlock> mapBlocks, float delta) {
         pos.x += vel.x * delta;
         hitbox.setX(pos.x);

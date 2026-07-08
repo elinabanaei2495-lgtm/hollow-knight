@@ -21,6 +21,7 @@ public class MapDataService {
     private final Array<SpawnPointData> spawnPoints = new Array<>();
     private final Array<DoorData> exitDoors = new Array<>();
     private Vector2 initialKnightSpawn = null;
+    private Rectangle meetZoteZone = null; // ناحیه ملاقات با زوت (مستطیلی با type=meetZote)
 
     private int[] backgroundLayers;
     private int[] foregroundLayers;
@@ -79,6 +80,9 @@ public class MapDataService {
                     boolean isDeadly = object.getProperties().containsKey("deadly") ?
                         object.getProperties().get("deadly", Boolean.class) : false;
                     solidBlocks.add(new SolidBlock(rect.x, rect.y, rect.width, rect.height, isDeadly));
+                }
+                else if ("meetZote".equals(type)) {
+                    meetZoteZone = new Rectangle(rect.x, rect.y, rect.width, rect.height);
                 }
                 else if ("door".equals(type)) {
                     String name = object.getProperties().get("name", String.class);
@@ -148,6 +152,7 @@ public class MapDataService {
     public Array<SpawnPointData> getSpawnPoints() { return spawnPoints; }
     public Array<DoorData> getExitDoors() { return exitDoors; }
     public Vector2 getInitialKnightSpawn() { return initialKnightSpawn; }
+    public Rectangle getMeetZoteZone() { return meetZoteZone; }
 
     public int[] getBackgroundLayers() { return backgroundLayers; }
     public int[] getForegroundLayers() { return foregroundLayers; }

@@ -16,5 +16,13 @@ public class AssetLoader {
         audio.loadSound("take_damage", "assets/audio/sfx/enemy_damage.wav");
         audio.loadSound("soul_gain", "assets/audio/sfx/focus_health_heal.wav");
         audio.loadSound("focus_cast", "assets/audio/sfx/focus_ready.wav");
+
+        // ۶ افکت صوتی زوت — مسیر فایل‌های خودت را جایگزین ZOTE_VOICE_X کن
+        audio.loadSound("zote_voice_1", "assets/audio/sfx/Zote_01.wav");
+        audio.loadSound("zote_voice_2", "assets/audio/sfx/Zote_02.wav");
+        audio.loadSound("zote_voice_3", "assets/audio/sfx/Zote_03.wav");
+        audio.loadSound("zote_voice_4", "assets/audio/sfx/Zote_04.wav");
+        audio.loadSound("zote_voice_5", "assets/audio/sfx/Zote_05.wav");
+        audio.loadSound("zote_voice_6", "assets/audio/sfx/Zote_06.wav");
     }
 }

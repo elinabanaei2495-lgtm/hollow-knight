@@ -5,6 +5,11 @@ import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.services.PhysicState;
 
+/**
+ * تنها دشمن پرنده‌ی بازی. تمام مکانیزم‌های پرواز (که قبلا در FlyingEnemy بود) داخل همین کلاس است.
+ * رفتار: تا وقتی شوالیه را ندیده بی‌حرکت است؛ به محض دیدن او بلند می‌شود و از آن به بعد تا لحظه‌ی مرگ،
+ * هر فریم موقعیت فعلی شوالیه را دنبال می‌کند (هیچ محدوده‌ی گم کردنی وجود ندارد).
+ */
 public class Mossfly extends Enemy {
 
     private static final float VISION_RANGE = 500f;
@@ -23,7 +28,7 @@ public class Mossfly extends Enemy {
     private float obstacleBounceTimer = 0f;
 
     public Mossfly(Vector2 position) {
-        super(3, position);
+        super(2, position);
     }
 
     /** هر فریم توسط Room صدا زده می‌شود تا موقعیت لحظه‌ای شوالیه را داشته باشد. */
@@ -62,6 +67,14 @@ public class Mossfly extends Enemy {
     @Override
     protected void normalMoving() {
         velocity.set(0, 0);
+    }
+
+    /**
+     * ماس‌فلای فقط تا وقتی زنده است پرواز می‌کند و از جاذبه معاف است؛
+     * جسدش (حالت DYING/DEAD) باید مثل بقیه سقوط کند و روی زمین بیفتد.
+     */
+    public boolean isAffectedByGravity() {
+        return state == EnemyState.DYING || state == EnemyState.DEAD;
     }
 
     /** شروع تعقیب: یک پرش کوتاه اولیه و قفل شدن دائمی روی شوالیه */
@@ -183,9 +196,5 @@ public class Mossfly extends Enemy {
         takeOffTimer = 0f;
         obstacleBounceTimer = 0f;
         velocity.set(0, 0);
-    }
-
-    public boolean isAffectedByGravity() {
-        return state == EnemyState.DYING || state == EnemyState.DEAD;
     }
 }

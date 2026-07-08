@@ -36,6 +36,7 @@ import com.workshop.services.MapDataService;
 import com.workshop.views.animationManager.EnemyAnimator;
 import com.workshop.views.animationManager.FalseKnightAnimator;
 import com.workshop.views.animationManager.KnightAnimator;
+import com.workshop.views.animationManager.ZoteAnimator;
 import com.workshop.views.animationManager.ProjectileAnimator; // 🌟 ایمپورت انیماتور پرتابه
 import com.workshop.views.animationManager.enums.*;
 
@@ -63,10 +64,17 @@ public class GameView implements EventListener {
     private final float POPUP_DURATION = 3f;
     private float popupAlpha = 0f;
 
+    // ملزومات نمایش دیالوگ زوت (تایپ حرف به حرف)
+    private static final float ZOTE_LETTERS_PER_SECOND = 30f;
+    private String zoteDialogueLine = "";
+    private float zoteVisibleLetters = 0f;
+    private boolean zoteDialogueActive = false;
+
     private OrthogonalTiledMapRenderer mapRenderer;
     private TiledMap currentActiveMap;
 
     private final KnightAnimator knightAnimator;
+    private final ZoteAnimator zoteAnimator;
     private final FalseKnightAnimator falseKnightAnimator;
     private final ProjectileAnimator projectileAnimator; // 🌟 متغیر انیماتور پرتابه
     private final Map<Enemy, EnemyAnimator> enemyAnimators = new HashMap<>();
@@ -85,27 +93,46 @@ public class GameView implements EventListener {
         fullSoulTex = new Texture(Gdx.files.internal("assets/animations/HUD/FullHealthBar_005.png"));
         emptySoulTex = new Texture(Gdx.files.internal("assets/animations/HUD/HealthBar_005.png"));
 
-        font = FontManager.getInstance().createFont(45);
+        font = FontManager.getInstance().createFont(35);
         glyphLayout = new GlyphLayout();
 
         EventManager.getInstance().addListener(EventType.SHOW_MESSAGE_POPUP, this);
         EventManager.getInstance().addListener(EventType.ACHIEVEMENT_UNLOCKED, this);
+        EventManager.getInstance().addListener(EventType.ZOTE_DIALOGUE_LINE_CHANGED, this);
+        EventManager.getInstance().addListener(EventType.ZOTE_DIALOGUE_ENDED, this);
 
         falseKnightAnimator = new FalseKnightAnimator();
         knightAnimator = new KnightAnimator();
+        zoteAnimator = new ZoteAnimator();
         projectileAnimator = new ProjectileAnimator(); // 🌟 ساخت انیماتور پرتابه
     }
 
     @Override
     public void onNotify(EventType eventType, Object data) {
-        if (eventType == EventType.SHOW_MESSAGE_POPUP) {
-            popupMessage = (String) data;
+        switch (eventType) {
+            case SHOW_MESSAGE_POPUP:
+                showPopup((String) data);
+                break;
+            case ACHIEVEMENT_UNLOCKED:
+                AchievementType achievement = (AchievementType) data;
+                showPopup("Achievement Unlocked:\n" + achievement.title);
+                break;
+            case ZOTE_DIALOGUE_LINE_CHANGED:
+                // شروع تایپ حرف به حرف خط جدید دیالوگ
+                zoteDialogueLine = (String) data;
+                zoteVisibleLetters = 0f;
+                zoteDialogueActive = true;
+                break;
+            case ZOTE_DIALOGUE_ENDED:
+                zoteDialogueActive = false;
+                break;
+            default:
+                break;
         }
-        else if (eventType == EventType.ACHIEVEMENT_UNLOCKED) {
-            AchievementType achievement = (AchievementType) data;
-            popupMessage = "Achievement Unlocked:\n" + achievement.title;
-        }
+    }
 
+    private void showPopup(String message) {
+        popupMessage = message;
         popupTimer = POPUP_DURATION;
         popupAlpha = 0f;
     }
@@ -171,10 +198,9 @@ public class GameView implements EventListener {
         renderEntities(knight, room, delta);
         mapRenderer.render(mapData.getMainLayers());
         mapRenderer.render(mapData.getForegroundLayers());
-        //debug
-        //drawDebugHitboxes(knight, room);
 
         renderUI(knight, delta);
+        renderZoteDialogue(delta);
     }
 
     private boolean updateMap(TiledMap roomMap) {
@@ -244,6 +270,11 @@ public class GameView implements EventListener {
         FalseKnight boss = room.getFalseKnight();
         if (boss != null) {
             falseKnightAnimator.render(batch, boss, delta);
+        }
+
+        // رندر زوت (فعلا فقط حالت Idle دارد)
+        if (room.getZote() != null) {
+            zoteAnimator.render(batch, room.getZote(), delta);
         }
 
         knightAnimator.render(batch, knight, delta);
@@ -368,6 +399,38 @@ public class GameView implements EventListener {
         batch.end();
     }
 
+    /** جعبه دیالوگ زوت: متن حرف به حرف تایپ می‌شود و با Enter ورق می‌خورد */
+    private void renderZoteDialogue(float delta) {
+        if (!zoteDialogueActive) return;
+
+        zoteVisibleLetters = Math.min(zoteDialogueLine.length(), zoteVisibleLetters + ZOTE_LETTERS_PER_SECOND * delta);
+        String visibleText = zoteDialogueLine.substring(0, (int) zoteVisibleLetters);
+
+        float boxWidth = uiCamera.viewportWidth * 0.7f;
+        float boxHeight = 200f;
+        float boxX = (uiCamera.viewportWidth - boxWidth) / 2f;
+        float boxY = 60f;
+
+        // پس‌زمینه نیمه‌شفاف جعبه دیالوگ
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.setProjectionMatrix(uiCamera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(0f, 0f, 0f, 0.75f);
+        shapeRenderer.rect(boxX, boxY, boxWidth, boxHeight);
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+
+        batch.setProjectionMatrix(uiCamera.combined);
+        batch.begin();
+
+        font.setColor(Color.WHITE);
+        glyphLayout.setText(font, "Zote: " + visibleText, Color.WHITE, boxWidth - 80f, Align.left, true);
+        font.draw(batch, glyphLayout, boxX + 40f, boxY + boxHeight - 40f);
+
+        batch.end();
+    }
+
     public void resize(int width, int height) {
         camera.viewportWidth = width;
         camera.viewportHeight = height;
@@ -388,66 +451,7 @@ public class GameView implements EventListener {
 
         if (mapRenderer != null) mapRenderer.dispose();
         knightAnimator.dispose();
+        zoteAnimator.dispose();
         projectileAnimator.dispose(); // 🌟 آزادسازی پرتابه از حافظه
-    }
-
-    // 🌟 متد رسم هیت‌باکس‌ها برای دیباگ بصری
-    private void drawDebugHitboxes(HollowKnight knight, Room room) {
-        // تنظیم دوربین برای رسم خطوط دقیقاً روی مختصات دنیای بازی
-        shapeRenderer.setProjectionMatrix(camera.combined);
-
-        // فعال کردن حالت محو (Blend) در صورت نیاز به رنگ‌های نیمه‌شفاف
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-
-        // ۱. هیت‌باکس شوالیه (سبز)
-        shapeRenderer.setColor(Color.GREEN);
-        Rectangle knightBox = knight.getKnightHitBox();
-        shapeRenderer.rect(knightBox.x, knightBox.y, knightBox.width, knightBox.height);
-
-        // ۲. هیت‌باکس حمله شوالیه (زرد)
-        if (knight.getActionState() == com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionState.ATTACK) {
-            shapeRenderer.setColor(Color.YELLOW);
-            float attackRange = 80f; // همان بردی که در CollisionService دارید
-            float attackX = (knight.getDirection() == com.workshop.models.gameModels.entities.livings.enums.Direction.RIGHT) ?
-                knightBox.x + 30 : knightBox.x - attackRange;
-            shapeRenderer.rect(attackX, knightBox.y, attackRange, 40);
-        }
-
-        // ۳. هیت‌باکس دشمنان عادی (قرمز)
-        shapeRenderer.setColor(Color.RED);
-        for (Enemy enemy : room.getActiveEnemies()) {
-            if (enemy.getState() != EnemyState.DEAD) {
-                Rectangle eBox = enemy.getEnemyHitBox();
-                shapeRenderer.rect(eBox.x, eBox.y, eBox.width, eBox.height);
-            }
-        }
-
-        // ۴. هیت‌باکس باس‌فایت (بنفش)
-        FalseKnight boss = room.getFalseKnight();
-        if (boss != null && boss.getFalseKnightState() != com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState.DEAD) {
-            shapeRenderer.setColor(Color.PURPLE);
-            Rectangle bossBody = boss.getBodyHitBox();
-            shapeRenderer.rect(bossBody.x, bossBody.y, bossBody.width, bossBody.height);
-
-            Rectangle mace = boss.getMaceHitBox();
-            if (mace != null) {
-                shapeRenderer.rect(mace.x, mace.y, mace.width, mace.height);
-            }
-        }
-
-        // ۵. هیت‌باکس پرتابه‌ها (آبی فیروزه‌ای)
-        shapeRenderer.setColor(Color.CYAN);
-        for (Projectile proj : room.getActiveProjectiles()) {
-            if (proj.isActive()) {
-                Rectangle pBox = proj.getHitbox();
-                shapeRenderer.rect(pBox.x, pBox.y, pBox.width, pBox.height);
-            }
-        }
-
-        shapeRenderer.end();
-        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 }

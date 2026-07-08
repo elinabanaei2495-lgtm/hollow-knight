@@ -1,5 +1,6 @@
 package com.workshop.services;
 
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
 import com.workshop.models.gameModels.worlds.DoorData;
@@ -25,5 +26,10 @@ public class TriggerService {
         }
 
         return null; // هیچ دربی لمس نشده است
+    }
+
+    /** بررسی اینکه شوالیه داخل یک ناحیه مشخص (مثل ناحیه ملاقات زوت) هست یا نه */
+    public boolean isKnightInsideZone(HollowKnight knight, Rectangle zone) {
+        return zone != null && knight.getKnightHitBox().overlaps(zone);
     }
 }

@@ -7,6 +7,14 @@ import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.models.gameModels.entities.livings.enums.Direction;
 import com.workshop.services.PhysicState;
 
+/**
+ * رفتار هجوم: به محض دیدن شوالیه، جهت محل همان لحظه‌ی او را قفل می‌کند و کاملا کور به همان سمت می‌دود
+ * و دیگر اهمیتی ندارد شوالیه کجا برود. هجوم فقط با یکی از این سه اتفاق تمام می‌شود:
+ * 1) برخورد با خود شوالیه (collideWithKnight ارث‌رسیده از GroundEnemy)
+ * 2) برخورد با مانع/دیوار
+ * 3) افتادن از لبه‌ی سکو
+ * هیچ محدوده‌ی گم کردن (loseSight) وجود ندارد.
+ */
 public class HuskHornhead extends GroundEnemy {
 
     private static final float WALK_DURATION = 3.0f;

@@ -81,6 +81,12 @@ public class GameInputHandler extends InputAdapter {
             else if (keycode == Input.Keys.W) {
                 gameController.onUpwardSpellPressed(); // جادوی رو به بالا
             }
+            else if (keycode == Input.Keys.E) {
+                gameController.onInteractPressed(); // شروع گفتگو با زوت
+            }
+            else if (keycode == Input.Keys.ENTER) {
+                gameController.onDialogueAdvancePressed(); // ورق زدن دیالوگ زوت
+            }
             else if (keycode == Input.Keys.ESCAPE) {
                 gameController.onPauseKeyPressed(); // جادوی رو به بالا
             }
