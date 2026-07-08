@@ -1,5 +1,6 @@
 package com.workshop.models.gameModels.worlds;
 
+import com.badlogic.gdx.math.Vector2;
 import com.workshop.models.enums.AchievementType;
 import com.workshop.models.enums.EventType;
 import com.workshop.models.gameModels.Game;
@@ -36,14 +37,13 @@ public class Room {
     private World parentWorld;
     private FalseKnight falseKnight;
     private Zote zote;
+    private Vector2 falseKnightSpawnPoint;
 
-    // آیا شوالیه همین الان داخل ناحیه ملاقات زوت است؟ (برای اعلان فقط در لحظه ورود)
     private boolean knightInsideZoteZone = false;
 
     private final ArrayList<Projectile> activeProjectiles = new ArrayList<>();
     private final List<Enemy> activeEnemies = new ArrayList<>();
 
-    // متغیر جلوگیری از ورود مجدد ناخواسته به در
     private float doorCooldown = 0f;
 
     public Room(MapDataService mapDataService) {
@@ -60,7 +60,7 @@ public class Room {
     }
 
     private void spawnEntities() {
-        // شوالیه دیگر اینجا اسپاون نمی‌شود. فقط دشمنان!
+
         for (SpawnPointData spawnData : mapDataService.getSpawnPoints()) {
             switch (spawnData.creatureType) {
                 case "Crawlid":
@@ -73,7 +73,8 @@ public class Room {
                     activeEnemies.add(new Mossfly(spawnData.position));
                     break;
                case "FalseKnight":
-                   this.falseKnight = new FalseKnight(spawnData.position);
+                   this.falseKnightSpawnPoint = new Vector2(spawnData.position);
+                   this.falseKnight = new FalseKnight(new Vector2(falseKnightSpawnPoint));
                    this.falseKnight.setRoom(this);
                 break;
                 case "Crystallized":
@@ -101,7 +102,6 @@ public class Room {
         updateEnemiesLogic(delta, knight);
 
         if (falseKnight != null) {
-            // 🌟 ماشه دستاورد باس فایت 🌟
             if (falseKnight.getFalseKnightState() == FalseKnightState.DEAD) {
                 AchievementManager.getInstance().unlock(AchievementType.DEFEAT_FALSE_KNIGHT);
                 Game.getInstance().setFalseKnightDefeated(true);
@@ -131,61 +131,75 @@ public class Room {
         graveyardService.respawnAll(this.activeEnemies);
     }
 
+    public void resetBossFightIfUndefeated() {
+        if (falseKnightSpawnPoint == null) return;
+        if (Game.getInstance().isFalseKnightDefeated()) return;
+
+        this.falseKnight = new FalseKnight(new Vector2(falseKnightSpawnPoint));
+        this.falseKnight.setRoom(this);
+    }
+
     private void checkEnvironmentTriggers(HollowKnight knight) {
         if (parentWorld == null) return;
 
-        // چیت نوکلیپ: شرط‌های ورود و خروج درها نادیده گرفته می‌شوند
-        boolean ignoreDoorConditions = Game.getInstance().isNoclip();
+        boolean noclip = Game.getInstance().isNoclip();
 
-        // قفل بودن درها موقع زنده بودن باس
-        if (!ignoreDoorConditions && falseKnight != null && falseKnight.getFalseKnightState() != com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState.DEAD) {
+        if (!noclip && falseKnight != null &&
+            falseKnight.getFalseKnightState() != com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnightState.DEAD) {
             return;
         }
 
         DoorData hitDoor = triggerService.checkDoorTriggers(knight, mapDataService.getExitDoors());
 
-        if (hitDoor != null) {
-            System.out.println(hitDoor.name);
+        if (hitDoor == null) return;
 
-            // 🌟 تغییر کلیدی: چک کردن نامِ خودِ در (hitDoor.name) به صورت کاملاً ایمن
-            if (hitDoor.name != null && hitDoor.name.equals("final_door")) {
+        System.out.println(hitDoor.name);
 
-                boolean isBossDead = AchievementManager.getInstance().isUnlocked(AchievementType.DEFEAT_FALSE_KNIGHT);
+        if (!noclip && "door_a".equals(hitDoor.name) && !Game.getInstance().hasVisitedZoteZone()) {
+            EventManager.getInstance().notify(EventType.SHOW_MESSAGE_POPUP, "You are not ready to defeat False Knight!");
+            return;
+        }
 
-                if (!isBossDead) {
-                    AchievementManager.getInstance().unlock(AchievementType.COMPLETION);
+        if ("final_door".equals(hitDoor.name)) {
+            boolean isBossDead = AchievementManager.getInstance().isUnlocked(AchievementType.DEFEAT_FALSE_KNIGHT);
 
-                    if (Game.getInstance().getTotalPlayTime() <= 240f) {
-                        AchievementManager.getInstance().unlock(AchievementType.SPEEDRUN);
-                    }
+            if (!isBossDead) {
+                AchievementManager.getInstance().unlock(AchievementType.COMPLETION);
 
-                    System.out.println("VICTORY! You finished the game!");
-                    Game.getInstance().setGameWon(true);
-                    return; // خروج از متد برای جلوگیری از لود شدن مپ‌های دیگر
+                if (Game.getInstance().getTotalPlayTime() <= 240f) {
+                    AchievementManager.getInstance().unlock(AchievementType.SPEEDRUN);
                 }
+
+                System.out.println("VICTORY! You finished the game!");
+                Game.getInstance().setGameWon(true);
+                return;
             }
+        }
 
-            // 🌟 شرط ایمن برای انتقال عادی بین اتاق‌ها (فقط اگر درِ پایان نبود اجرا می‌شود)
-            if (hitDoor.targetRoomId != null) {
-                if (hitDoor.targetWorldName != null && !hitDoor.targetWorldName.equals(parentWorld.getWorldName())) {
-                    Game.getInstance().transitionToDifferentWorld(
-                        hitDoor.targetWorldName,
-                        hitDoor.targetRoomId,
-                        hitDoor.targetDoorName
-                    );
-                } else {
-                    parentWorld.transitionToRoom(hitDoor.targetRoomId, hitDoor.targetDoorName);
-                }
+        if (hitDoor.targetRoomId != null) {
+            if (hitDoor.targetWorldName != null && !hitDoor.targetWorldName.equals(parentWorld.getWorldName())) {
+                Game.getInstance().transitionToDifferentWorld(
+                    hitDoor.targetWorldName,
+                    hitDoor.targetRoomId,
+                    hitDoor.targetDoorName
+                );
+            } else {
+                parentWorld.transitionToRoom(hitDoor.targetRoomId, hitDoor.targetDoorName);
             }
         }
     }
+
     private void checkZoteMeetingTrigger(HollowKnight knight) {
         if (zote == null) return;
 
         boolean isInsideNow = triggerService.isKnightInsideZone(knight, mapDataService.getMeetZoteZone());
 
-        if (isInsideNow && !knightInsideZoteZone && !zote.isInConversation()) {
-            EventManager.getInstance().notify(EventType.SHOW_MESSAGE_POPUP, "Press E to talk to Zote");
+        if (isInsideNow && !knightInsideZoteZone) {
+            Game.getInstance().setHasVisitedZoteZone(true);
+
+            if (!zote.isInConversation()) {
+                EventManager.getInstance().notify(EventType.SHOW_MESSAGE_POPUP, "Press E to talk to Zote");
+            }
         }
 
         knightInsideZoteZone = isInsideNow;
@@ -207,9 +221,7 @@ public class Room {
     }
 
     private void applyWorldPhysics(float delta, HollowKnight knight) {
-        // 🌟 تغییر کلیدی: اگر در حال CAST_SPELL است، جاذبه روی او اعمال نشود!
         if (Game.getInstance().isNoclip()) {
-            // چیت نوکلیپ: نه جاذبه و نه برخورد با موانع روی شوالیه اثر دارد
             physicsService.applyNoclipMovement(
                 knight.getPosition(), knight.getVelocity(), knight.getKnightHitBox(),
                 knight, delta
@@ -225,7 +237,6 @@ public class Room {
         }
 
         for (Enemy enemy : activeEnemies) {
-            // دشمن پرنده فقط تا وقتی زنده است از جاذبه معاف است؛ جسدش باید روی زمین بیفتد
             boolean applyEnemyGravity = true;
             if (enemy instanceof Mossfly) {
                 applyEnemyGravity = ((Mossfly) enemy).isAffectedByGravity();

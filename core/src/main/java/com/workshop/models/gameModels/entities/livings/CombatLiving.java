@@ -6,7 +6,6 @@ import com.workshop.services.PhysicState;
 import java.util.EnumSet;
 
 public abstract class CombatLiving extends Living{
-    // تنظیمات چشمک زدن اسپرایت بعد از ضربه خوردن
     private static final float HIT_FLASH_DURATION = 0.3f;
     private static final float HIT_FLASH_BLINK_INTERVAL = 0.06f;
 
@@ -16,12 +15,10 @@ public abstract class CombatLiving extends Living{
     private final int amountOfDamage;
     public final EnumSet<PhysicState> activePhysicStates = EnumSet.noneOf(PhysicState.class);
 
-
     public CombatLiving(int firstHp, Vector2 position) {
         super(firstHp, position);
         amountOfDamage=1;
     }
-
 
     public final void updateCombat(float delta) {
         updateHit(delta);
@@ -29,13 +26,12 @@ public abstract class CombatLiving extends Living{
         updateHitFlash(delta);
     }
 
-    // ==========================================
-    // چشمک زدن اسپرایت بعد از ضربه خوردن
-    // ==========================================
-
-    /** کلاس‌های فرزند باید این متد را داخل takeDamage صدا بزنند */
     protected void startHitFlash() {
         hitFlashTimer = HIT_FLASH_DURATION;
+    }
+
+    protected void startHitFlash(float duration) {
+        hitFlashTimer = duration;
     }
 
     protected void updateHitFlash(float delta) {

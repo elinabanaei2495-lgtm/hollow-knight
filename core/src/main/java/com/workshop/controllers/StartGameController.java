@@ -19,8 +19,6 @@ public class StartGameController {
         if (gameData != null) {
             SaveManager.getInstance().startNewGame(gameData);
         } else {
-            // اگر مدل هنوز ساخته نشده، همون ست کردن اسلات کافیه،
-            // چون تو اسکرین جدید، مدل از صفر ساخته میشه.
             SaveManager.getInstance().setCurrentSaveSlot(-1);
         }
         game.changeScreen(ScreenMode.GAME);
@@ -30,7 +28,6 @@ public class StartGameController {
         // لود کردن اطلاعات از روی فایل به داخل مدل مرکزی بازی
         SaveManager.getInstance().loadGame(Game.getInstance(), slotIndex);
 
-        // انتقال به صفحه بازی پس از لود شدن کامل اطلاعات
         game.changeScreen(ScreenMode.GAME);
     }
 

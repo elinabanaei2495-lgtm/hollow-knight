@@ -27,7 +27,7 @@ public class World {
         this.currentRoomId = startingRoomId;
     }
 
-    // متد جابه‌جایی با استفاده از اسم درِ مقصد
+
     public void transitionToRoom(String targetRoomId, String targetDoorName) {
         Room nextRoom = rooms.get(targetRoomId);
 
@@ -35,7 +35,6 @@ public class World {
             this.currentRoom = nextRoom;
             this.currentRoomId = targetRoomId;
 
-            // پیدا کردن درِ مقصد در اتاق جدید و گرفتن مختصات پادریِ آن
             DoorData targetDoor = this.currentRoom.getMapDataService().getDoorByName(targetDoorName);
             HollowKnight knight = Game.getInstance().getHollowKnight();
 
@@ -47,9 +46,9 @@ public class World {
 
             Game.getInstance().setCurrRoom(this.currentRoom);
 
-            // قفل کردن نیم‌ثانیه‌ای درها برای جلوگیری از باگ تله‌پورت پی‌درپی
             this.currentRoom.resetDoorCooldown();
             this.currentRoom.respawnRoomEnemies();
+            this.currentRoom.resetBossFightIfUndefeated();
 
         } else {
             System.err.println("خطا: اتاقی با آیدی " + targetRoomId + " پیدا نشد!");

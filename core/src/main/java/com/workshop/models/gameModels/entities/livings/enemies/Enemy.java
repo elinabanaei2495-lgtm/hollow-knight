@@ -17,10 +17,8 @@ public abstract class Enemy extends CombatLiving implements Moveable {
     protected float dyingTimer = 0f;
     protected float dyingDuration = 0.5f;
 
-    // حذف وابستگی به Room در کانستراکتور (معماری تمیزتر)
     public Enemy(int firstHp, Vector2 position) {
         super(firstHp, position);
-        // یک سایز پیش‌فرض. هر کلاس فرزند (مثل Crawlid) می‌تواند در سازنده‌اش این سایز را تغییر دهد
         this.enemyHitBox = new Rectangle(position.x, position.y, 150, 70);
     }
 
@@ -48,15 +46,14 @@ public abstract class Enemy extends CombatLiving implements Moveable {
 
     @Override
     public void takeDamage(int damage) {
-        // اگر در حال مرگ هست، دیگه دمیج جدید نخوره
         if (state == EnemyState.HIT || state == EnemyState.DEAD || state == EnemyState.DYING) return;
 
-        startHitFlash(); // شروع چشمک زدن اسپرایت بعد از ضربه خوردن
+        startHitFlash();
         decreaseHp(damage);
         EventManager.getInstance().notify(EventType.TAKE_DAMAGE, null);
 
         if (getHp() <= 0) {
-            startDying(); // آغاز فرآیند مرگ به جای مرگِ درجا
+            startDying();
             return;
         }
 
@@ -65,7 +62,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
         hasHitted();
     }
 
-    // متد جدید و سراسری برای شروع مرگ
+
     protected void startDying() {
         state = EnemyState.DYING;
         velocity.set(0, 0); // توقف کامل حرکت
@@ -81,11 +78,9 @@ public abstract class Enemy extends CombatLiving implements Moveable {
         }
     }
 
-    // این متد نهایی (final) است تا منطقِ اصلی آپدیت در کل دشمنان یکپارچه بماند
     public void update(float delta) {
         if (state == EnemyState.DEAD) return;
 
-        // اگر در حال مرگ است، فقط تایمرِ مرگ را آپدیت کن و از متد خارج شو
         if (state == EnemyState.DYING) {
             updateDying(delta);
             return;
@@ -95,17 +90,15 @@ public abstract class Enemy extends CombatLiving implements Moveable {
         enemyAI(delta);
         updateCombat(delta);
 
-        // 🌟 اصلاح بسیار مهم:
-        // فقط مختصات آپدیت می‌شود تا عرض و ارتفاعی که در فرزندان تنظیم کردیم دست‌نخورده بماند
         enemyHitBox.setPosition(position.x, position.y);
     }
 
-    // متد جدید برای هندل کردن زمان مرگ
+
     protected void updateDying(float delta) {
-        updateHitFlash(delta); // چشمک زدن در لحظه مرگ هم ادامه پیدا می‌کند
+        updateHitFlash(delta);
         dyingTimer -= delta;
         if (dyingTimer <= 0f) {
-            state = EnemyState.DEAD; // مرگ قطعی! حالا GraveyardService جنازه رو جمع می‌کنه
+            state = EnemyState.DEAD;
         }
     }
 
@@ -115,7 +108,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
     }
 
     public void collideWithKnight(Vector2 knightPosition) {
-        // دشمنِ در حال مرگ نباید به شوالیه دمیج بزنه!
+
         if (state == EnemyState.HIT || state == EnemyState.DEAD || state == EnemyState.ATTACKING || state == EnemyState.DYING) {
             return;
         }

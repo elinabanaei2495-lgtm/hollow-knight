@@ -29,13 +29,16 @@ public class FalseKnight extends CombatLiving implements Moveable {
     private int comboDamageReceived = 0;
     private float comboTimer = 0f;
     private float stunDurationTimer = 0f;
+    private float defensiveLeapCooldown = 0f; // فاصله اجباری بین دو پرش دفاعی
 
     private static final int MAX_HP = 100;
 
     // --- تنظیمات هوش مصنوعی ---
     private static final float CLOSE_RANGE = 280f;      // تا این فاصله، ضربه گرز اولویت دارد
     private static final float MID_RANGE = 550f;        // تا این فاصله، دویدن (و در فاز دو، موج) اولویت دارد
-    private static final int COMBO_LEAP_THRESHOLD = 4;  // تعداد ضربه لازم برای پرش دفاعی
+    private static final int COMBO_LEAP_THRESHOLD = 5;        // حداقل ضربه در پنجره کمبو برای پرش دفاعی
+    private static final float COMBO_WINDOW = 2.5f;            // طول پنجره شمارش ضربه‌های پیاپی (ثانیه)
+    private static final float DEFENSIVE_LEAP_COOLDOWN = 6.0f; // حداقل فاصله بین دو پرش دفاعی (ثانیه)
     private static final float KNIGHT_HALF_WIDTH = 60f; // نصف عرض هیت‌باکس شوالیه (125)
 
     private boolean hasSpawnedWave = false;
@@ -64,7 +67,10 @@ public class FalseKnight extends CombatLiving implements Moveable {
             if (comboTimer <= 0) comboDamageReceived = 0;
         }
 
-        // --- هوش فیزیکی: واکنش به محیط ---
+        if (defensiveLeapCooldown > 0) {
+            defensiveLeapCooldown -= delta;
+        }
+
         checkEnvironment();
 
         if (state != FalseKnightState.STUNNED && state != FalseKnightState.STUNNED_HIT
@@ -78,7 +84,6 @@ public class FalseKnight extends CombatLiving implements Moveable {
         updateStatePhysics();
         updateCombat(delta);
 
-        // هیت‌باکس‌ها بر اساس جایگاهی که موتور فیزیک تنظیم کرده آپدیت می‌شوند
         bodyHitBox.setPosition(position.x, position.y);
         updateMaceHitBox();
     }
@@ -139,7 +144,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
         float distance = Math.abs(bossCenterX - knightCenterX);
 
         // واکنش دفاعی در صورت اسپم شدن ضربات
-        if (comboDamageReceived >= COMBO_LEAP_THRESHOLD) {
+        if (comboDamageReceived >= COMBO_LEAP_THRESHOLD && defensiveLeapCooldown <= 0f) {
             executeDefensiveLeap();
             return;
         }
@@ -151,26 +156,26 @@ public class FalseKnight extends CombatLiving implements Moveable {
         }
     }
 
-    /** فاز یک: فقط ضربه گرز، دویدن و پرش (بدون موج) */
     private void choosePhaseOneMove(float distance) {
         float rand = MathUtils.random();
 
+        // سهم پرش‌های تهاجمی کم شد تا باس کمتر بپرد
         if (distance < CLOSE_RANGE) {
-            if (rand < 0.7f) {
+            if (rand < 0.85f) {
                 executeMaceSlamToKnight();
             } else {
                 executeOffensiveLeap();
             }
         }
         else if (distance <= MID_RANGE) {
-            if (rand < 0.6f) {
+            if (rand < 0.75f) {
                 state = FalseKnightState.CHARGE_RUN;
             } else {
                 executeOffensiveLeap();
             }
         }
         else {
-            if (rand < 0.8f) {
+            if (rand < 0.85f) {
                 state = FalseKnightState.CHARGE_RUN;
             } else {
                 executeOffensiveLeap();
@@ -178,30 +183,29 @@ public class FalseKnight extends CombatLiving implements Moveable {
         }
     }
 
-    /** فاز دو: مهاجم‌تر، با اضافه شدن ضربه به زمین و موج */
     private void choosePhaseTwoMove(float distance) {
         float rand = MathUtils.random();
 
         if (distance < CLOSE_RANGE) {
             if (rand < 0.5f) {
                 executeMaceSlamToKnight();
-            } else if (rand < 0.8f) {
+            } else if (rand < 0.85f) {
                 executeMaceSlamToFloor();
             } else {
                 executeOffensiveLeap();
             }
         }
         else if (distance <= MID_RANGE) {
-            if (rand < 0.45f) {
+            if (rand < 0.5f) {
                 executeMaceSlamToFloor();
-            } else if (rand < 0.75f) {
+            } else if (rand < 0.85f) {
                 state = FalseKnightState.CHARGE_RUN;
             } else {
                 executeOffensiveLeap();
             }
         }
         else {
-            if (rand < 0.7f) {
+            if (rand < 0.8f) {
                 state = FalseKnightState.CHARGE_RUN;
             } else {
                 executeOffensiveLeap();
@@ -247,6 +251,8 @@ public class FalseKnight extends CombatLiving implements Moveable {
         float backwardSpeed = 160f;
         applyHorizontalMovement(direction, velocity, -backwardSpeed);
         comboDamageReceived = 0;
+        comboTimer = 0f;
+        defensiveLeapCooldown = DEFENSIVE_LEAP_COOLDOWN; // تا چند ثانیه پرش دفاعی دیگری انجام نمی‌شود
     }
 
     @Override
@@ -269,8 +275,13 @@ public class FalseKnight extends CombatLiving implements Moveable {
         }
 
         decreaseHp(damage);
+
+        // پنجره کمبو فقط با اولین ضربه شروع می‌شود و با ضربه‌های بعدی تمدید نمی‌شود
+        if (comboTimer <= 0f) {
+            comboTimer = COMBO_WINDOW;
+            comboDamageReceived = 0;
+        }
         comboDamageReceived++;
-        comboTimer = 1.2f;
 
         if (getHp() <= 0) {
             state = FalseKnightState.DEAD;
@@ -284,7 +295,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
             return;
         }
 
-        // اصلاح منطق: فقط در حالت‌های آزاد به HIT برو، تا ضربه‌های در حال اجرا (گرز/موج) با اسپم زدن وسط کار کنسل نشوند
+
         if (state == FalseKnightState.IDLE || state == FalseKnightState.CHARGE_RUN) {
             state = FalseKnightState.HIT;
             hitTimer = 0.15f;
@@ -334,7 +345,6 @@ public class FalseKnight extends CombatLiving implements Moveable {
             if (currentRoom != null) {
                 currentRoom.spawnProjectile(new Wave(spawnPos, direction));
             } else {
-                // اگر این پیام را دیدید یعنی setRoom فراموش شده است
                 System.err.println("FalseKnight: currentRoom is null - wave cannot spawn!");
             }
 

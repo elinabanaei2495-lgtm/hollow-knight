@@ -13,7 +13,7 @@ public class GuardianCrystal extends GroundEnemy {
 
     private Vector2 knightPosition;
 
-    private final float VISION_RANGE = 1000f;
+    private final float VISION_RANGE = 900f;
 
     private final Rectangle laserHitBox = new Rectangle();
     private float currentLaserLength = 0f;
@@ -58,9 +58,7 @@ public class GuardianCrystal extends GroundEnemy {
 
     @Override
     public void collideWithKnight(Vector2 knightPosition) {
-        // برخورد بدنی نباید گاردین را وارد ATTACKING (لیزر) کند یا به آن ناک‌بک بدهد؛
-        // دمیج تماس به شوالیه در CollisionService جداگانه اعمال می‌شود.
-        // (قبلا متد ارثی باعث می‌شد هر فریم بین Shoot/Run سوییچ کند => لرزش شدید انیمیشن)
+
     }
 
     @Override
@@ -81,10 +79,8 @@ public class GuardianCrystal extends GroundEnemy {
         }
         else if (state == EnemyState.MOVING_TOWARD_KNIGHT) {
 
-            // ۱. آپدیت تایمرِ هجوم
             enrageTimer -= delta;
 
-            // ۲. چک کردن شرایط پایان هجوم (برخورد به دیوار یا اتمام زمان)
             boolean hitWall = activePhysicStates.contains(PhysicState.WALL_LEFT) ||
                 activePhysicStates.contains(PhysicState.WALL_RIGHT);
 
@@ -114,7 +110,7 @@ public class GuardianCrystal extends GroundEnemy {
     protected void beforeAttacking() {
         faceKnight();
         state = EnemyState.ATTACKING;
-        shootTimer = 1.0f; // 🌟 افزایش زمان به 0.8 ثانیه تا ۷ فریمِ کامل فرصت پخش داشته باشند
+        shootTimer = 1.0f;
     }
 
     private void attacking(float delta) {
@@ -123,11 +119,9 @@ public class GuardianCrystal extends GroundEnemy {
         currentLaserLength = calculateLaserLengthToWall();
 
         if (shootTimer > 0.4f) {
-            // 🌟 ۰.۶ ثانیه اول (فریم ۱ تا ۶) فقط هدف‌گیری می‌کند و دمیج نمی‌زند
             handleAimingPhase();
         }
         else if (shootTimer > 0f) {
-            // 🌟 ۰.۲ ثانیه آخر (فریم آخر انیمیشن)، لیزر فعال می‌شود
             handleFiringPhase();
         }
         else {
@@ -136,7 +130,7 @@ public class GuardianCrystal extends GroundEnemy {
     }
 
     private void movingTowardKnight() {
-        // فقط تعیین جهت نسبت به شوالیه و اعمال سرعت
+
         faceKnight();
 
         applyHorizontalMovement(currentDirection, velocity, 280f);
@@ -146,7 +140,6 @@ public class GuardianCrystal extends GroundEnemy {
         isAiming = true;
         isFiring = false;
 
-        // خط باریک نشانه‌گیری (فقط برای رندر؛ دمیج فقط در isFiring اعمال می‌شود)
         float aimY = position.y + 53;
         if (currentDirection == Direction.RIGHT) {
             laserHitBox.set(position.x + 60, aimY, currentLaserLength, 4f);
@@ -182,10 +175,6 @@ public class GuardianCrystal extends GroundEnemy {
         float distanceX = Math.abs(knightPosition.x - getCenterX());
         float distanceY = Math.abs(knightPosition.y - position.y);
 
-        // --- برای دیباگ: اگر خواستی این دو خط رو از کامنت دربیار تا دقیق ببینی فاصله‌ها چنده ---
-        // System.out.println("Knight X: " + knightPosition.x + " | Enemy X: " + position.x + " | Dir: " + currentDirection);
-        // System.out.println("Dist X: " + distanceX + " | Dist Y: " + distanceY);
-
         if (distanceX <= VISION_RANGE && distanceY <= 150f) {
 
             // شوالیه سمت راستشه و دشمن هم داره راست رو نگاه می‌کنه
@@ -202,13 +191,15 @@ public class GuardianCrystal extends GroundEnemy {
     }
 
     private float calculateLaserLengthToWall() {
-        float maxLength = 800f;
+        float maxLength = 950f;
         return maxLength;
     }
 
     @Override
     public void takeDamage(int damage) {
         if (state == EnemyState.DEAD || state == EnemyState.DYING) return;
+
+        startHitFlash();
 
         decreaseHp(damage);
         EventManager.getInstance().notify(EventType.TAKE_DAMAGE, null);
@@ -221,7 +212,6 @@ public class GuardianCrystal extends GroundEnemy {
             return;
         }
 
-        // اگر وسط نشانه‌گیری/شلیک ضربه خورد، لیزر باید کامل قطع شود (قبلا فلگ‌ها فعال می‌ماندند)
         cancelLaser();
 
         state = EnemyState.HIT;
@@ -241,18 +231,15 @@ public class GuardianCrystal extends GroundEnemy {
     public final void update(float delta) {
         if (state == EnemyState.DEAD) return;
 
-        // اگر در حال مرگ است، فقط تایمرِ مرگ را آپدیت کن و از متد خارج شو
         if (state == EnemyState.DYING) {
             updateDying(delta);
             return;
         }
 
-        // این دو خط فقط زمانی اجرا میشن که دشمن زنده باشه و در حال مرگ نباشه
         enemyAI(delta);
         updateHit(delta);
+        updateHitFlash(delta);
 
-        // 🌟 اصلاح بسیار مهم:
-        // فقط مختصات آپدیت می‌شود تا عرض و ارتفاعی که در فرزندان تنظیم کردیم دست‌نخورده بماند
         enemyHitBox.setPosition(position.x, position.y);
     }
 

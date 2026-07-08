@@ -58,9 +58,10 @@ public class ProjectileAnimator {
             if (currentFrame.isFlipX() != isMovingLeft) {
                 currentFrame.flip(true, false);
             }
+            float scale= 1.4f;
 
             batch.draw(currentFrame, proj.getHitbox().x, proj.getHitbox().y,
-                proj.getHitbox().width, proj.getHitbox().height);
+                proj.getHitbox().width*scale, proj.getHitbox().height*scale);
         }
     }
 

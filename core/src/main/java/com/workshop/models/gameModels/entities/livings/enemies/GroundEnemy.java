@@ -9,8 +9,6 @@ public abstract class GroundEnemy extends Enemy {
 
     protected float speed = 200f;
     protected Direction currentDirection = Direction.RIGHT;
-
-    // ۱. متغیرهای جدید برای تنظیم پرتاب به عقب (مقادیر پیش‌فرض برای دشمنان عادی مثل Crawlid)
     protected float collisionKnockback = 100f;
     protected float damageKnockback = 150f;
 
@@ -27,7 +25,6 @@ public abstract class GroundEnemy extends Enemy {
 
         if (state != EnemyState.ATTACKING) return;
 
-        // ۲. استفاده از متغیر به جای عدد ثابت
         if (this.position.x > knightPosition.x) {
             velocity.x = collisionKnockback;
         } else {
@@ -65,7 +62,6 @@ public abstract class GroundEnemy extends Enemy {
 
     @Override
     public void hasHitted() {
-        // ۳. استفاده از متغیر به جای عدد ثابت
         if (currentDirection == Direction.RIGHT) {
             velocity.x = -damageKnockback;
         } else {
@@ -76,8 +72,6 @@ public abstract class GroundEnemy extends Enemy {
 
     @Override
     public boolean isFacingRight() {
-        // جهت نمایش از جهت منطقی دشمن می‌آید نه از سرعت لحظه‌ای
-        // (سرعت هنگام ایستادن صفر و هنگام ناک‌بک برعکس می‌شود و اسپرایت را می‌لرزاند)
         return currentDirection == Direction.RIGHT;
     }
 }

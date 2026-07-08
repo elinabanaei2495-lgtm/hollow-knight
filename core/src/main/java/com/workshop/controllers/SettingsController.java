@@ -23,7 +23,6 @@ public class SettingsController {
     }
 
     public void onBackPressed() {
-        // بازگشت هوشمند به صفحه‌ای که بازیکن از آنجا آمده است
         gameMain.changeScreen(gameMain.getPreviousScreenMode());
     }
 }

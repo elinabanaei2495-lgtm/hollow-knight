@@ -22,18 +22,15 @@ public class InventoryMenuController {
             knight.unequipCharm(type);
         } else {
             // اگر غیرفعال بود، تلاش برای فعال‌سازی میکنه
-            // متد equipCharm تو کلاس شوالیه خودش حواسش هست که اگه ۳ تا پر بود، کاری نکنه
             knight.equipCharm(type);
         }
     }
 
     // پردازش دکمه بازگشت
     public void onBackClicked() {
-        // بازگشت به صفحه اصلی بازی (فرض بر این است که نام حالت بازی شما GAME است)
         mainGame.changeScreen(ScreenMode.GAME);
     }
 
-    // برای دسترسی View به وضعیت شوالیه
     public HollowKnight getKnight() {
         return knight;
     }

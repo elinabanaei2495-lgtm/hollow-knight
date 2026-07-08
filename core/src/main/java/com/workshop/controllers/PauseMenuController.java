@@ -17,7 +17,7 @@ public class PauseMenuController {
     public void onResumeClicked() {
         String currentWorld = Game.getInstance().getCurrWorld().getWorldName();
        EventManager.getInstance().notify(EventType.WORLD_CHANGED, currentWorld);
-        // برگشت به صفحه بازی (ادامه بازی)
+
         gameMain.changeScreen(ScreenMode.GAME);
     }
 
@@ -37,7 +37,6 @@ public class PauseMenuController {
         SaveManager.getInstance().saveGame(Game.getInstance());
         System.out.println("Game saved successfully.");
 
-        // ۲. بازگشت به منوی اصلی
         gameMain.changeScreen(ScreenMode.MAIN_MENU);
     }
 }

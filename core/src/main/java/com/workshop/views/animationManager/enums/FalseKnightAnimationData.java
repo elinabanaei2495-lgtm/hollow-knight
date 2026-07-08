@@ -8,7 +8,7 @@ public enum FalseKnightAnimationData implements AnimationMetaData {
     LEAP("assets/animations/False_knight/Jump.png",4,4,1),
     STUNNED("assets/animations/False_knight/Body.png",5,5,1),
     STUNNED_HIT("assets/animations/False_knight/Body.png",5,5,1),
-    DEAD("assets/animations/False_knight/DeathLand.png",5,5,1),
+    DEAD("assets/animations/False_knight/DeathLand.png",11,11,1),
     HIT("assets/animations/False_knight/Idle.png",5,5,1);
 
     private final String filePath;

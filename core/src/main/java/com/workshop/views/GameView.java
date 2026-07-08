@@ -27,7 +27,7 @@ import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.Hu
 import com.workshop.models.gameModels.entities.livings.enemies.greenPathEnemies.Mossfly;
 import com.workshop.models.gameModels.entities.livings.falseKnight.FalseKnight;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
-import com.workshop.models.gameModels.entities.projectiles.Projectile; // 🌟 ایمپورت کلاس پرتابه
+import com.workshop.models.gameModels.entities.projectiles.Projectile;
 import com.workshop.models.gameModels.worlds.Room;
 import com.workshop.services.eventManagers.EventListener;
 import com.workshop.services.eventManagers.EventManager;
@@ -38,7 +38,8 @@ import com.workshop.views.animationManager.FalseKnightAnimator;
 import com.workshop.views.animationManager.KnightAnimator;
 import com.workshop.views.animationManager.ZoteAnimator;
 import com.workshop.views.animationManager.SlashEffectAnimator;
-import com.workshop.views.animationManager.ProjectileAnimator; // 🌟 ایمپورت انیماتور پرتابه
+import com.workshop.views.animationManager.LaserEffectAnimator;
+import com.workshop.views.animationManager.ProjectileAnimator;
 import com.workshop.views.animationManager.enums.*;
 
 import java.util.HashMap;
@@ -52,20 +53,21 @@ public class GameView implements EventListener {
 
     private final OrthographicCamera uiCamera;
     private float visualSoul = 0f;
+    private static final float SOUL_TEXTURE_TOP_PADDING = 0.22f;
     private Texture fullMaskTex;
     private Texture emptyMaskTex;
     private Texture fullSoulTex;
     private Texture emptySoulTex;
 
-    // ملزومات نمایش پاپ‌آپ
     private BitmapFont font;
     private GlyphLayout glyphLayout;
     private String popupMessage = "";
     private float popupTimer = 0f;
     private final float POPUP_DURATION = 3f;
     private float popupAlpha = 0f;
+    private boolean popupInstant = false;
 
-    // ملزومات نمایش دیالوگ زوت (تایپ حرف به حرف)
+    // ملزومات نمایش دیالوگ زوت: متن خط فعلی، تایمر تایپ حرف به حرف و فعال بودن جعبه
     private static final float ZOTE_LETTERS_PER_SECOND = 30f;
     private String zoteDialogueLine = "";
     private float zoteVisibleLetters = 0f;
@@ -78,7 +80,8 @@ public class GameView implements EventListener {
     private final ZoteAnimator zoteAnimator;
     private final SlashEffectAnimator slashEffectAnimator;
     private final FalseKnightAnimator falseKnightAnimator;
-    private final ProjectileAnimator projectileAnimator; // 🌟 متغیر انیماتور پرتابه
+    private final ProjectileAnimator projectileAnimator;
+    private final LaserEffectAnimator laserEffectAnimator;
     private final Map<Enemy, EnemyAnimator> enemyAnimators = new HashMap<>();
 
     public GameView() {
@@ -107,21 +110,24 @@ public class GameView implements EventListener {
         knightAnimator = new KnightAnimator();
         zoteAnimator = new ZoteAnimator();
         slashEffectAnimator = new SlashEffectAnimator();
-        projectileAnimator = new ProjectileAnimator(); // 🌟 ساخت انیماتور پرتابه
+        projectileAnimator = new ProjectileAnimator();
+        laserEffectAnimator = new LaserEffectAnimator();
     }
 
     @Override
     public void onNotify(EventType eventType, Object data) {
         switch (eventType) {
             case SHOW_MESSAGE_POPUP:
-                showPopup((String) data);
+                // پیام‌های معمولی (مثل هشدار در) فوری نمایش داده می‌شوند
+                showPopup((String) data, true);
                 break;
             case ACHIEVEMENT_UNLOCKED:
+                // achievement ها با fade-in آرام نمایش داده می‌شوند
                 AchievementType achievement = (AchievementType) data;
-                showPopup("Achievement Unlocked:\n" + achievement.title);
+                showPopup("Achievement Unlocked:\n" + achievement.title, false);
                 break;
             case ZOTE_DIALOGUE_LINE_CHANGED:
-                // شروع تایپ حرف به حرف خط جدید دیالوگ
+                // شروع تایپ حرف به حرف خط جدید دیالوگ از اول
                 zoteDialogueLine = (String) data;
                 zoteVisibleLetters = 0f;
                 zoteDialogueActive = true;
@@ -134,10 +140,11 @@ public class GameView implements EventListener {
         }
     }
 
-    private void showPopup(String message) {
+    private void showPopup(String message, boolean instant) {
         popupMessage = message;
         popupTimer = POPUP_DURATION;
-        popupAlpha = 0f;
+        popupInstant = instant;
+        popupAlpha = instant ? 1f : 0f;
     }
 
     public void registerEnemy(Enemy enemy, Map<EnemyState, AnimationMetaData> enemyData) {
@@ -275,15 +282,14 @@ public class GameView implements EventListener {
             falseKnightAnimator.render(batch, boss, delta);
         }
 
-        // رندر زوت (فعلا فقط حالت Idle دارد)
+        // زوت بر اساس استیت خودش (IDLE یا TALK) انیمیشن مناسب می‌گیرد
         if (room.getZote() != null) {
             zoteAnimator.render(batch, room.getZote(), delta);
         }
 
         knightAnimator.render(batch, knight, delta);
-        slashEffectAnimator.render(batch, knight, delta); // افکت ضربه شمشیر روی شوالیه رسم می‌شود
+        slashEffectAnimator.render(batch, knight, delta);
 
-        // 🌟 رندر کردن پرتابه‌های فعال
         for (Projectile proj : room.getActiveProjectiles()) {
             if (proj.isActive()) {
                 projectileAnimator.render(batch, proj, delta);
@@ -292,49 +298,56 @@ public class GameView implements EventListener {
 
         batch.end();
 
-        // رندر لیزر گاردین کریستال (قبلا لیزر هیچ رندری نداشت و نامرئی بود)
-        renderGuardianLasers(room);
+        renderGuardianLasers(room, delta);
     }
 
-    private void renderGuardianLasers(Room room) {
-        boolean anyLaser = false;
-        for (Enemy enemy : room.getActiveEnemies()) {
-            if (enemy instanceof GuardianCrystal) {
-                GuardianCrystal gc = (GuardianCrystal) enemy;
-                if ((gc.isAiming() || gc.isFiring()) && gc.getLaserHitBox().width > 0) {
-                    anyLaser = true;
-                    break;
-                }
-            }
-        }
-        if (!anyLaser) return;
-
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        shapeRenderer.setProjectionMatrix(camera.combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+    private void renderGuardianLasers(Room room, float delta) {
+        boolean anyAiming = false;
+        boolean anyFiring = false;
 
         for (Enemy enemy : room.getActiveEnemies()) {
             if (!(enemy instanceof GuardianCrystal)) continue;
             GuardianCrystal gc = (GuardianCrystal) enemy;
-            Rectangle laser = gc.getLaserHitBox();
-            if (laser.width <= 0) continue;
+            if (gc.getLaserHitBox().width <= 0) continue;
 
-            if (gc.isAiming()) {
-                // خط باریک قرمز هشدار هنگام نشانه‌گیری
-                shapeRenderer.setColor(1f, 0.3f, 0.4f, 0.35f);
-                shapeRenderer.rect(laser.x, laser.y, laser.width, laser.height);
-            } else if (gc.isFiring()) {
-                // هاله بیرونی و هسته روشن لیزر
-                shapeRenderer.setColor(1f, 0.4f, 0.75f, 0.45f);
-                shapeRenderer.rect(laser.x, laser.y - 6f, laser.width, laser.height + 12f);
-                shapeRenderer.setColor(1f, 0.85f, 0.95f, 0.95f);
-                shapeRenderer.rect(laser.x, laser.y, laser.width, laser.height);
-            }
+            if (gc.isAiming()) anyAiming = true;
+            if (gc.isFiring()) anyFiring = true;
         }
 
-        shapeRenderer.end();
-        Gdx.gl.glDisable(GL20.GL_BLEND);
+        if (anyAiming) {
+            Gdx.gl.glEnable(GL20.GL_BLEND);
+            Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+            shapeRenderer.setProjectionMatrix(camera.combined);
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+            shapeRenderer.setColor(1f, 0.3f, 0.4f, 0.35f);
+
+            for (Enemy enemy : room.getActiveEnemies()) {
+                if (!(enemy instanceof GuardianCrystal)) continue;
+                GuardianCrystal gc = (GuardianCrystal) enemy;
+                if (!gc.isAiming() || gc.getLaserHitBox().width <= 0) continue;
+
+                Rectangle laser = gc.getLaserHitBox();
+                shapeRenderer.rect(laser.x, laser.y, laser.width, laser.height);
+            }
+
+            shapeRenderer.end();
+            Gdx.gl.glDisable(GL20.GL_BLEND);
+        }
+
+        if (anyFiring) {
+            batch.setProjectionMatrix(camera.combined);
+            batch.begin();
+
+            for (Enemy enemy : room.getActiveEnemies()) {
+                if (!(enemy instanceof GuardianCrystal)) continue;
+                GuardianCrystal gc = (GuardianCrystal) enemy;
+                if (!gc.isFiring() || gc.getLaserHitBox().width <= 0) continue;
+
+                laserEffectAnimator.render(batch, gc.getLaserHitBox(), gc.isFacingRight(), delta);
+            }
+
+            batch.end();
+        }
     }
 
     private void renderUI(HollowKnight knight, float delta) {
@@ -365,15 +378,16 @@ public class GameView implements EventListener {
         float targetSoul = knight.getSoul();
         visualSoul = MathUtils.lerp(visualSoul, targetSoul, 5f * delta);
         float percent = Math.max(0f, Math.min(1f, visualSoul / maxSoul));
+        float visibleFraction = percent * (1f - SOUL_TEXTURE_TOP_PADDING);
 
-        if (percent > 0f) {
+        if (visibleFraction > 0f) {
             int texWidth = fullSoulTex.getWidth();
             int texHeight = fullSoulTex.getHeight();
 
-            int srcHeight = (int)(texHeight * percent);
+            int srcHeight = (int) (texHeight * visibleFraction);
             int srcY = texHeight - srcHeight;
 
-            float drawHeight = 120f * percent;
+            float drawHeight = 120f * visibleFraction;
 
             batch.draw(fullSoulTex, soulX, soulY, 140, drawHeight, 0, srcY, texWidth, srcHeight, false, false);
         }
@@ -381,13 +395,24 @@ public class GameView implements EventListener {
         if (popupTimer > 0) {
             popupTimer -= delta;
 
-            if (popupTimer > POPUP_DURATION - 0.5f) {
-                popupAlpha += delta * 2f;
-            } else if (popupTimer < 0.5f) {
-                popupAlpha -= delta * 2f;
+            if (popupInstant) {
+                // پیام فوری: فقط fade-out در لحظات آخر
+                if (popupTimer < 0.5f) {
+                    popupAlpha -= delta * 2f;
+                } else {
+                    popupAlpha = 1f;
+                }
             } else {
-                popupAlpha = 1f;
+                // achievement: fade-in آرام در ابتدا و fade-out در انتها
+                if (popupTimer > POPUP_DURATION - 0.5f) {
+                    popupAlpha += delta * 2f;
+                } else if (popupTimer < 0.5f) {
+                    popupAlpha -= delta * 2f;
+                } else {
+                    popupAlpha = 1f;
+                }
             }
+
             popupAlpha = MathUtils.clamp(popupAlpha, 0f, 1f);
 
             font.setColor(new Color(1f, 1f, 1f, popupAlpha));
@@ -395,7 +420,7 @@ public class GameView implements EventListener {
             glyphLayout.setText(font, popupMessage, font.getColor(), 0, Align.center, false);
 
             float textX = uiCamera.viewportWidth / 2f;
-            float textY = (uiCamera.viewportHeight ) - 80f;
+            float textY = (uiCamera.viewportHeight) - 80f;
 
             font.draw(batch, glyphLayout, textX, textY);
         }
@@ -415,11 +440,11 @@ public class GameView implements EventListener {
         float boxX = (uiCamera.viewportWidth - boxWidth) / 2f;
         float boxY = 60f;
 
-        // پس‌زمینه نیمه‌شفاف جعبه دیالوگ
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapeRenderer.setProjectionMatrix(uiCamera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        // پس‌زمینه نیمه‌شفاف جعبه دیالوگ
         shapeRenderer.setColor(0f, 0f, 0f, 0.75f);
         shapeRenderer.rect(boxX, boxY, boxWidth, boxHeight);
         shapeRenderer.end();
@@ -457,6 +482,7 @@ public class GameView implements EventListener {
         knightAnimator.dispose();
         zoteAnimator.dispose();
         slashEffectAnimator.dispose();
-        projectileAnimator.dispose(); // 🌟 آزادسازی پرتابه از حافظه
+        projectileAnimator.dispose();
+        laserEffectAnimator.dispose();
     }
 }

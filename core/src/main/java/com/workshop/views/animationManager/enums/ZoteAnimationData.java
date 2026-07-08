@@ -2,7 +2,8 @@ package com.workshop.views.animationManager.enums;
 
 public enum ZoteAnimationData implements AnimationMetaData {
 
-    IDLE("assets/animations/Zote/Idle.png", 5, 5, 1);
+    IDLE("assets/animations/Zote/Idle.png", 5, 5, 1),
+    TALK("assets/animations/Zote/Talk.png", 5, 5, 1);
 
     private final String filePath;
     private final int frameCount;
@@ -21,4 +22,3 @@ public enum ZoteAnimationData implements AnimationMetaData {
     @Override public int getColumns() { return columns; }
     @Override public int getRows() { return rows; }
 }
-

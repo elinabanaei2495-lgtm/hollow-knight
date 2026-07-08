@@ -2,7 +2,7 @@ package com.workshop.models.gameModels.entities.livings.mainKnight;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.workshop.models.enums.CharmType; // 🌟 ایمپورت اینام چارم‌ها
+import com.workshop.models.enums.CharmType;
 import com.workshop.models.enums.EventType;
 import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.entities.Moveable;
@@ -25,10 +25,9 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private static final float JUMP_VELOCITY = 1000f;
     private static final float DOUBLE_JUMP_VELOCITY = 800f;
     private static final float DASH_SPEED = 1200f;
-    private static final float POGO_BOUNCE_VELOCITY = 800f; // سرعت پرش پوگو بعد از ضربه رو به پایین
-    private static final float NOCLIP_FLY_SPEED = 900f; // سرعت بیشتر حرکت در حالت نوکلیپ
+    private static final float POGO_BOUNCE_VELOCITY = 800f;
+    private static final float NOCLIP_FLY_SPEED = 900f;
 
-    // متغیرهای سیستم سول
     private static final int MAX_SOUL = 99;
     private int currentSoul = 0;
 
@@ -55,7 +54,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private float knockbackTimer = 0f;
     private float deathTimer = 0f;
 
-    // متغیرهای سیستم فوکوس
     private float focusTimer = 0f;
     private boolean isFocusButtonHeld = false;
 
@@ -64,13 +62,11 @@ public class HollowKnight extends CombatLiving implements Moveable {
     private float spellCastTimer = 0f;
     private float reviveTimer = 0f;
 
-
     private HollowKnight(Vector2 position) {
-        super(8, position); // فرض بر این است که خون مکس شوالیه ۵ است
+        super(8, position);
     }
 
     private float getAppropriateSpeed() {
-        // چیت نوکلیپ: سرعت حرکت بیشتر از حالت عادی
         if (Game.getInstance().isNoclip()) {
             return NOCLIP_FLY_SPEED;
         }
@@ -184,7 +180,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
         actionState = ActionState.DASH;
         dashTimer = 0.25f;
 
-        // 🌟 اعمال چارم Dashmaster
         dashCooldownTimer = hasCharm(CharmType.DASHMASTER) ? 0.5f : 1.0f;
 
         velocity.y = 0;
@@ -214,7 +209,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
         actionState = attackState;
 
-        // 🌟 اعمال چارم Quick Slash
         if (hasCharm(CharmType.QUICK_SLASH)) {
             attackTimer = 0.25f;
             attackCooldownTimer = 0.3f;
@@ -277,8 +271,8 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     public void hasHitted() {
         actionState = ActionState.HIT;
-        hitTimer = 0.2f;
-        knockbackTimer = 0.25f;
+        hitTimer = 1.0f;
+        knockbackTimer = 0.4f;
 
         float knockbackForce = 450f;
         if (direction == Direction.RIGHT) {
@@ -334,7 +328,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
             return;
         }
 
-        // مدیریت تایمر احیا برای افکت بصری خالی شدن و پر شدن دوباره ماسک
         if (reviveTimer > 0) {
             reviveTimer -= delta;
             if (reviveTimer <= 0) {
@@ -350,9 +343,13 @@ public class HollowKnight extends CombatLiving implements Moveable {
         knightHitBox.set(position.x, position.y, 125, 160);
     }
 
+    private static final float INVULNERABILITY_DURATION = 1.1f;
+    private float invulnerabilityTimer = 0f;
+
     private void updateTimers(float delta) {
         if (dashCooldownTimer > 0) dashCooldownTimer -= delta;
         if (attackCooldownTimer > 0) attackCooldownTimer -= delta;
+        if (invulnerabilityTimer > 0) invulnerabilityTimer -= delta;
     }
 
     public void updateMovement(float delta) {
@@ -370,10 +367,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
             case IDLE -> idle();
         }
     }
-
-    // ==========================================
-    // پرواز آزاد در حالت چیت نوکلیپ
-    // ==========================================
 
     /** در نوکلیپ انیمیشن‌های حرکتی غیرفعال‌اند (همیشه IDLE) و فقط جابه‌جایی ساده انجام می‌شود */
     private void updateNoclipMovement() {
@@ -465,7 +458,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
         isFocusButtonHeld = true;
 
         EventManager.getInstance().notify(EventType.FOCUS_START, null);
-        // 🌟 اعمال چارم Quick Focus
         focusTimer = hasCharm(CharmType.QUICK_FOCUS) ? 0.8f : 1.5f;
     }
 
@@ -481,24 +473,19 @@ public class HollowKnight extends CombatLiving implements Moveable {
         focusTimer -= delta;
         if (focusTimer <= 0f) {
 
-            if (currentSoul >= 22 && getHp() < 8) { // فرض بر ۵ بودن مکس خون
+            if (currentSoul >= 22 && getHp() < 8) {
                 currentSoul -= 22;
                 hp++;
                 System.out.println("Healed! HP: " + getHp() + ", SOUL: " + currentSoul);
             }
 
             if (isFocusButtonHeld) {
-                // 🌟 ریست تایمر با لحاظ چارم
                 focusTimer = hasCharm(CharmType.QUICK_FOCUS) ? 0.8f : 1.5f;
             } else {
                 actionState = ActionState.NONE;
             }
         }
     }
-
-    // ==========================================
-    // 🌟 سیستم تجهیز و استخراج چارم‌ها
-    // ==========================================
 
     public boolean equipCharm(CharmType charm) {
         if (activeCharms.contains(charm)) return true;
@@ -517,23 +504,24 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
         currentSoul -= 33;
         actionState = ActionState.CAST_SPELL;
-        spellCastTimer = 0.6f; // مدت زمان این جادو بیشتر است
-        velocity.set(0, 0); // 🌟 توقف کامل حرکت افقی و عمودی (برای وسط هوا)
+        spellCastTimer = 0.6f;
+        velocity.set(0, 0);
 
         return true;
     }
-    // 🌟 متد اول: دمیج محیطی
     public void takeDamage(int damage) {
         if (Game.getInstance().isGodMode()) return;
         if (actionState == ActionState.HIT || actionState == ActionState.DEAD) return;
+        if (invulnerabilityTimer > 0f) return;
 
-        startHitFlash(); // چشمک زدن اسپرایت بعد از ضربه خوردن
+        startHitFlash(INVULNERABILITY_DURATION);
+        invulnerabilityTimer = INVULNERABILITY_DURATION;
         decreaseHp(damage);
 
         if (getHp() <= 0) {
             if (Game.getInstance().isEmergencyHealArmed()) {
-                hp = 0; // 🌟 ماسک واقعاً خالی می‌شود تا گرافیک آپدیت شود
-                reviveTimer = 0.4f; // 🌟 0.4 ثانیه مکث دراماتیک
+                hp = 0;
+                reviveTimer = 0.4f;
                 Game.getInstance().setEmergencyHealArmed(false);
                 return;
             } else {
@@ -544,20 +532,21 @@ public class HollowKnight extends CombatLiving implements Moveable {
         EventManager.getInstance().notify(EventType.TAKE_DAMAGE, null);
     }
 
-    // 🌟 متد دوم: دمیج دشمن (با جهت)
     public void takeDamage(int damage, float sourceX) {
         if (Game.getInstance().isGodMode()) return;
         if (actionState == ActionState.HIT || actionState == ActionState.DEAD) return;
+        if (invulnerabilityTimer > 0f) return;
 
-        startHitFlash(); // چشمک زدن اسپرایت بعد از ضربه خوردن
+        startHitFlash(INVULNERABILITY_DURATION);
+        invulnerabilityTimer = INVULNERABILITY_DURATION;
         decreaseHp(damage);
 
         if (getHp() <= 0) {
             if (Game.getInstance().isEmergencyHealArmed()) {
-                hp = 0; // 🌟 ماسک خالی می‌شود
-                reviveTimer = 0.4f; // 🌟 روشن کردن تایمر
+                hp = 0;
+                reviveTimer = 0.4f;
                 Game.getInstance().setEmergencyHealArmed(false);
-                hasHitted(sourceX); // شوالیه همچنان به عقب پرت می‌شود
+                hasHitted(sourceX);
                 return;
             } else {
                 die();
@@ -570,17 +559,15 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     public void hasHitted(float sourceX) {
         actionState = ActionState.HIT;
-        hitTimer = 0.2f;
-        knockbackTimer = 0.25f;
+        hitTimer = 1.0f;
+        knockbackTimer = 0.4f;
 
         float knockbackForce = 450f;
         float knightCenterX = position.x + (knightHitBox.width / 2f);
 
-        // اگر منبع دمیج (دشمن) سمت چپِ شوالیه بود، شوالیه به راست پرتاب شود
         if (sourceX < knightCenterX) {
             velocity.x = knockbackForce;
         }
-        // در غیر این صورت به چپ پرتاب شود
         else {
             velocity.x = -knockbackForce;
         }
@@ -601,17 +588,14 @@ public class HollowKnight extends CombatLiving implements Moveable {
         return activeCharms.size();
     }
 
-    // 🌟 متدهای داینامیک برای دمیج و سول (مورد استفاده در CollisionService)
     public int getNailDamage() {
         return hasCharm(CharmType.UNBREAKABLE_STRENGTH) ? 2 : 1;
     }
 
     public int getSoulGain() {
-        return hasCharm(CharmType.SOUL_CATCHER) ? 22 : 11; // تغییر به 22 طبق درخواست
+        return hasCharm(CharmType.SOUL_CATCHER) ? 22 : 11;
     }
 
-
-    // --- Getters & Setters ---
     public Vector2 getVelocity() { return velocity; }
     public MovementState getMovementState() { return movementState; }
     public ActionState getActionState() { return actionState; }

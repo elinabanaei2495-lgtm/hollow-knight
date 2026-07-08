@@ -18,16 +18,19 @@ import java.util.List;
 
 public class CollisionService {
 
-    // --- تنظیمات لیزر گاردین کریستال ---
     private static final int LASER_DAMAGE = 1;
     private static final float LASER_UPWARD_LAUNCH_SPEED = 550f;
-
-    // --- تنظیمات شمشیر شوالیه ---
     private static final float NAIL_RANGE_ON_ENEMIES = 60f;
     private static final float NAIL_RANGE_ON_BOSS = 80f;
+    private static final float BOSS_SEPARATION_GAP = 4f;
 
     private final HollowKnight knight;
     private final Room room;
+
+    // هر ضربه فقط یک بار به دشمن/باس دمیج می‌زند
+    private boolean attackRegisteredOnBoss = false;
+    private boolean attackRegisteredOnEnemies = false;
+    private boolean wasAttackingLastFrame = false;
 
     public CollisionService(HollowKnight knight, Room room) {
         this.knight = knight;
@@ -36,6 +39,13 @@ public class CollisionService {
 
     public void update(float delta) {
         FalseKnight boss = room.getFalseKnight();
+
+        boolean isAttackingNow = knight.isAttacking();
+        if (!isAttackingNow && wasAttackingLastFrame) {
+            attackRegisteredOnBoss = false;
+            attackRegisteredOnEnemies = false;
+        }
+        wasAttackingLastFrame = isAttackingNow;
 
         checkEnemiesTouchingKnight();
         checkKnightAttackOnEnemies();
@@ -52,15 +62,10 @@ public class CollisionService {
         }
     }
 
-    // ==========================================
-    // برخورد دشمن‌ها با شوالیه (بدنه + لیزر)
-    // ==========================================
-
     private void checkEnemiesTouchingKnight() {
         for (Enemy enemy : room.getActiveEnemies()) {
             if (isDeadOrDying(enemy)) continue;
 
-            // لیزر گاردین کریستال جدا از برخورد بدنه بررسی می‌شود
             if (enemy instanceof GuardianCrystal) {
                 applyGuardianLaserIfHitsKnight((GuardianCrystal) enemy);
             }
@@ -68,10 +73,8 @@ public class CollisionService {
             if (knight.getKnightHitBox().overlaps(enemy.getEnemyHitBox())) {
                 enemy.collideWithKnight(knight.getPosition());
 
-                // هنگام پوگو (ضربه رو به پایین روی هوا) برخورد بدنه به شوالیه دمیج نمی‌زند
                 if (knight.isPogoSlashing()) continue;
 
-                // مرکز افقی دشمن به عنوان منبع ضربه پاس داده می‌شود تا جهت ناک‌بک درست باشد
                 float enemyCenterX = getCenterX(enemy.getEnemyHitBox());
                 knight.takeDamage(enemy.getAmountOfDamage(), enemyCenterX);
                 break;
@@ -79,11 +82,6 @@ public class CollisionService {
         }
     }
 
-    /**
-     * دمیج لیزر گاردین کریستال به شوالیه.
-     * صدای دمیج داخل خود knight.takeDamage پخش می‌شود (EventType.TAKE_DAMAGE)
-     * و در صورت اصابت، شوالیه کمی به بالا پرتاب می‌شود.
-     */
     private void applyGuardianLaserIfHitsKnight(GuardianCrystal guardian) {
         if (!guardian.isFiring()) return;
         if (!guardian.getLaserHitBox().overlaps(knight.getKnightHitBox())) return;
@@ -93,52 +91,89 @@ public class CollisionService {
 
         knight.takeDamage(LASER_DAMAGE, laserSourceCenterX);
 
-        // پرتاب به بالا فقط وقتی که دمیج واقعا اعمال شده باشد (نه هنگام مصونیت یا مرگ)
         boolean damageWasApplied = knight.getHp() < hpBeforeHit;
         if (damageWasApplied && knight.getActionState() != ActionState.DEAD) {
             knight.getVelocity().y = LASER_UPWARD_LAUNCH_SPEED;
         }
     }
 
-    // ==========================================
-    // حمله شمشیر شوالیه به دشمن‌ها و باس
-    // ==========================================
-
     private void checkKnightAttackOnEnemies() {
         if (!knight.isAttacking()) return;
+        if (knight.isPogoSlashing()) return;
+        if (attackRegisteredOnEnemies) return;
 
         Rectangle nailHitbox = knight.buildNailHitbox(NAIL_RANGE_ON_ENEMIES);
 
         for (Enemy enemy : room.getActiveEnemies()) {
-            // دشمنی که تازه ضربه خورده (HIT) تا پایان مصونیتش دوباره ضربه نمی‌خورد
             if (enemy.getState() == EnemyState.HIT || isDeadOrDying(enemy)) continue;
 
             if (nailHitbox.overlaps(enemy.getEnemyHitBox())) {
                 applyNailHitReaction();
                 enemy.takeDamage(knight.getNailDamage());
                 knight.addSoul(knight.getSoulGain());
+                attackRegisteredOnEnemies = true;
             }
         }
     }
 
     private void checkBossTouchingKnight(FalseKnight boss) {
         if (boss.getFalseKnightState() == FalseKnightState.DEAD) return;
-
-        // هنگام پوگو برخورد با بدنه یا گرز باس به شوالیه دمیج نمی‌زند
         if (knight.isPogoSlashing()) return;
 
         float bossCenterX = getCenterX(boss.getBodyHitBox());
+        boolean bodyOverlap = knight.getKnightHitBox().overlaps(boss.getBodyHitBox());
 
         if (knight.getKnightHitBox().overlaps(boss.getMaceHitBox())) {
             knight.takeDamage(2, bossCenterX);
-        } else if (knight.getKnightHitBox().overlaps(boss.getBodyHitBox())) {
+        } else if (bodyOverlap) {
             knight.takeDamage(1, bossCenterX);
         }
+
+        if (bodyOverlap) {
+            pushKnightOutOfBoss(boss);
+        }
+    }
+
+    private void pushKnightOutOfBoss(FalseKnight boss) {
+        Rectangle knightBox = knight.getKnightHitBox();
+        Rectangle bossBox = boss.getBodyHitBox();
+
+        float leftSideX = bossBox.x - knightBox.width - BOSS_SEPARATION_GAP;
+        float rightSideX = bossBox.x + bossBox.width + BOSS_SEPARATION_GAP;
+
+        boolean preferLeft = getCenterX(knightBox) < getCenterX(bossBox);
+        float targetX = preferLeft ? leftSideX : rightSideX;
+
+        if (isBlockedBySolid(targetX)) {
+            float otherSideX = preferLeft ? rightSideX : leftSideX;
+            if (!isBlockedBySolid(otherSideX)) {
+                targetX = otherSideX;
+            }
+        }
+
+        knight.getPosition().x = targetX;
+
+        boolean pushedLeft = targetX <= leftSideX;
+        if (pushedLeft && knight.getVelocity().x > 0) knight.getVelocity().x = 0;
+        if (!pushedLeft && knight.getVelocity().x < 0) knight.getVelocity().x = 0;
+
+        knightBox.setPosition(knight.getPosition().x, knight.getPosition().y);
+    }
+
+    private boolean isBlockedBySolid(float candidateX) {
+        Rectangle knightBox = knight.getKnightHitBox();
+        Rectangle candidate = new Rectangle(candidateX, knightBox.y + 2f, knightBox.width, knightBox.height - 4f);
+
+        for (SolidBlock block : room.getMapDataService().getSolidBlocks()) {
+            if (candidate.overlaps(block.getBounds())) return true;
+        }
+        return false;
     }
 
     private void checkKnightAttackOnBoss(FalseKnight boss) {
         if (!knight.isAttacking()) return;
         if (boss.getFalseKnightState() == FalseKnightState.DEAD) return;
+        if (attackRegisteredOnBoss) return;
 
         Rectangle nailHitbox = knight.buildNailHitbox(NAIL_RANGE_ON_BOSS);
 
@@ -146,12 +181,9 @@ public class CollisionService {
             applyNailHitReaction();
             boss.takeDamage(knight.getNailDamage());
             knight.addSoul(knight.getSoulGain());
+            attackRegisteredOnBoss = true;
         }
     }
-
-    // ==========================================
-    // پرتابه‌ها
-    // ==========================================
 
     private void checkProjectiles(ArrayList<Projectile> projectiles, List<Enemy> enemies, FalseKnight boss) {
         for (Projectile projectile : projectiles) {
@@ -174,7 +206,6 @@ public class CollisionService {
             if (!projectile.getHitbox().overlaps(enemy.getEnemyHitBox())) continue;
 
             if (projectile instanceof HowlingWraiths) {
-                // این جادو فقط در لحظه پالس دمیج می‌زند و با برخورد غیرفعال نمی‌شود
                 if (((HowlingWraiths) projectile).isPulseActive()) {
                     enemy.takeDamage(projectile.getDamage());
                 }
@@ -213,15 +244,6 @@ public class CollisionService {
         projectile.deactivate();
     }
 
-    // ==========================================
-    // ابزارهای کمکی
-    // ==========================================
-
-    // ==========================================
-    // پوگو جامپ و واکنش اصابت شمشیر
-    // ==========================================
-
-    /** واکنش شوالیه به اصابت شمشیر: ضربه عادی ← ریکویل افقی، ضربه رو به پایین روی هوا ← پوگو */
     private void applyNailHitReaction() {
         if (knight.isPogoSlashing()) {
             knight.pogoBounce();
@@ -230,7 +252,6 @@ public class CollisionService {
         }
     }
 
-    /** پوگو روی تیغ‌ها: اگر شمشیر ضربه‌ی رو به پایین به بلوک کشنده برسد، بدون دمیج به بالا پرتاب می‌شود */
     private void checkPogoOnSpikes() {
         if (!knight.isPogoSlashing()) return;
 

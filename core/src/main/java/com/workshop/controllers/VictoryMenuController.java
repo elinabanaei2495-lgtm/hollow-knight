@@ -14,12 +14,11 @@ public class VictoryMenuController {
     public void onRestartClicked() {
         // ریست کردن کل وضعیت بازی (بدون نیاز به سیو)
         Game.getInstance().reset();
-        // انتقال به صفحه بازی
+
         gameMain.changeScreen(ScreenMode.GAME);
     }
 
     public void onMainMenuClicked() {
-        // بازگشت به منوی اصلی
         gameMain.changeScreen(ScreenMode.MAIN_MENU);
     }
 }

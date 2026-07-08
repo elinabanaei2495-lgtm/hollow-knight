@@ -46,7 +46,7 @@ public class VictoryMenuView {
         titleFont = FontManager.getInstance().createFont(80);
         statsFont = FontManager.getInstance().createFont(40);
 
-        Label.LabelStyle titleStyle = new Label.LabelStyle(titleFont, Color.WHITE);
+        Label.LabelStyle titleStyle = new Label.LabelStyle(titleFont, Color.WHITE );
         Label.LabelStyle statsStyle = new Label.LabelStyle(statsFont, Color.WHITE);
 
         // ۲. ساخت تیتر پیروزی

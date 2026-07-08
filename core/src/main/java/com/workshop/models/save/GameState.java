@@ -19,7 +19,6 @@ public class GameState {
     public float falseKnightX;
     public float falseKnightY;
     public boolean isFalseKnightDefeated;
-
-    // کانستراکتور خالی برای اینکه کتابخانه Json بتواند کار کند
+    // برای کار با جیسون:
     public GameState() {}
 }

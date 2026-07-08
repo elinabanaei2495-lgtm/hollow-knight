@@ -6,7 +6,6 @@ import com.workshop.views.screens.*;
 import java.util.function.Function;
 
 public enum ScreenMode {
-    // حالا هر لامبدا منتظر دریافت متغیر game است
     MAIN_MENU(MainMenuScreen::new),
     START_GAME_MENU(StartGameScreen::new),
     SETTINGS_MENU(SettingsScreen::new),
@@ -17,14 +16,13 @@ public enum ScreenMode {
     VICTORY_MENU(VictoryMenuScreen::new),
     PAUSE_MENU(PauseMenuScreen::new);
 
-    // استفاده از Function به جای Supplier (ورودی: Main، خروجی: Screen)
+
     private final Function<Main, Screen> screenBuilder;
 
     ScreenMode(Function<Main, Screen> screenBuilder) {
         this.screenBuilder = screenBuilder;
     }
 
-    // موقعِ ساخته شدنِ اسکرین، کلاس Main را می‌گیرد و پاس می‌دهد
     public Screen getScreenInstance(Main game) {
         return screenBuilder.apply(game);
     }

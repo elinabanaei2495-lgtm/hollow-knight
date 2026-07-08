@@ -14,8 +14,8 @@ public class Wave extends Projectile {
         super(position, (direction == Direction.RIGHT) ? 150f : -150f, // سرعت اولیه متناسب با جهت
             2,
             false,
-            40f,
-            50f
+            200f,
+            150f
         );
 
         // شتاب هم باید در همون جهتی باشه که موج داره حرکت می‌کنه

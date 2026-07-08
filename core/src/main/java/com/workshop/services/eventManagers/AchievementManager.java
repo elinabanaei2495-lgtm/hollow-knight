@@ -9,9 +9,8 @@ public class AchievementManager {
     private static AchievementManager instance;
     private Set<AchievementType> unlockedAchievements = new HashSet<>();
 
-    // متغیرهای مربوط به دستاورد شکارچی
     private Set<String> killedEnemyTypes = new HashSet<>();
-    private final int TOTAL_ENEMY_TYPES = 4; // Crawlid, HuskHornhead, Mossfly // come and turn this to 4
+    private final int TOTAL_ENEMY_TYPES = 4; // come and turn this to 4
 
     private AchievementManager() {}
 
@@ -33,15 +32,13 @@ public class AchievementManager {
         if (!unlockedAchievements.contains(achievement)) {
             unlockedAchievements.add(achievement);
 
-            // خبر دادن به کل بازی
             EventManager.getInstance().notify(EventType.ACHIEVEMENT_UNLOCKED, achievement);
 
-            // 🌟 ذخیره فوری در فایل سراسری به محض باز شدن اچیومنت
             com.workshop.services.SaveManager.getInstance().saveGlobalData();
         }
     }
 
-    // 🌟 این متدها را به انتهای کلاس اضافه کن
+
     public Set<AchievementType> getUnlockedAchievements() {
         return unlockedAchievements;
     }

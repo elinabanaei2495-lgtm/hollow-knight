@@ -7,20 +7,12 @@ import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.models.gameModels.entities.livings.enums.Direction;
 import com.workshop.services.PhysicState;
 
-/**
- * رفتار هجوم: به محض دیدن شوالیه، جهت محل همان لحظه‌ی او را قفل می‌کند و کاملا کور به همان سمت می‌دود
- * و دیگر اهمیتی ندارد شوالیه کجا برود. هجوم فقط با یکی از این سه اتفاق تمام می‌شود:
- * 1) برخورد با خود شوالیه (collideWithKnight ارث‌رسیده از GroundEnemy)
- * 2) برخورد با مانع/دیوار
- * 3) افتادن از لبه‌ی سکو
- * هیچ محدوده‌ی گم کردن (loseSight) وجود ندارد.
- */
 public class HuskHornhead extends GroundEnemy {
 
     private static final float WALK_DURATION = 3.0f;
     private static final float REST_DURATION = 1.5f;
     private static final float CHARGE_SPEED = 350f;
-    private static final float VISION_WIDTH = 350f;
+    private static final float VISION_WIDTH = 450f;
     private static final float VISION_HEIGHT = 80f;
 
     private float movementTimer = WALK_DURATION;
@@ -49,7 +41,6 @@ public class HuskHornhead extends GroundEnemy {
         }
     }
 
-    /** هدف‌گیری کور: فقط جهت محل فعلی شوالیه قفل می‌شود و دیگر به‌روز نمی‌شود */
     @Override
     protected void beforeAttacking() {
         if (knightPosition == null) {
@@ -75,7 +66,7 @@ public class HuskHornhead extends GroundEnemy {
         }
     }
 
-    /** گشت‌زنی عادی: راه رفتن و استراحت متناوب + برگشتن از دیوار */
+
     private void patrol(float delta) {
         if (hasHitWallInDirection(currentDirection)) {
             reverseDirection();
@@ -93,7 +84,6 @@ public class HuskHornhead extends GroundEnemy {
         normalMoving();
     }
 
-    /** هجوم کور در جهت قفل‌شده؛ فقط دیوار یا سقوط از لبه متوقفش می‌کند */
     private void charge() {
         boolean hitWall = hasHitWallInDirection(currentDirection);
         boolean isFallingOffLedge = !activePhysicStates.contains(PhysicState.GROUND);
@@ -118,7 +108,6 @@ public class HuskHornhead extends GroundEnemy {
             || (direction == Direction.LEFT && activePhysicStates.contains(PhysicState.WALL_LEFT));
     }
 
-    /** دید فقط در جهت نگاه فعلی و در محدوده‌ی دید معمولی (بدون محدوده‌ی جدا برای گم کردن) */
     private boolean isKnightInVision() {
         if (knightPosition == null) {
             return false;
