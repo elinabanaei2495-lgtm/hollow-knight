@@ -1,5 +1,6 @@
 package com.workshop.services;
 
+import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.services.eventManagers.AchievementManager;
@@ -27,9 +28,9 @@ public class GraveyardService {
                 deadCorpses.add(enemy);
                 iterator.remove();
 
-                // 🌟 ارسال نوعِ دشمن مرده به مدیر دستاوردها 🌟
                 String enemyType = enemy.getClass().getSimpleName();
                 AchievementManager.getInstance().registerEnemyKilled(enemyType);
+                Game.getInstance().incrementKillCount();
             }
         }
     }

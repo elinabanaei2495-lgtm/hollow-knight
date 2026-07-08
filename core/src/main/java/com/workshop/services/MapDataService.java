@@ -1,9 +1,12 @@
 package com.workshop.services;
 
+import com.badlogic.gdx.maps.MapGroupLayer;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapImageLayer;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
@@ -35,23 +38,80 @@ public class MapDataService {
         Map<String, Vector2> tempDoorPoints = new HashMap<>();
 
         extractPoints(tiledMap, tempDoorPoints);
-        extractRectangles(tiledMap, tempDoorPoints);
+        extractZonesAndDoors(tiledMap, tempDoorPoints);
 
-        // فراخوانی متد دسته‌بندی لایه‌ها
         categorizeGraphicLayers(tiledMap);
     }
 
-    private void extractPoints(TiledMap tiledMap, Map<String, Vector2> tempDoorPoints) {
-        MapLayer layer = tiledMap.getLayers().get("Objects");
-        if (layer == null) return;
+    // ==========================================
+    // ابزارهای کمکی برای خواندن آبجکت‌های Tiled
+    // ==========================================
 
-        for (MapObject object : layer.getObjects()) {
-            if (!(object instanceof RectangleMapObject) && object.getProperties().containsKey("type")) {
-                String type = object.getProperties().get("type", String.class);
-                float x = object.getProperties().get("x", Float.class);
-                float y = object.getProperties().get("y", Float.class);
+    /**
+     * نوع آبجکت را برمی‌گرداند.
+     * نسخه‌های جدید Tiled فیلد Type را با کلید "class" ذخیره می‌کنند،
+     * پس هر دو کلید بررسی می‌شوند تا هیچ آبجکتی از قلم نیفتد.
+     */
+    private String getObjectType(MapObject object) {
+        if (object.getProperties().containsKey("type")) {
+            return object.getProperties().get("type", String.class);
+        }
+        if (object.getProperties().containsKey("class")) {
+            return object.getProperties().get("class", String.class);
+        }
+        return null;
+    }
+
+    /**
+     * نام آبجکت را از فیلد استاندارد Name می‌خواند و اگر خالی بود،
+     * از پراپرتی سفارشی name برمی‌دارد.
+     */
+    private String getObjectName(MapObject object) {
+        if (object.getName() != null) {
+            return object.getName();
+        }
+        if (object.getProperties().containsKey("name")) {
+            return object.getProperties().get("name", String.class);
+        }
+        return null;
+    }
+
+    /**
+     * مستطیل آبجکت را برمی‌گرداند؛ حتی وقتی آبجکت مستطیل ساده نباشد
+     * (مثلا وقتی در به صورت Tile Object یعنی با عکس داخل مپ گذاشته شده باشد).
+     */
+    private Rectangle getObjectBounds(MapObject object) {
+        if (object instanceof RectangleMapObject) {
+            return ((RectangleMapObject) object).getRectangle();
+        }
+
+        if (object.getProperties().containsKey("x") && object.getProperties().containsKey("y")) {
+            float x = object.getProperties().get("x", Float.class);
+            float y = object.getProperties().get("y", Float.class);
+            float width = object.getProperties().containsKey("width") ?
+                object.getProperties().get("width", Float.class) : 0f;
+            float height = object.getProperties().containsKey("height") ?
+                object.getProperties().get("height", Float.class) : 0f;
+            return new Rectangle(x, y, width, height);
+        }
+
+        return null;
+    }
+
+    // ==========================================
+    // استخراج دیتا از همه لایه‌های آبجکت (نه فقط لایه Objects)
+    // ==========================================
+
+    private void extractPoints(TiledMap tiledMap, Map<String, Vector2> tempDoorPoints) {
+        for (MapLayer layer : tiledMap.getLayers()) {
+            for (MapObject object : layer.getObjects()) {
+                String type = getObjectType(object);
+                if (type == null) continue;
 
                 if ("spawningPoint".equals(type)) {
+                    float x = object.getProperties().get("x", Float.class);
+                    float y = object.getProperties().get("y", Float.class);
+
                     String creatureType = object.getProperties().get("creatureToSpawn", String.class);
                     if ("HollowKnight".equals(creatureType)) {
                         initialKnightSpawn = new Vector2(x, y);
@@ -60,6 +120,9 @@ public class MapDataService {
                     }
                 }
                 else if ("doorPoint".equals(type)) {
+                    float x = object.getProperties().get("x", Float.class);
+                    float y = object.getProperties().get("y", Float.class);
+
                     String doorName = object.getProperties().get("doorName", String.class);
                     tempDoorPoints.put(doorName, new Vector2(x, y));
                 }
@@ -67,14 +130,14 @@ public class MapDataService {
         }
     }
 
-    private void extractRectangles(TiledMap tiledMap, Map<String, Vector2> tempDoorPoints) {
-        MapLayer layer = tiledMap.getLayers().get("Objects");
-        if (layer == null) return;
+    private void extractZonesAndDoors(TiledMap tiledMap, Map<String, Vector2> tempDoorPoints) {
+        for (MapLayer layer : tiledMap.getLayers()) {
+            for (MapObject object : layer.getObjects()) {
+                String type = getObjectType(object);
+                if (type == null) continue;
 
-        for (MapObject object : layer.getObjects()) {
-            if (object instanceof RectangleMapObject && object.getProperties().containsKey("type")) {
-                String type = object.getProperties().get("type", String.class);
-                Rectangle rect = ((RectangleMapObject) object).getRectangle();
+                Rectangle rect = getObjectBounds(object);
+                if (rect == null) continue;
 
                 if ("solid".equals(type)) {
                     boolean isDeadly = object.getProperties().containsKey("deadly") ?
@@ -85,16 +148,23 @@ public class MapDataService {
                     meetZoteZone = new Rectangle(rect.x, rect.y, rect.width, rect.height);
                 }
                 else if ("door".equals(type)) {
-                    String name = object.getProperties().get("name", String.class);
-                    String targetRoomId = object.getProperties().get("targetRoomId", String.class);
+                    String name = getObjectName(object);
+
+                    // بررسی ایمن سایر ویژگی‌ها تا اگر در Tiled تعریف نشده بودند، کرش نکند
+                    String targetRoomId = object.getProperties().containsKey("targetRoomId") ?
+                        object.getProperties().get("targetRoomId", String.class) : null;
+
                     String targetWorldName = object.getProperties().containsKey("targetWorldName") ?
                         object.getProperties().get("targetWorldName", String.class) : null;
+
                     String targetDoorName = object.getProperties().containsKey("targetDoorName") ?
                         object.getProperties().get("targetDoorName", String.class) : null;
 
                     // وصل کردن مختصات پادری به خود در
                     Vector2 doorSpawnPoint = tempDoorPoints.get(name);
-                    if (doorSpawnPoint == null) {
+
+                    // برای درِ پایانی نیازی به doorSpawnPoint نداریم، پس نباید به خاطرش ارور بدهد
+                    if (doorSpawnPoint == null && targetRoomId != null) {
                         System.err.println("هشدار: doorPoint برای دری با نام " + name + " پیدا نشد!");
                         doorSpawnPoint = new Vector2(0, 0);
                     }
@@ -104,13 +174,16 @@ public class MapDataService {
                         name, targetWorldName, targetRoomId, targetDoorName,
                         doorSpawnPoint
                     ));
+
+                    // پرینت تشخیصی: هر دری که واقعا پارس شده اینجا دیده می‌شود
+                    System.out.println("Door loaded: " + name + " (layer: " + layer.getName() + ")");
                 }
             }
         }
     }
 
     // ==========================================
-    // متد جا افتاده: دسته‌بندی لایه‌های گرافیکی
+    // دسته‌بندی لایه‌های گرافیکی
     // ==========================================
     private void categorizeGraphicLayers(TiledMap tiledMap) {
         IntArray bgIndices = new IntArray();
@@ -118,10 +191,16 @@ public class MapDataService {
         IntArray mainIndices = new IntArray();
 
         for (int i = 0; i < tiledMap.getLayers().getCount(); i++) {
-            String layerName = tiledMap.getLayers().get(i).getName();
+            MapLayer layer = tiledMap.getLayers().get(i);
 
-            // لایه Objects فقط دیتای منطقی است و نباید رندر شود
-            if (layerName.equals("Objects")) continue;
+            // فقط لایه‌های آبجکت (دیتای منطقی) رندر نمی‌شوند؛
+            // لایه‌های کاشی، عکس (Image Layer مثل بک‌گراند) و گروه همگی گرافیکی‌اند
+            boolean isRenderable = layer instanceof TiledMapTileLayer
+                || layer instanceof TiledMapImageLayer
+                || layer instanceof MapGroupLayer;
+            if (!isRenderable) continue;
+
+            String layerName = layer.getName();
 
             if (layerName.startsWith("Foreground")) {
                 fgIndices.add(i);

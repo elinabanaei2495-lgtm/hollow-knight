@@ -74,6 +74,7 @@ public class Room {
                     break;
                case "FalseKnight":
                    this.falseKnight = new FalseKnight(spawnData.position);
+                   this.falseKnight.setRoom(this);
                 break;
                 case "Crystallized":
                     activeEnemies.add(new GuardianCrystal(spawnData.position));
@@ -144,41 +145,40 @@ public class Room {
         DoorData hitDoor = triggerService.checkDoorTriggers(knight, mapDataService.getExitDoors());
 
         if (hitDoor != null) {
+            System.out.println(hitDoor.name);
 
-            // 🌟 بررسی رسیدن به محل پایان بازی (مثلاً دری به اسم final_door)
-            if (hitDoor.targetDoorName.equals("final_door") /* یا هر اسمی که تو Tiled دادی */) {
+            // 🌟 تغییر کلیدی: چک کردن نامِ خودِ در (hitDoor.name) به صورت کاملاً ایمن
+            if (hitDoor.name != null && hitDoor.name.equals("final_door")) {
 
-                // چک می‌کنیم آیا باس رو کشته؟ (استفاده از سیستم دستاورد به عنوان منبع حقیقت)
-                boolean isBossDead = AchievementManager.getInstance().isUnlocked(com.workshop.models.enums.AchievementType.DEFEAT_FALSE_KNIGHT);
+                boolean isBossDead = AchievementManager.getInstance().isUnlocked(AchievementType.DEFEAT_FALSE_KNIGHT);
 
-                if (isBossDead) {
-                    // ۱. باز کردن دستاورد پایان بازی
-                    AchievementManager.getInstance().unlock(com.workshop.models.enums.AchievementType.COMPLETION);
+                if (!isBossDead) {
+                    AchievementManager.getInstance().unlock(AchievementType.COMPLETION);
 
-                    // ۲. چک کردن زمان برای دستاورد اسپیدران (از مدل Game می‌گیریم)
                     if (Game.getInstance().getTotalPlayTime() <= 240f) {
-                       AchievementManager.getInstance().unlock(com.workshop.models.enums.AchievementType.SPEEDRUN);
+                        AchievementManager.getInstance().unlock(AchievementType.SPEEDRUN);
                     }
 
                     System.out.println("VICTORY! You finished the game!");
-                    // اینجا می‌تونی دستور لود کردن منوی تیتراژ پایان (Credits) رو بدی
-                    return;
+                    Game.getInstance().setGameWon(true);
+                    return; // خروج از متد برای جلوگیری از لود شدن مپ‌های دیگر
                 }
             }
 
-            // انتقال عادی بین اتاق‌ها
-            if (hitDoor.targetWorldName != null && !hitDoor.targetWorldName.equals(parentWorld.getWorldName())) {
-                Game.getInstance().transitionToDifferentWorld(
-                    hitDoor.targetWorldName,
-                    hitDoor.targetRoomId,
-                    hitDoor.targetDoorName
-                );
-            } else {
-                parentWorld.transitionToRoom(hitDoor.targetRoomId, hitDoor.targetDoorName);
+            // 🌟 شرط ایمن برای انتقال عادی بین اتاق‌ها (فقط اگر درِ پایان نبود اجرا می‌شود)
+            if (hitDoor.targetRoomId != null) {
+                if (hitDoor.targetWorldName != null && !hitDoor.targetWorldName.equals(parentWorld.getWorldName())) {
+                    Game.getInstance().transitionToDifferentWorld(
+                        hitDoor.targetWorldName,
+                        hitDoor.targetRoomId,
+                        hitDoor.targetDoorName
+                    );
+                } else {
+                    parentWorld.transitionToRoom(hitDoor.targetRoomId, hitDoor.targetDoorName);
+                }
             }
         }
     }
-    /** نمایش پیام راهنمای گفتگو با زوت، فقط در لحظه ورود شوالیه به ناحیه meetZote */
     private void checkZoteMeetingTrigger(HollowKnight knight) {
         if (zote == null) return;
 

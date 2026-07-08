@@ -4,6 +4,7 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.math.Vector2;
 import com.workshop.models.enums.EventType;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
+import com.workshop.models.gameModels.entities.livings.mainKnight.enums.ActionState;
 import com.workshop.models.gameModels.worlds.Room;
 import com.workshop.models.gameModels.worlds.World;
 import com.workshop.services.MapDataService;
@@ -29,6 +30,12 @@ public class Game {
     private boolean emergencyHealArmed = false;
     // این متغیر را بالای کلاس (کنار بقیه فیلدها) تعریف کن
     private boolean falseKnightDefeated = false;
+    private int deathCount = 0;
+    private int killCount = 0;
+    private boolean gameWon = false;
+
+    public boolean isGameWon() { return gameWon; }
+    public void setGameWon(boolean gameWon) { this.gameWon = gameWon; }
 
 
     public boolean isEmergencyHealArmed() {
@@ -108,6 +115,9 @@ public class Game {
     }
 
     public void reset() {
+
+        this.deathCount = 0;
+        this.killCount = 0;
         // ۱. پاک کردن تمام دنیاها و مپ‌های قبلی از حافظه
         this.worlds.clear();
 
@@ -124,7 +134,33 @@ public class Game {
         initWorlds();
 
         // ۵. پرتاب رویداد برای پخش شدن موزیکِ مپِ شروع
-        com.workshop.services.eventManagers.EventManager.getInstance().notify(com.workshop.models.enums.EventType.WORLD_CHANGED, this.currWorld.getWorldName());
+        EventManager.getInstance().notify(com.workshop.models.enums.EventType.WORLD_CHANGED, this.currWorld.getWorldName());
+        this.gameWon = false;
+    }
+
+    // 🌟 متد آپدیت شده‌ی ریسپاون
+    public void respawn() {
+        // ۱. پر کردن خون و خالی کردن روح
+        this.hollowKnight.setHp(8);
+        this.hollowKnight.setSoul(0);
+        this.hollowKnight.getVelocity().set(0, 0);
+
+        // با این خط به مغز شوالیه می‌گوییم که سر پا بایستد و دکمه‌ها را آزاد کند
+        this.hollowKnight.setActionState(ActionState.NONE);
+
+        // ۳. به بازی می‌گوییم که فراموش کند باس‌فایت کشته شده بود!
+        this.falseKnightDefeated = false;
+
+        // ۴. پاک کردن تمام مپ‌های کثیف و ساخت مجدد دنیای بازی از صفر
+        this.worlds.clear();
+        initWorlds();
+
+        // ۵. پخش مجدد موسیقی مپ شروع
+        com.workshop.services.eventManagers.EventManager.getInstance().notify(
+            com.workshop.models.enums.EventType.WORLD_CHANGED,
+            this.currWorld.getWorldName()
+        );
+        this.gameWon = false;
     }
 
     public static float getGravity() { return gravity; }
@@ -154,4 +190,11 @@ public class Game {
     public void setFalseKnightDefeated(boolean falseKnightDefeated) {
         this.falseKnightDefeated = falseKnightDefeated;
     }
+
+    public void incrementDeathCount() { this.deathCount++; }
+    public void incrementKillCount() { this.killCount++; }
+
+    // متدهای دریافت آمار
+    public int getDeathCount() { return this.deathCount; }
+    public int getKillCount() { return this.killCount; }
 }

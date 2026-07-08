@@ -14,6 +14,7 @@ public enum ScreenMode {
     ACHIEVEMENTS_MENU(AchievementScreen::new),
     INVENTORY_MENU(InventoryMenuScreen::new),
     GAME(GameScreen::new),
+    VICTORY_MENU(VictoryMenuScreen::new),
     PAUSE_MENU(PauseMenuScreen::new);
 
     // استفاده از Function به جای Supplier (ورودی: Main، خروجی: Screen)

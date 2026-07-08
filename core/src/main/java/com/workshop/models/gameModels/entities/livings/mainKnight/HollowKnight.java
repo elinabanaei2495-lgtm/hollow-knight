@@ -633,5 +633,7 @@ public class HollowKnight extends CombatLiving implements Moveable {
     public int getMaxSoul() { return MAX_SOUL; }
     public void setSoul(int amount) {this.currentSoul = amount;}
 
-
+    public void setActionState(ActionState actionState) {
+        this.actionState = actionState;
+    }
 }

@@ -30,7 +30,13 @@ public class GameController {
         HollowKnight knight = gameModel.getHollowKnight();
 
         if (knight.isReadyToEndGame()) {
-            System.out.println("GAME OVER! Knight is dead.");
+            System.out.println("Knight is dead. Respawning at starting point...");
+            gameModel.respawn();
+            gameModel.incrementDeathCount();
+            return;
+        }
+        if (gameModel.isGameWon()) {
+            mainGame.changeScreen(ScreenMode.VICTORY_MENU);
             return;
         }
 

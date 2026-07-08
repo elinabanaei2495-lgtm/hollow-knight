@@ -52,7 +52,7 @@ public abstract class CombatLiving extends Living{
     public int getAmountOfDamage() {
         return amountOfDamage;
     }
-    
+
     public boolean isOnGround() {
         return activePhysicStates.contains(PhysicState.GROUND);
     }

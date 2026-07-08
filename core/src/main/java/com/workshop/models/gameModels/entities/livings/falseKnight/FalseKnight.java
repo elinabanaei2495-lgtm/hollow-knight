@@ -32,10 +32,15 @@ public class FalseKnight extends CombatLiving implements Moveable {
 
     private static final int MAX_HP = 100;
 
+    // --- تنظیمات هوش مصنوعی ---
+    private static final float CLOSE_RANGE = 280f;      // تا این فاصله، ضربه گرز اولویت دارد
+    private static final float MID_RANGE = 550f;        // تا این فاصله، دویدن (و در فاز دو، موج) اولویت دارد
+    private static final int COMBO_LEAP_THRESHOLD = 4;  // تعداد ضربه لازم برای پرش دفاعی
+    private static final float KNIGHT_HALF_WIDTH = 60f; // نصف عرض هیت‌باکس شوالیه (125)
+
     private boolean hasSpawnedWave = false;
     private Room currentRoom;
 
-    // متغیر groundY حذف شد
     public FalseKnight(Vector2 position) {
         super(MAX_HP, position);
         this.state = FalseKnightState.IDLE;
@@ -59,7 +64,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
             if (comboTimer <= 0) comboDamageReceived = 0;
         }
 
-        // --- هوش فیزیکی جدید: واکنش به محیط ---
+        // --- هوش فیزیکی: واکنش به محیط ---
         checkEnvironment();
 
         if (state != FalseKnightState.STUNNED && state != FalseKnightState.STUNNED_HIT
@@ -73,16 +78,14 @@ public class FalseKnight extends CombatLiving implements Moveable {
         updateStatePhysics();
         updateCombat(delta);
 
-        // خط دستی position.mulAdd به طور کامل حذف شد.
         // هیت‌باکس‌ها بر اساس جایگاهی که موتور فیزیک تنظیم کرده آپدیت می‌شوند
         bodyHitBox.setPosition(position.x, position.y);
         updateMaceHitBox();
     }
 
     private void checkEnvironment() {
-        // ۱. چک کردن فرود آمدن از پرش
+        // 1. چک کردن فرود آمدن از پرش
         if (state == FalseKnightState.LEAP) {
-            // چک می‌کنیم آیا فیزیک اعلام کرده که روی زمین هستیم و در حال سقوطیم
             if (activePhysicStates.contains(PhysicState.GROUND) && velocity.y <= 0) {
                 velocity.y = 0;
                 velocity.x = 0; // توقف حرکت افقی هنگام فرود
@@ -90,7 +93,7 @@ public class FalseKnight extends CombatLiving implements Moveable {
             }
         }
 
-        // ۲. چک کردن برخورد به دیوار هنگام شارژ کردن
+        // 2. چک کردن برخورد به دیوار هنگام شارژ کردن
         if (state == FalseKnightState.CHARGE_RUN) {
             boolean hitWall = (direction == Direction.RIGHT && activePhysicStates.contains(PhysicState.WALL_RIGHT)) ||
                 (direction == Direction.LEFT && activePhysicStates.contains(PhysicState.WALL_LEFT));
@@ -130,47 +133,74 @@ public class FalseKnight extends CombatLiving implements Moveable {
     }
 
     private void chooseNextMove() {
-        // ۱. محاسبه هوشمندانه‌ی فاصله افقی (از مرکز تا مرکز)
+        // فاصله افقی مرکز تا مرکز
         float bossCenterX = this.position.x + (bodyHitBox.width / 2f);
-        float knightCenterX = knightPosition.x + 30f; // فرض بر اینکه عرض شوالیه حدود ۶۰ پیکسل است
-
-        // قدر مطلق تفاضل ایکس‌ها = فاصله افقی دقیق
+        float knightCenterX = knightPosition.x + KNIGHT_HALF_WIDTH;
         float distance = Math.abs(bossCenterX - knightCenterX);
 
-        float rand = MathUtils.random();
-
         // واکنش دفاعی در صورت اسپم شدن ضربات
-        if (comboDamageReceived >= 3) {
+        if (comboDamageReceived >= COMBO_LEAP_THRESHOLD) {
             executeDefensiveLeap();
             return;
         }
 
-        // ۲. حالا چون فاصله از مرکز است، عدد ۲۰۰ (حدوداً معادل نصف عرض باس + کمی فاصله) منطقی‌ترین عدد برای ضربه نزدیک است
-        if (distance < 200f) {
+        if (isPhaseTwo) {
+            choosePhaseTwoMove(distance);
+        } else {
+            choosePhaseOneMove(distance);
+        }
+    }
+
+    /** فاز یک: فقط ضربه گرز، دویدن و پرش (بدون موج) */
+    private void choosePhaseOneMove(float distance) {
+        float rand = MathUtils.random();
+
+        if (distance < CLOSE_RANGE) {
             if (rand < 0.7f) {
                 executeMaceSlamToKnight();
             } else {
                 executeOffensiveLeap();
             }
         }
-        else if (distance >= 200f && distance <= 450f) { // فاصله متوسط
-            if (isPhaseTwo) {
-                if (rand < 0.4f) {
-                    executeMaceSlamToFloor();
-                } else if (rand < 0.8f) {
-                    executeOffensiveLeap();
-                } else {
-                    state = FalseKnightState.CHARGE_RUN;
-                }
+        else if (distance <= MID_RANGE) {
+            if (rand < 0.6f) {
+                state = FalseKnightState.CHARGE_RUN;
             } else {
-                if (rand < 0.7f) {
-                    executeOffensiveLeap();
-                } else {
-                    state = FalseKnightState.CHARGE_RUN;
-                }
+                executeOffensiveLeap();
             }
         }
-        else { // فاصله خیلی دور
+        else {
+            if (rand < 0.8f) {
+                state = FalseKnightState.CHARGE_RUN;
+            } else {
+                executeOffensiveLeap();
+            }
+        }
+    }
+
+    /** فاز دو: مهاجم‌تر، با اضافه شدن ضربه به زمین و موج */
+    private void choosePhaseTwoMove(float distance) {
+        float rand = MathUtils.random();
+
+        if (distance < CLOSE_RANGE) {
+            if (rand < 0.5f) {
+                executeMaceSlamToKnight();
+            } else if (rand < 0.8f) {
+                executeMaceSlamToFloor();
+            } else {
+                executeOffensiveLeap();
+            }
+        }
+        else if (distance <= MID_RANGE) {
+            if (rand < 0.45f) {
+                executeMaceSlamToFloor();
+            } else if (rand < 0.75f) {
+                state = FalseKnightState.CHARGE_RUN;
+            } else {
+                executeOffensiveLeap();
+            }
+        }
+        else {
             if (rand < 0.7f) {
                 state = FalseKnightState.CHARGE_RUN;
             } else {
@@ -178,13 +208,15 @@ public class FalseKnight extends CombatLiving implements Moveable {
             }
         }
     }
+
     private void updateMaceHitBox() {
         if (state == FalseKnightState.MACE_SLAM_TO_KNIGHT || state == FalseKnightState.MACE_SLAM_TO_FLOOR) {
-            float maceRange = 65f;
+            float maceRange = 90f;
             if (direction == Direction.RIGHT) {
-                maceHitBox.set(position.x + 100, position.y + 10, maceRange, 60);
+                // اصلاح باگ: گرز باید از لبه بدنه شروع شود نه از داخل آن (قبلا x+100 بود در حالی که عرض بدنه 220 است)
+                maceHitBox.set(position.x + bodyHitBox.width, position.y + 10, maceRange, 80);
             } else {
-                maceHitBox.set(position.x - maceRange, position.y + 10, maceRange, 60);
+                maceHitBox.set(position.x - maceRange, position.y + 10, maceRange, 80);
             }
         } else {
             maceHitBox.set(0, 0, 0, 0);
@@ -252,7 +284,8 @@ public class FalseKnight extends CombatLiving implements Moveable {
             return;
         }
 
-        if (state != FalseKnightState.LEAP) {
+        // اصلاح منطق: فقط در حالت‌های آزاد به HIT برو، تا ضربه‌های در حال اجرا (گرز/موج) با اسپم زدن وسط کار کنسل نشوند
+        if (state == FalseKnightState.IDLE || state == FalseKnightState.CHARGE_RUN) {
             state = FalseKnightState.HIT;
             hitTimer = 0.15f;
         }
@@ -293,7 +326,6 @@ public class FalseKnight extends CombatLiving implements Moveable {
         attackTimer -= delta;
 
         if (state == FalseKnightState.MACE_SLAM_TO_FLOOR && attackTimer <= 0.5f && !hasSpawnedWave) {
-            // جایگزینی position.y با groundY به جای مختصات استاتیک قدیمی
             Vector2 spawnPos = new Vector2(
                 direction == Direction.RIGHT ? position.x + 100 : position.x - 40,
                 position.y
@@ -301,6 +333,9 @@ public class FalseKnight extends CombatLiving implements Moveable {
 
             if (currentRoom != null) {
                 currentRoom.spawnProjectile(new Wave(spawnPos, direction));
+            } else {
+                // اگر این پیام را دیدید یعنی setRoom فراموش شده است
+                System.err.println("FalseKnight: currentRoom is null - wave cannot spawn!");
             }
 
             hasSpawnedWave = true;
@@ -327,6 +362,4 @@ public class FalseKnight extends CombatLiving implements Moveable {
     public Vector2 getVelocity() {
         return velocity;
     }
-
-
 }
