@@ -1,11 +1,10 @@
 package com.workshop.models.gameModels.entities.livings.zote;
 
-// متن دیالوگ‌های زوت به ترتیب نمایش
 public enum ZoteDialogue {
 
-    LINE_ONE("I am Zote the Mighty, a knight of great renown. Cross me, and you shall know regret."),
-    LINE_TWO("I have felled hundreds of foes with my nail, Life Ender. Do not test my patience."),
-    LINE_THREE("Now begone! A knight of my calibre has no time for wandering vagabonds.");
+    LINE_ONE("Behold, for I am the illustrious Zote the Mighty, a warrior of unmatched legend! Incur my wrath, and your doom is assured."),
+    LINE_TWO("Countless adversaries have met their bitter end upon the edge of my nail, Life Ender. I warn you, do not tempt my ire."),
+    LINE_THREE("Out of my sight! If you seek to test your pitiful mettle, go cross blades with the False Knight!");
 
     private final String text;
 

@@ -20,7 +20,6 @@ public class Zote extends Entity {
         this.hitBox = new Rectangle(position.x, position.y, WIDTH, HEIGHT);
     }
 
-    // شروع گفتگو: زوت وارد استیت TALK می‌شود و متن خط فعلی از طریق EventManager برای ویو فرستاده می‌شود
     public void startConversation() {
         if (state == ZoteState.TALK) return;
 
@@ -29,7 +28,6 @@ public class Zote extends Entity {
         notifyCurrentLine();
     }
 
-    // ورق خوردن دیالوگ با Enter؛ بعد از آخرین خط گفتگو تمام و زوت دوباره IDLE می‌شود
     public void advanceConversation() {
         if (state != ZoteState.TALK) return;
 

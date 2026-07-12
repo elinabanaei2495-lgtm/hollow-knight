@@ -168,7 +168,7 @@ public class StartupHelper {
 		// Check whether this JVM process is a child JVM process already.
 		// This state shouldn't usually be reachable, but this stops us from endlessly spawning new child JVM processes.
 		if ("true".equals(System.getProperty(JVM_RESTARTED_ARG))) {
-			System.err.println(CHILD_LOOP_ERR_MSG);
+            System.err.println(CHILD_LOOP_ERR_MSG);
 			return false;
 		}
 

@@ -21,21 +21,12 @@ public class PauseMenuController {
         gameMain.changeScreen(ScreenMode.GAME);
     }
 
-    public void onCheatsClicked() {
-        System.out.println("Cheats Menu Opened!");
-        // gameMain.changeScreen(ScreenMode.CHEATS_MENU);
-    }
-
     public void onSettingsClicked() {
-        // باز کردن منوی تنظیمات
-        System.out.println("Settings Menu Opened!");
         gameMain.changeScreen(ScreenMode.SETTINGS_MENU);
     }
 
     public void onSaveAndExitClicked() {
-        // ۱. ذخیره دقیق وضعیت فعلی بازی در اسلات انتخاب شده
         SaveManager.getInstance().saveGame(Game.getInstance());
-        System.out.println("Game saved successfully.");
 
         gameMain.changeScreen(ScreenMode.MAIN_MENU);
     }

@@ -20,9 +20,7 @@ public class GameInputHandler extends InputAdapter {
             Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT);
 
         if (isCtrlPressed) {
-            // ====================================================
-            // 🛑 منطقه چیت‌کدها (ارتباط مستقیم با متدهای کنترلر)
-            // ====================================================
+
             if (keycode == Input.Keys.G) {
                 gameController.onToggleGodMode();
             }
@@ -44,9 +42,7 @@ public class GameInputHandler extends InputAdapter {
             }
         }
         else {
-            // ====================================================
-            // ⚔️ منطقه بازی اصلی
-            // ====================================================
+
             if (keycode == Input.Keys.RIGHT) {
                 gameController.onMoveRightPressed();
             }

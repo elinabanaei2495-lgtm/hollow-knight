@@ -165,7 +165,6 @@ public class MapDataService {
 
                     // برای درِ پایانی نیازی به doorSpawnPoint نداریم، پس نباید به خاطرش ارور بدهد
                     if (doorSpawnPoint == null && targetRoomId != null) {
-                        System.err.println("هشدار: doorPoint برای دری با نام " + name + " پیدا نشد!");
                         doorSpawnPoint = new Vector2(0, 0);
                     }
 
@@ -175,8 +174,6 @@ public class MapDataService {
                         doorSpawnPoint
                     ));
 
-                    // پرینت تشخیصی: هر دری که واقعا پارس شده اینجا دیده می‌شود
-                    System.out.println("Door loaded: " + name + " (layer: " + layer.getName() + ")");
                 }
             }
         }

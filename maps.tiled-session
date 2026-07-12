@@ -10,8 +10,8 @@
             "scale": 0.5,
             "selectedLayer": 5,
             "viewCenter": {
-                "x": 1970,
-                "y": 1101
+                "x": 843,
+                "y": 597
             }
         },
         "assets/tileMaps/crossroads_room1.json": {
@@ -30,11 +30,11 @@
             "expandedObjectLayers": [
                 12
             ],
-            "scale": 0.5,
+            "scale": 1,
             "selectedLayer": 8,
             "viewCenter": {
-                "x": 934,
-                "y": 603
+                "x": 1580.5,
+                "y": 945.5
             }
         },
         "assets/tileMaps/roomOneOfCrossRoads.tmx": {
@@ -44,8 +44,8 @@
             "scale": 0.5,
             "selectedLayer": 5,
             "viewCenter": {
-                "x": 1662,
-                "y": 783
+                "x": 769,
+                "y": 697
             }
         },
         "assets/tileMaps/roomOneOfGreenPath.tmj": {
@@ -112,6 +112,9 @@
         },
         "assets/tileSets/atlas0 #00000405.tsx": {
             "scaleInDock": 0.25
+        },
+        "assets/tileSets/atlas0 #040008.tsx": {
+            "scaleInDock": 1
         },
         "assets/tileSets/black_grass40001.tsx": {
             "dynamicWrapping": false,
@@ -257,6 +260,9 @@
             "scaleInDock": 0.5
         },
         "assets/tileSets/grass3_idle_00015.tsx": {
+            "scaleInDock": 1
+        },
+        "assets/tileSets/grass4_idle_00000.tsx": {
             "scaleInDock": 1
         },
         "assets/tileSets/grass5.tsx": {
@@ -416,7 +422,7 @@
             }
         }
     },
-    "last.imagePath": "C:/Users/USER/Desktop/hollow knight/project/assets/Architecture & Environment/Grass & Vines",
+    "last.imagePath": "C:/Users/USER/Desktop/hollow knight/project/assets/Architecture & Environment/Spikes & thorns",
     "map.height": 160,
     "map.lastUsedFormat": "tmx",
     "map.tileHeight": 8,

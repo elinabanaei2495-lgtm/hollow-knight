@@ -40,8 +40,6 @@ public class World {
 
             if (targetDoor != null && targetDoor.spawnPoint != null) {
                 knight.getPosition().set(targetDoor.spawnPoint);
-            } else {
-                System.err.println("خطا: دری با نام " + targetDoorName + " در اتاق " + targetRoomId + " پیدا نشد!");
             }
 
             Game.getInstance().setCurrRoom(this.currentRoom);
@@ -50,8 +48,6 @@ public class World {
             this.currentRoom.respawnRoomEnemies();
             this.currentRoom.resetBossFightIfUndefeated();
 
-        } else {
-            System.err.println("خطا: اتاقی با آیدی " + targetRoomId + " پیدا نشد!");
         }
     }
 

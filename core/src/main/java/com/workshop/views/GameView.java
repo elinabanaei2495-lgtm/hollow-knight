@@ -43,7 +43,9 @@ import com.workshop.views.animationManager.ProjectileAnimator;
 import com.workshop.views.animationManager.enums.*;
 
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.Map;
+import java.util.Queue;
 
 public class GameView implements EventListener {
 
@@ -61,13 +63,14 @@ public class GameView implements EventListener {
 
     private BitmapFont font;
     private GlyphLayout glyphLayout;
+
+    private final Queue<String> popupQueue = new LinkedList<>();
     private String popupMessage = "";
     private float popupTimer = 0f;
     private final float POPUP_DURATION = 3f;
     private float popupAlpha = 0f;
     private boolean popupInstant = false;
 
-    // ملزومات نمایش دیالوگ زوت: متن خط فعلی، تایمر تایپ حرف به حرف و فعال بودن جعبه
     private static final float ZOTE_LETTERS_PER_SECOND = 30f;
     private String zoteDialogueLine = "";
     private float zoteVisibleLetters = 0f;
@@ -118,16 +121,13 @@ public class GameView implements EventListener {
     public void onNotify(EventType eventType, Object data) {
         switch (eventType) {
             case SHOW_MESSAGE_POPUP:
-                // پیام‌های معمولی (مثل هشدار در) فوری نمایش داده می‌شوند
                 showPopup((String) data, true);
                 break;
             case ACHIEVEMENT_UNLOCKED:
-                // achievement ها با fade-in آرام نمایش داده می‌شوند
                 AchievementType achievement = (AchievementType) data;
                 showPopup("Achievement Unlocked:\n" + achievement.title, false);
                 break;
             case ZOTE_DIALOGUE_LINE_CHANGED:
-                // شروع تایپ حرف به حرف خط جدید دیالوگ از اول
                 zoteDialogueLine = (String) data;
                 zoteVisibleLetters = 0f;
                 zoteDialogueActive = true;
@@ -141,10 +141,14 @@ public class GameView implements EventListener {
     }
 
     private void showPopup(String message, boolean instant) {
-        popupMessage = message;
-        popupTimer = POPUP_DURATION;
-        popupInstant = instant;
-        popupAlpha = instant ? 1f : 0f;
+        if (popupTimer > 0 && !instant) {
+            popupQueue.add(message);
+        } else {
+            popupMessage = message;
+            popupTimer = POPUP_DURATION;
+            popupInstant = instant;
+            popupAlpha = instant ? 1f : 0f;
+        }
     }
 
     public void registerEnemy(Enemy enemy, Map<EnemyState, AnimationMetaData> enemyData) {
@@ -282,7 +286,6 @@ public class GameView implements EventListener {
             falseKnightAnimator.render(batch, boss, delta);
         }
 
-        // زوت بر اساس استیت خودش (IDLE یا TALK) انیمیشن مناسب می‌گیرد
         if (room.getZote() != null) {
             zoteAnimator.render(batch, room.getZote(), delta);
         }
@@ -383,12 +386,9 @@ public class GameView implements EventListener {
         if (visibleFraction > 0f) {
             int texWidth = fullSoulTex.getWidth();
             int texHeight = fullSoulTex.getHeight();
-
             int srcHeight = (int) (texHeight * visibleFraction);
             int srcY = texHeight - srcHeight;
-
             float drawHeight = 120f * visibleFraction;
-
             batch.draw(fullSoulTex, soulX, soulY, 140, drawHeight, 0, srcY, texWidth, srcHeight, false, false);
         }
 
@@ -396,14 +396,12 @@ public class GameView implements EventListener {
             popupTimer -= delta;
 
             if (popupInstant) {
-                // پیام فوری: فقط fade-out در لحظات آخر
                 if (popupTimer < 0.5f) {
                     popupAlpha -= delta * 2f;
                 } else {
                     popupAlpha = 1f;
                 }
             } else {
-                // achievement: fade-in آرام در ابتدا و fade-out در انتها
                 if (popupTimer > POPUP_DURATION - 0.5f) {
                     popupAlpha += delta * 2f;
                 } else if (popupTimer < 0.5f) {
@@ -414,21 +412,24 @@ public class GameView implements EventListener {
             }
 
             popupAlpha = MathUtils.clamp(popupAlpha, 0f, 1f);
-
             font.setColor(new Color(1f, 1f, 1f, popupAlpha));
-
             glyphLayout.setText(font, popupMessage, font.getColor(), 0, Align.center, false);
 
             float textX = uiCamera.viewportWidth / 2f;
             float textY = (uiCamera.viewportHeight) - 80f;
-
             font.draw(batch, glyphLayout, textX, textY);
+
+            if (popupTimer <= 0f && !popupQueue.isEmpty()) {
+                popupMessage = popupQueue.poll();
+                popupTimer = POPUP_DURATION;
+                popupInstant = false;
+                popupAlpha = 0f;
+            }
         }
 
         batch.end();
     }
 
-    /** جعبه دیالوگ زوت: متن حرف به حرف تایپ می‌شود و با Enter ورق می‌خورد */
     private void renderZoteDialogue(float delta) {
         if (!zoteDialogueActive) return;
 
@@ -444,7 +445,6 @@ public class GameView implements EventListener {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapeRenderer.setProjectionMatrix(uiCamera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        // پس‌زمینه نیمه‌شفاف جعبه دیالوگ
         shapeRenderer.setColor(0f, 0f, 0f, 0.75f);
         shapeRenderer.rect(boxX, boxY, boxWidth, boxHeight);
         shapeRenderer.end();
@@ -452,11 +452,9 @@ public class GameView implements EventListener {
 
         batch.setProjectionMatrix(uiCamera.combined);
         batch.begin();
-
         font.setColor(Color.WHITE);
         glyphLayout.setText(font, "Zote: " + visibleText, Color.WHITE, boxWidth - 80f, Align.left, true);
         font.draw(batch, glyphLayout, boxX + 40f, boxY + boxHeight - 40f);
-
         batch.end();
     }
 
@@ -464,7 +462,6 @@ public class GameView implements EventListener {
         camera.viewportWidth = width;
         camera.viewportHeight = height;
         camera.update();
-
         uiCamera.setToOrtho(false, width, height);
         uiCamera.update();
     }

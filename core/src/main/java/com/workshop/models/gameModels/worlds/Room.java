@@ -153,7 +153,6 @@ public class Room {
 
         if (hitDoor == null) return;
 
-        System.out.println(hitDoor.name);
 
         if (!noclip && "door_a".equals(hitDoor.name) && !Game.getInstance().hasVisitedZoteZone()) {
             EventManager.getInstance().notify(EventType.SHOW_MESSAGE_POPUP, "You are not ready to defeat False Knight!");
@@ -163,14 +162,13 @@ public class Room {
         if ("final_door".equals(hitDoor.name)) {
             boolean isBossDead = AchievementManager.getInstance().isUnlocked(AchievementType.DEFEAT_FALSE_KNIGHT);
 
-            if (!isBossDead) {
+            if (isBossDead) {
                 AchievementManager.getInstance().unlock(AchievementType.COMPLETION);
 
                 if (Game.getInstance().getTotalPlayTime() <= 240f) {
                     AchievementManager.getInstance().unlock(AchievementType.SPEEDRUN);
                 }
 
-                System.out.println("VICTORY! You finished the game!");
                 Game.getInstance().setGameWon(true);
                 return;
             }

@@ -22,7 +22,7 @@ public class PhysicsService {
         applyVerticalPhysics(pos, vel, hitbox, entity, mapBlocks, delta, applyGravity);
     }
 
-    /** حرکت آزاد در حالت چیت نوکلیپ: نه جاذبه اعمال می‌شود و نه برخورد با بلوک‌ها */
+
     public void applyNoclipMovement(Vector2 pos, Vector2 vel, Rectangle hitbox, CombatLiving entity, float delta) {
         if (entity != null) {
             entity.activePhysicStates.clear();
@@ -42,9 +42,8 @@ public class PhysicsService {
         for (SolidBlock block : mapBlocks) {
             if (horizHitbox.overlaps(block.getBounds())) {
 
-                // برخورد با بلوک کُشنده (تیغ‌ها) در محور افقی
                 if (block.isDeadly() && entity != null) {
-                    // هنگام پوگو، تیغ به شوالیه دمیج نمی‌زند و او را به بالا پرتاب می‌کند
+
                     if (entity instanceof HollowKnight && ((HollowKnight) entity).isPogoSlashing()) {
                         ((HollowKnight) entity).pogoBounce();
                         return;

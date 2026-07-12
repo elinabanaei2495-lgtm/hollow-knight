@@ -24,11 +24,17 @@ public class SettingsMenuView {
     private Skin skin;
     private Texture bgTexture;
     private BitmapFont titleFont;
+    private SettingsController controller;
 
-    private SettingsController controller; // 🌟 متغیر کنترلر
+    // 🌟 المان‌های تعاملی را به متغیرهای کلاس تبدیل کردیم تا در هر دو تابع در دسترس باشند
+    private Slider musicSlider;
+    private TextButton toggleSfxBtn;
+    private TextButton toggleMusicBtn;
+    private TextButton resetBtn;
+    private TextButton backBtn;
 
     public SettingsMenuView(SettingsController controller) {
-        this.controller = controller; // ذخیره کنترلر
+        this.controller = controller;
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
@@ -38,6 +44,9 @@ public class SettingsMenuView {
         setupUI();
     }
 
+    // ==========================================
+    // تابع اول: فقط برای ساخت المان‌ها و چیدمان
+    // ==========================================
     private void setupUI() {
         Table table = new Table();
         table.setFillParent(true);
@@ -47,32 +56,42 @@ public class SettingsMenuView {
         titleFont = FontManager.getInstance().createFont(80);
         Label.LabelStyle titleStyle = new Label.LabelStyle(titleFont, com.badlogic.gdx.graphics.Color.WHITE);
         Label titleLabel = new Label("SETTINGS", titleStyle);
-
         Label musicLabel = new Label("Music Volume", skin);
-        Slider musicSlider = new Slider(0f, 1f, 0.05f, false, skin);
 
-        // 🌟 مقدار اولیه اسلایدر را از ولوم واقعی بازی می‌گیریم
-        musicSlider.setValue(AudioManager.getInstance().getMusicVolume());
-        // اگر موسیقی کلا قطع است، اسلایدر روی صفر باشد
-        if (AudioManager.getInstance().isMusicMuted()) {
-            musicSlider.setValue(0f);
-        }
+        // مقداردهی المان‌ها
+        musicSlider = new Slider(0f, 1f, 0.05f, false, skin);
+        musicSlider.setValue(AudioManager.getInstance().isMusicMuted() ? 0f : AudioManager.getInstance().getMusicVolume());
 
-        // 🌟 متن دکمه‌ها را بر اساس وضعیت واقعی سیستم صوتی تنظیم می‌کنیم
         String sfxInitialText = AudioManager.getInstance().isSfxMuted() ? "SFX: OFF" : "SFX: ON";
-        TextButton toggleSfxBtn = new TextButton(sfxInitialText, skin);
+        toggleSfxBtn = new TextButton(sfxInitialText, skin);
 
         String musicInitialText = AudioManager.getInstance().isMusicMuted() ? "Music: OFF" : "Music: ON";
-        TextButton toggleMusicBtn = new TextButton(musicInitialText, skin);
+        toggleMusicBtn = new TextButton(musicInitialText, skin);
 
-        TextButton backBtn = new TextButton("Back", skin);
+        resetBtn = new TextButton("Reset Default", skin);
+        backBtn = new TextButton("Back", skin);
 
-        // --- رویدادهای دکمه‌ها و اسلایدر ---
+        // 🌟 صدا زدن تابع دوم برای اتصال رویدادها
+        setupListeners();
 
+        // چیدمان در جدول
+        table.top().padTop(55);
+        table.add(titleLabel).colspan(2).padBottom(80).row();
+        table.add(musicLabel).right().padRight(20).padBottom(60);
+        table.add(musicSlider).width(300).left().padBottom(60).row();
+        table.add(toggleSfxBtn).colspan(2).padBottom(35).row();
+        table.add(toggleMusicBtn).colspan(2).padBottom(35).row();
+        table.add(resetBtn).colspan(2).padBottom(45).row();
+        table.add(backBtn).colspan(2).padBottom(18).row();
+    }
+
+    // ==========================================
+    // تابع دوم: فقط برای مدیریت کلیک‌ها و تغییرات
+    // ==========================================
+    private void setupListeners() {
         musicSlider.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                // اگر روی حالت Mute نیست، ولوم را تغییر بده
                 if (!AudioManager.getInstance().isMusicMuted()) {
                     controller.onMusicVolumeChanged(musicSlider.getValue());
                 }
@@ -83,7 +102,6 @@ public class SettingsMenuView {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 controller.onToggleSfxClicked();
-                // آپدیت متن دکمه
                 toggleSfxBtn.setText(AudioManager.getInstance().isSfxMuted() ? "SFX: OFF" : "SFX: ON");
             }
         });
@@ -92,15 +110,23 @@ public class SettingsMenuView {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 controller.onToggleMusicClicked();
-                // آپدیت متن دکمه
                 toggleMusicBtn.setText(AudioManager.getInstance().isMusicMuted() ? "Music: OFF" : "Music: ON");
 
-                // هماهنگ کردن اسلایدر: اگر قطع شد بره روی صفر، اگر وصل شد برگرده به ولوم قبلی
                 if (AudioManager.getInstance().isMusicMuted()) {
                     musicSlider.setValue(0f);
                 } else {
                     musicSlider.setValue(AudioManager.getInstance().getMusicVolume());
                 }
+            }
+        });
+
+        resetBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                controller.onResetClicked();
+                musicSlider.setValue(SettingsController.DEFAULT_VOLUME);
+                toggleSfxBtn.setText("SFX: ON");
+                toggleMusicBtn.setText("Music: ON");
             }
         });
 
@@ -110,15 +136,6 @@ public class SettingsMenuView {
                 controller.onBackPressed();
             }
         });
-
-        // --- چیدمان اختصاصی شما ---
-        table.top().padTop(55);
-        table.add(titleLabel).colspan(2).padBottom(80).row();
-        table.add(musicLabel).right().padRight(20).padBottom(60);
-        table.add(musicSlider).width(300).left().padBottom(60).row();
-        table.add(toggleSfxBtn).colspan(2).padBottom(35).row();
-        table.add(toggleMusicBtn).colspan(2).padBottom(90).row();
-        table.add(backBtn).colspan(2).padBottom(18).row();
     }
 
     public void render(float delta) {

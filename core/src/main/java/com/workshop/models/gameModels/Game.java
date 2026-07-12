@@ -76,7 +76,6 @@ public class Game {
         if (startPos != null) {
             hollowKnight.getPosition().set(startPos);
         } else {
-            System.err.println("هشدار: نقطه شروع HollowKnightStart در نقشه پیدا نشد.");
             hollowKnight.getPosition().set(100f, 100f);
         }
     }
@@ -94,8 +93,6 @@ public class Game {
             this.currWorld = nextWorld;
             this.currWorld.transitionToRoom(targetRoomId, targetDoorName);
             EventManager.getInstance().notify(EventType.WORLD_CHANGED, currWorld.getWorldName());
-        } else {
-            System.err.println("خطا: دنیایی با نام '" + targetWorldName + "' پیدا نشد!");
         }
     }
 

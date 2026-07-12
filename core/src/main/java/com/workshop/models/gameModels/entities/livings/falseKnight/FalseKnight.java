@@ -344,8 +344,6 @@ public class FalseKnight extends CombatLiving implements Moveable {
 
             if (currentRoom != null) {
                 currentRoom.spawnProjectile(new Wave(spawnPos, direction));
-            } else {
-                System.err.println("FalseKnight: currentRoom is null - wave cannot spawn!");
             }
 
             hasSpawnedWave = true;

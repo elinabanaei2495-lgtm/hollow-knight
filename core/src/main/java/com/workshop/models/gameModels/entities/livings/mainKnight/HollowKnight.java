@@ -20,7 +20,6 @@ import java.util.Set;
 
 public class HollowKnight extends CombatLiving implements Moveable {
 
-    private static final float WALK_SPEED = 250f;
     private static final float RUN_SPEED = 500f;
     private static final float JUMP_VELOCITY = 1000f;
     private static final float DOUBLE_JUMP_VELOCITY = 800f;
@@ -191,17 +190,14 @@ public class HollowKnight extends CombatLiving implements Moveable {
         startAttack(ActionState.ATTACK);
     }
 
-    /** ضربه رو به بالا (بالا + X) */
     public void attackUp() {
         startAttack(ActionState.ATTACK_UP);
     }
 
-    /** ضربه رو به پایین (پایین + X) — روی هوا امکان پوگو دارد */
     public void attackDown() {
         startAttack(ActionState.ATTACK_DOWN);
     }
 
-    /** منطق مشترک هر سه نوع ضربه شمشیر */
     private void startAttack(ActionState attackState) {
         if (direction == null || attackCooldownTimer > 0) {
             return;
@@ -219,19 +215,17 @@ public class HollowKnight extends CombatLiving implements Moveable {
         EventManager.getInstance().notify(EventType.KNIGHT_ATTACK, null);
     }
 
-    /** آیا شوالیه در حال یکی از سه نوع ضربه شمشیر است؟ */
     public boolean isAttacking() {
         return actionState == ActionState.ATTACK ||
             actionState == ActionState.ATTACK_UP ||
             actionState == ActionState.ATTACK_DOWN;
     }
 
-    /** پوگو فقط وقتی معنا دارد که ضربه رو به پایین روی هوا زده شود */
+
     public boolean isPogoSlashing() {
         return actionState == ActionState.ATTACK_DOWN && !isOnGround();
     }
 
-    /** پرش پوگو: پرتاب به بالا و ریست شدن محدودیت دش و دابل‌جامپ */
     public void pogoBounce() {
         velocity.y = POGO_BOUNCE_VELOCITY;
         canDoubleJump = true;
@@ -239,10 +233,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
         movementState = MovementState.JUMP;
     }
 
-    /**
-     * هیت‌باکس شمشیر بر اساس نوع ضربه:
-     * عادی ← روبروی شوالیه، رو به بالا ← کمی بالای سر، رو به پایین ← کمی پایین‌تر از پاها
-     */
     public Rectangle buildNailHitbox(float range) {
         if (actionState == ActionState.ATTACK_UP) {
             return new Rectangle(knightHitBox.x, knightHitBox.y + knightHitBox.height, knightHitBox.width, range);
@@ -368,7 +358,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
         }
     }
 
-    /** در نوکلیپ انیمیشن‌های حرکتی غیرفعال‌اند (همیشه IDLE) و فقط جابه‌جایی ساده انجام می‌شود */
     private void updateNoclipMovement() {
         movementState = MovementState.IDLE;
 
@@ -476,7 +465,6 @@ public class HollowKnight extends CombatLiving implements Moveable {
             if (currentSoul >= 22 && getHp() < 8) {
                 currentSoul -= 22;
                 hp++;
-                System.out.println("Healed! HP: " + getHp() + ", SOUL: " + currentSoul);
             }
 
             if (isFocusButtonHeld) {
@@ -619,5 +607,9 @@ public class HollowKnight extends CombatLiving implements Moveable {
 
     public void setActionState(ActionState actionState) {
         this.actionState = actionState;
+    }
+
+    public float getKnockbackTimer() {
+        return knockbackTimer;
     }
 }
