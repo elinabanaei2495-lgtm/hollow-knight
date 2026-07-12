@@ -5,7 +5,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.workshop.models.gameModels.entities.livings.CombatLiving;
 import com.workshop.models.gameModels.entities.livings.mainKnight.HollowKnight;
-import com.workshop.models.gameModels.entities.projectiles.Projectile; // 🌟 ایمپورت کلاس پرتابه
+import com.workshop.models.gameModels.entities.projectiles.Projectile;
 import com.workshop.models.gameModels.worlds.SolidBlock;
 
 public class PhysicsService {
@@ -86,9 +86,7 @@ public class PhysicsService {
         for (SolidBlock block : mapBlocks) {
             if (vertHitbox.overlaps(block.getBounds())) {
 
-                // برخورد با بلوک کُشنده (تیغ‌ها) در محور عمودی
                 if (block.isDeadly() && entity != null) {
-                    // هنگام پوگو، تیغ به شوالیه دمیج نمی‌زند و او را به بالا پرتاب می‌کند
                     if (entity instanceof HollowKnight && ((HollowKnight) entity).isPogoSlashing()) {
                         ((HollowKnight) entity).pogoBounce();
                         return;
@@ -115,7 +113,7 @@ public class PhysicsService {
                     if (entity != null) {
                         entity.activePhysicStates.add(PhysicState.GROUND);
 
-                        // ذخیره نقطه‌ی امن فقط برای شوالیه
+
                         if (entity instanceof HollowKnight) {
                             ((HollowKnight) entity).saveSafePosition(pos.x, pos.y);
                         }
@@ -136,16 +134,15 @@ public class PhysicsService {
         }
     }
 
-    // 🌟 متد بررسی برخورد پرتابه‌ها با دیوارهای محیطی
     public void checkProjectileWallCollision(Projectile projectile, Array<SolidBlock> mapBlocks) {
         if (!projectile.isActive()) return;
         if (projectile instanceof com.workshop.models.gameModels.entities.projectiles.HowlingWraiths) {
-            return; // خروج فوری از متد
+            return;
         }
 
         for (SolidBlock block : mapBlocks) {
             if (projectile.getHitbox().overlaps(block.getBounds())) {
-                projectile.deactivate(); // پرتابه به دیوار خورد و نابود شد
+                projectile.deactivate();
                 break;
             }
         }

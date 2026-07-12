@@ -10,7 +10,7 @@ public class GuideMenuController {
     }
 
     public void onBackClicked() {
-        // بازگشت هوشمند به صفحه‌ای که بازیکن از آنجا آمده است (مثلا منوی اصلی یا پاز)
+
         gameMain.changeScreen(gameMain.getPreviousScreenMode());
     }
 }

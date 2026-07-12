@@ -56,28 +56,26 @@ public class InventoryMenuView {
         mainTable.setBackground(new TextureRegionDrawable(new TextureRegion(bgTexture)));
         stage.addActor(mainTable);
 
-        // ۱. ساخت فونت‌ها
-        titleFont = FontManager.getInstance().createFont(80);
-        itemFont = FontManager.getInstance().createFont(20); // فونت توضیحات
 
-        // ۲. ساخت تیتر
+        titleFont = FontManager.getInstance().createFont(80);
+        itemFont = FontManager.getInstance().createFont(20);
+
         Label.LabelStyle titleStyle = new Label.LabelStyle(titleFont, Color.WHITE);
         Label titleLabel = new Label("INVENTORY", titleStyle);
 
         mainTable.top().padTop(45);
         mainTable.add(titleLabel).padBottom(40).row();
 
-        // ۳. ساخت لیست چارم‌ها
+
         Table listTable = new Table();
         Label.LabelStyle textStyle = new Label.LabelStyle(itemFont, Color.WHITE);
 
         for (CharmType type : CharmType.values()) {
-            // لود کردن عکس چارم
+
             Texture iconTex;
             try {
                 iconTex = new Texture(Gdx.files.internal(type.iconPath));
             } catch (Exception e) {
-                // در صورت پیدا نشدن عکس، از یک عکس پیش‌فرض استفاده کند
                 iconTex = new Texture(Gdx.files.internal("assets/Inventory & UI/select_game_HUD_0002_health_frame.png"));
             }
             loadedIcons.add(iconTex);
@@ -85,30 +83,27 @@ public class InventoryMenuView {
             Image charmImage = new Image(iconTex);
             Label charmLabel = new Label(type.title + ": " + type.description, textStyle);
 
-            // ذخیره برای آپدیت رنگ‌ها
+
             charmImages.put(type, charmImage);
             charmLabels.put(type, charmLabel);
 
-            // اعمال رنگ‌بندی اولیه بر اساس وضعیت فعلی
+
             updateCharmVisuals(type);
 
-            // اضافه کردن قابلیت کلیک
             charmImage.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    controller.onCharmClicked(type); // پردازش کلیک
-                    updateAllCharmVisuals();         // آپدیت گرافیک بلافاصله بعد از کلیک
+                    controller.onCharmClicked(type);
+                    updateAllCharmVisuals();
                 }
             });
 
-            // چیدمان لیست: عکس سمت چپ، متن سمت راست
             listTable.add(charmImage).size(50, 50).padRight(20).padBottom(20);
             listTable.add(charmLabel).left().padBottom(20).row();
         }
 
         mainTable.add(listTable).padBottom(40).row();
 
-        // ۴. ساخت دکمه بازگشت
         TextButton backBtn = new TextButton("Back", skin);
         backBtn.addListener(new ClickListener() {
             @Override
@@ -119,17 +114,17 @@ public class InventoryMenuView {
         mainTable.add(backBtn).padBottom(20).row();
     }
 
-    // متد تغییر رنگ چارم بر اساس وضعیت
+
     private void updateCharmVisuals(CharmType type) {
         Image img = charmImages.get(type);
         Label lbl = charmLabels.get(type);
 
         if (controller.getKnight().hasCharm(type)) {
-            // اگر فعال بود، رنگ‌های اصلی (روشن)
+
             img.setColor(Color.WHITE);
             lbl.setColor(Color.WHITE);
         } else {
-            // اگر غیرفعال بود، تاریک (خاکستری)
+
             img.setColor(Color.DARK_GRAY);
             lbl.setColor(Color.DARK_GRAY);
         }

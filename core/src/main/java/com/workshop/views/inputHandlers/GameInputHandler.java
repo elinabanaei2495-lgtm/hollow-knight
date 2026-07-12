@@ -15,24 +15,22 @@ public class GameInputHandler extends InputAdapter {
 
     @Override
     public boolean keyDown(int keycode) {
-        // ۱. بررسی فشرده بودن کلید Ctrl برای تفکیک چیت‌کدها از بازی اصلی
         boolean isCtrlPressed = Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) ||
             Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT);
 
         if (isCtrlPressed) {
 
-            if (keycode == Input.Keys.G) {
+            if (keycode == Input.Keys.I) {
                 gameController.onToggleGodMode();
             }
-            else if (keycode == Input.Keys.N) {
-                //left
+            else if (keycode == Input.Keys.W) {
                 gameController.onToggleNoclip();
             }
-            else if (keycode == Input.Keys.H) {
+            else if (keycode == Input.Keys.A) {
                 gameController.onHealEmergency();
             }
             else if (keycode == Input.Keys.S) {
-                gameController.onSoulRefill(); // Ctrl + S برای پر شدن مخزن روح
+                gameController.onSoulRefill();
             }
             else if (keycode == Input.Keys.K) {
                 gameController.onKillInsta();
@@ -49,7 +47,7 @@ public class GameInputHandler extends InputAdapter {
             else if (keycode == Input.Keys.LEFT) {
                 gameController.onMoveLeftPressed();
             }
-            // کلیدهای حرکت عمودی (پرواز در حالت Noclip)
+
             else if (keycode == Input.Keys.UP) {
                 gameController.onMoveUpPressed();
             }
@@ -63,7 +61,6 @@ public class GameInputHandler extends InputAdapter {
                 gameController.onDashPressed();
             }
             else if (keycode == Input.Keys.X) {
-                // ضربه جهت‌دار: اگر بالا یا پایین همزمان با X نگه داشته شده باشد
                 if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
                     gameController.onUpAttackPressed();
                 }
@@ -75,25 +72,25 @@ public class GameInputHandler extends InputAdapter {
                 }
             }
             else if (keycode == Input.Keys.A) {
-                gameController.onFocusPressed(); // دکمه شروع فوکوس
+                gameController.onFocusPressed();
             }
             else if (keycode == Input.Keys.I) {
                 gameController.onInventoryPressed();
             }
             else if (keycode == Input.Keys.S) {
-                gameController.onCastSpellPressed(); // S خالی برای جادوی افقی
+                gameController.onCastSpellPressed();
             }
             else if (keycode == Input.Keys.W) {
-                gameController.onUpwardSpellPressed(); // جادوی رو به بالا
+                gameController.onUpwardSpellPressed();
             }
             else if (keycode == Input.Keys.E) {
-                gameController.onInteractPressed(); // شروع گفتگو با زوت
+                gameController.onInteractPressed();
             }
             else if (keycode == Input.Keys.ENTER) {
-                gameController.onDialogueAdvancePressed(); // ورق زدن دیالوگ زوت
+                gameController.onDialogueAdvancePressed();
             }
             else if (keycode == Input.Keys.ESCAPE) {
-                gameController.onPauseKeyPressed(); // جادوی رو به بالا
+                gameController.onPauseKeyPressed();
             }
 
         }
@@ -103,7 +100,7 @@ public class GameInputHandler extends InputAdapter {
 
     @Override
     public boolean keyUp(int keycode) {
-        // مدیریت رها شدن کلیدهای حرکتی افقی
+
         if (keycode == Input.Keys.RIGHT || keycode == Input.Keys.LEFT) {
             gameController.onHorizontalMovementReleased();
         }
@@ -114,7 +111,7 @@ public class GameInputHandler extends InputAdapter {
             gameController.onJumpReleased();
         }
         else if (keycode == Input.Keys.A) {
-            gameController.onFocusReleased(); // دکمه پایان فوکوس
+            gameController.onFocusReleased();
         }
         return true;
     }

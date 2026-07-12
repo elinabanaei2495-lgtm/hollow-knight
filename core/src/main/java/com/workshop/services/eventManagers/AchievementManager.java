@@ -10,7 +10,7 @@ public class AchievementManager {
     private Set<AchievementType> unlockedAchievements = new HashSet<>();
 
     private Set<String> killedEnemyTypes = new HashSet<>();
-    private final int TOTAL_ENEMY_TYPES = 4; // come and turn this to 4
+    private final int TOTAL_ENEMY_TYPES = 4;
 
     private AchievementManager() {}
 
@@ -19,7 +19,7 @@ public class AchievementManager {
         return instance;
     }
 
-    // بررسی و ثبت انواع دشمنان کشته شده
+
     public void registerEnemyKilled(String enemyType) {
         killedEnemyTypes.add(enemyType);
 

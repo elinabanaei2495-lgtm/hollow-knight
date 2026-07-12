@@ -24,11 +24,11 @@ public class FalseKnightAnimator extends BaseAnimator {
     private Animation<TextureRegion> currentAnimation;
 
     public FalseKnightAnimator() {
-        // تخصیص مستقیم انیمیشن‌ها با سرعت‌های اختصاصی
+
         idleAnimation = createAnimation(FalseKnightAnimationData.IDlE, 0.1f);
         maceSlamToKnightAnimation = createAnimation(FalseKnightAnimationData.MACE_SLAM_TO_KNIGHT, 0.1f);
         maceSlamToFloorAnimation = createAnimation(FalseKnightAnimationData.MACE_SLAM_TO_FLOOR, 0.1f);
-        chargeRunAnimation = createAnimation(FalseKnightAnimationData.CHARGE_RUN, 0.08f); // دویدن سریع‌تر
+        chargeRunAnimation = createAnimation(FalseKnightAnimationData.CHARGE_RUN, 0.08f);
         leapAnimation = createAnimation(FalseKnightAnimationData.LEAP, 0.1f);
         stunnedAnimation = createAnimation(FalseKnightAnimationData.STUNNED, 0.1f);
         stunnedHitAnimation = createAnimation(FalseKnightAnimationData.STUNNED_HIT, 0.1f);
@@ -56,9 +56,6 @@ public class FalseKnightAnimator extends BaseAnimator {
             currentFrame.flip(true, false);
         }
 
-        // ==========================================
-        // تنظیمات اسکیل و تراز کردن مختصات با هیت‌باکس
-        // ==========================================
         float scale = 1.8f;
 
         float hitBoxX = boss.getBodyHitBox().x;
@@ -72,8 +69,6 @@ public class FalseKnightAnimator extends BaseAnimator {
         float drawX = hitBoxX - (drawWidth - hitBoxWidth) / 2f;
         float drawY = hitBoxY;
 
-        // رسم نهایی (فقط یک بار)
-        // هنگام چشمک زدن بعد از ضربه خوردن، بعضی فریم‌ها رسم نمی‌شوند
         if (boss.getFalseKnightState() == FalseKnightState.DEAD || boss.isHitFlashVisible()) {
             batch.draw(currentFrame, drawX, drawY, drawWidth, drawHeight);
         }
@@ -100,7 +95,6 @@ public class FalseKnightAnimator extends BaseAnimator {
     private boolean isAnimationLooping(FalseKnight boss) {
         FalseKnightState state = boss.getFalseKnightState();
 
-        // اکشن‌هایی که فقط یک بار باید پخش شوند
         if (state == FalseKnightState.DEAD ||
             state == FalseKnightState.HIT ||
             state == FalseKnightState.MACE_SLAM_TO_KNIGHT ||
@@ -110,7 +104,6 @@ public class FalseKnightAnimator extends BaseAnimator {
             return false;
         }
 
-        // اکشن‌هایی که باید مدام تکرار شوند (بیکاری، دویدن به سمت شوالیه، گیج بودن)
         return true;
     }
 }

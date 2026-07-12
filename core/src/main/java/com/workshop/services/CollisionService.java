@@ -1,6 +1,7 @@
 package com.workshop.services;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.workshop.models.gameModels.Game;
 import com.workshop.models.gameModels.entities.livings.enemies.Enemy;
 import com.workshop.models.gameModels.entities.livings.enemies.enums.EnemyState;
 import com.workshop.models.gameModels.entities.livings.enemies.generalEnemies.GuardianCrystal;
@@ -27,7 +28,7 @@ public class CollisionService {
     private final HollowKnight knight;
     private final Room room;
 
-    // هر ضربه فقط یک بار به دشمن/باس دمیج می‌زند
+
     private boolean attackRegisteredOnBoss = false;
     private boolean attackRegisteredOnEnemies = false;
     private boolean wasAttackingLastFrame = false;
@@ -40,6 +41,8 @@ public class CollisionService {
     public void update(float delta) {
         FalseKnight boss = room.getFalseKnight();
 
+        boolean noclip = Game.getInstance().isNoclip();
+
         boolean isAttackingNow = knight.isAttacking();
         if (!isAttackingNow && wasAttackingLastFrame) {
             attackRegisteredOnBoss = false;
@@ -47,18 +50,22 @@ public class CollisionService {
         }
         wasAttackingLastFrame = isAttackingNow;
 
-        checkEnemiesTouchingKnight();
+        if (!noclip) {
+            checkEnemiesTouchingKnight();
+        }
         checkKnightAttackOnEnemies();
         checkPogoOnSpikes();
 
         if (boss != null) {
-            checkBossTouchingKnight(boss);
+            if (!noclip) {
+                checkBossTouchingKnight(boss);
+            }
             checkKnightAttackOnBoss(boss);
         }
 
         ArrayList<Projectile> projectiles = room.getActiveProjectiles();
         if (projectiles != null && !projectiles.isEmpty()) {
-            checkProjectiles(projectiles, room.getActiveEnemies(), boss);
+            checkProjectiles(projectiles, room.getActiveEnemies(), boss, noclip);
         }
     }
 
@@ -185,14 +192,14 @@ public class CollisionService {
         }
     }
 
-    private void checkProjectiles(ArrayList<Projectile> projectiles, List<Enemy> enemies, FalseKnight boss) {
+    private void checkProjectiles(ArrayList<Projectile> projectiles, List<Enemy> enemies, FalseKnight boss, boolean noclip) {
         for (Projectile projectile : projectiles) {
             if (!projectile.isActive()) continue;
 
             if (projectile.isFriendly()) {
                 hitEnemiesWithProjectile(projectile, enemies);
                 hitBossWithProjectile(projectile, boss);
-            } else {
+            } else if (!noclip) {
                 hitKnightWithProjectile(projectile);
             }
         }
@@ -212,7 +219,11 @@ public class CollisionService {
                 continue;
             }
 
+            if (projectile.hasAlreadyHit(enemy)) continue;
+
+            projectile.registerHit(enemy);
             enemy.takeDamage(projectile.getDamage());
+
             if (!projectile.isPiercing()) {
                 projectile.deactivate();
                 break;
@@ -232,6 +243,9 @@ public class CollisionService {
             return;
         }
 
+        if (projectile.hasAlreadyHit(boss)) return;
+
+        projectile.registerHit(boss);
         boss.takeDamage(projectile.getDamage());
         if (!projectile.isPiercing()) projectile.deactivate();
     }

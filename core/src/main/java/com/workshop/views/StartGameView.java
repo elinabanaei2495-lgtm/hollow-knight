@@ -18,7 +18,6 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.workshop.controllers.StartGameController;
 import com.workshop.services.FontManager;
 
-// ایمپورت‌های جدید برای سیستم سیو
 import com.workshop.services.SaveManager;
 import com.workshop.models.save.GameState;
 
@@ -57,7 +56,7 @@ public class StartGameView {
         table.top().padTop(45);
         table.add(titleLabel).padBottom(40).row();
 
-        // دکمه شروع بازی جدید
+
         ImageTextButton newGameBtn = createIconButton("Start New Game", frameIconTexture);
         table.add(newGameBtn).fillX().padBottom(30).row();
 
@@ -68,20 +67,19 @@ public class StartGameView {
             }
         });
 
-        // خواندن فایل‌های ذخیره از SaveManager
+
         GameState[] slots = SaveManager.getInstance().getAllSaveSlots();
 
-        // ساخت ۴ دکمه برای اسلات‌ها به صورت داینامیک
+
         for (int i = 0; i < 4; i++) {
             final int slotIndex = i + 1;
             final GameState state = slots[i];
 
-            // اگر اسلات پر بود نام مکان را بنویس، اگر نه بنویس Empty Slot
             String buttonText = (state != null) ? "Game " + slotIndex + " - " + state.currentWorldName : "Empty Game";
 
             ImageTextButton slotBtn = createIconButton(buttonText, frameIconTexture);
 
-            // تنظیم فاصله برای دکمه آخر
+
             float bottomPad = (i == 3) ? 30f : 15f;
             table.add(slotBtn).fillX().padBottom(bottomPad).row();
 
@@ -89,14 +87,14 @@ public class StartGameView {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
                     if (state != null) {
-                        // فقط اگر اسلات پر بود، دستور لود کردن را به کنترلر بفرست
+
                         controller.onLoadGameClicked(slotIndex);
                     }
                 }
             });
         }
 
-        // دکمه بازگشت
+
         TextButton backBtn = new TextButton("Back", skin);
         table.add(backBtn).padBottom(18).row();
 

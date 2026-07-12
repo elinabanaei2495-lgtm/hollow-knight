@@ -9,16 +9,13 @@ public class SettingsScreen implements Screen {
 
     private SettingsMenuView settingsView;
     private SettingsController controller;
-    private Main game; // ذخیره کلاس اصلی بازی
+    private Main game;
 
-    // 🌟 ورودی کانستراکتور به Main تغییر کرد تا با ScreenMode هماهنگ شود
     public SettingsScreen(Main game) {
         this.game = game;
 
-        // ۱. کنترلر را همینجا می‌سازیم (اگر کنترلرتان به Main نیاز دارد، game را به آن پاس دهید)
         this.controller = new SettingsController(game);
 
-        // ۲. کنترلر را به ویو می‌دهیم
         this.settingsView = new SettingsMenuView(controller);
     }
 

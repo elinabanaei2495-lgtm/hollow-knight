@@ -25,8 +25,6 @@ public class SettingsMenuView {
     private Texture bgTexture;
     private BitmapFont titleFont;
     private SettingsController controller;
-
-    // 🌟 المان‌های تعاملی را به متغیرهای کلاس تبدیل کردیم تا در هر دو تابع در دسترس باشند
     private Slider musicSlider;
     private TextButton toggleSfxBtn;
     private TextButton toggleMusicBtn;
@@ -44,9 +42,6 @@ public class SettingsMenuView {
         setupUI();
     }
 
-    // ==========================================
-    // تابع اول: فقط برای ساخت المان‌ها و چیدمان
-    // ==========================================
     private void setupUI() {
         Table table = new Table();
         table.setFillParent(true);
@@ -58,7 +53,6 @@ public class SettingsMenuView {
         Label titleLabel = new Label("SETTINGS", titleStyle);
         Label musicLabel = new Label("Music Volume", skin);
 
-        // مقداردهی المان‌ها
         musicSlider = new Slider(0f, 1f, 0.05f, false, skin);
         musicSlider.setValue(AudioManager.getInstance().isMusicMuted() ? 0f : AudioManager.getInstance().getMusicVolume());
 
@@ -71,10 +65,8 @@ public class SettingsMenuView {
         resetBtn = new TextButton("Reset Default", skin);
         backBtn = new TextButton("Back", skin);
 
-        // 🌟 صدا زدن تابع دوم برای اتصال رویدادها
         setupListeners();
 
-        // چیدمان در جدول
         table.top().padTop(55);
         table.add(titleLabel).colspan(2).padBottom(80).row();
         table.add(musicLabel).right().padRight(20).padBottom(60);
@@ -85,9 +77,6 @@ public class SettingsMenuView {
         table.add(backBtn).colspan(2).padBottom(18).row();
     }
 
-    // ==========================================
-    // تابع دوم: فقط برای مدیریت کلیک‌ها و تغییرات
-    // ==========================================
     private void setupListeners() {
         musicSlider.addListener(new ChangeListener() {
             @Override

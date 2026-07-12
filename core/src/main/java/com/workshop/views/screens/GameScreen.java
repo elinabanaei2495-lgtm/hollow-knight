@@ -32,11 +32,8 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        // ۱. حل باگ Delta Spike: نهایتاً زمانِ یک فریم را به 0.033 ثانیه (۳۰ فریم) محدود می‌کنیم
-        // این کار باعث می‌شود حتی اگر بازی لگ زد یا منو دیر لود شد، شوالیه از زمین رد نشود!
         float clampedDelta = Math.min(delta, 1/30f);
 
-        // استفاده از زمانِ کنترل شده برای آپدیت فیزیک
         gameController.update(clampedDelta);
 
         Room currRoom = gameModel.getCurrRoom();
@@ -51,10 +48,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void resize(int width, int height) {
-        // ۲. حل مشکل کوری دوربین: پاس دادن سایز صفحه به کلاس GameView
         if (gameView != null) {
-            // نکته: حتماً باید متد resize در GameView را نوشته باشی
-            // تا camera و viewport خودشان را با width و height جدید آپدیت کنند
             gameView.resize(width, height);
         }
     }

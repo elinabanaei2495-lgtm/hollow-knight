@@ -102,7 +102,6 @@ public class AudioManager implements EventListener {
         }
     }
 
-    /** با هر خط جدید دیالوگ زوت، یکی از ۶ صدای او به صورت تصادفی پخش می‌شود */
     private void playRandomZoteVoice() {
         int voiceNumber = MathUtils.random(1, 6);
         playSound("zote_voice_" + voiceNumber);
@@ -150,7 +149,7 @@ public class AudioManager implements EventListener {
         }
     }
 
-    // --- تنظیمات Mute و Volume ---
+
     public void setMusicVolume(float volume) {
         if (!isMusicMuted) {
             this.musicVolume = volume;

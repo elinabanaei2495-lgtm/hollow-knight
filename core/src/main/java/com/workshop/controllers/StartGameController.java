@@ -13,7 +13,7 @@ public class StartGameController {
     }
 
     public void onStartNewGameClicked() {
-        // تنظیم عدد -1 به معنی شروع یک بازی کاملا جدید است
+
         SaveManager.getInstance().setCurrentSaveSlot(-1);
         Game gameData= Game.getInstance();
         if (gameData != null) {
@@ -25,7 +25,7 @@ public class StartGameController {
     }
 
     public void onLoadGameClicked(int slotIndex) {
-        // لود کردن اطلاعات از روی فایل به داخل مدل مرکزی بازی
+
         SaveManager.getInstance().loadGame(Game.getInstance(), slotIndex);
 
         game.changeScreen(ScreenMode.GAME);

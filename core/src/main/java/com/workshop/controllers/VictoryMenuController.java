@@ -12,7 +12,7 @@ public class VictoryMenuController {
     }
 
     public void onRestartClicked() {
-        // ریست کردن کل وضعیت بازی (بدون نیاز به سیو)
+
         Game.getInstance().reset();
 
         gameMain.changeScreen(ScreenMode.GAME);

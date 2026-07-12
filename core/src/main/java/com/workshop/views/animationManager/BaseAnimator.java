@@ -11,10 +11,8 @@ import java.util.List;
 
 public abstract class BaseAnimator {
 
-    // نگهداری تکسچرها برای جلوگیری از نشت حافظه
     private final List<Texture> texturesToDispose = new ArrayList<>();
 
-    // این متد برای تمام بچه‌ها (Knight, Enemy, Effect) قابل استفاده است
     protected Animation<TextureRegion> createAnimation(AnimationMetaData data, float frameDuration) {
         Texture sheet = new Texture(data.getFilePath());
         texturesToDispose.add(sheet);

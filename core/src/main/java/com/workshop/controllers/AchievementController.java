@@ -11,9 +11,9 @@ public class AchievementController {
         this.mainGame = mainGame;
     }
 
-    // متدی که با کلیک روی دکمه Back در View صدا زده می‌شود
+
     public void onBackClicked() {
-        // بازگشت به منوی اصلی
+
         mainGame.changeScreen(ScreenMode.MAIN_MENU);
     }
 }

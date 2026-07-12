@@ -16,15 +16,11 @@ public class PauseMenuScreen implements Screen {
 
     @Override
     public void show() {
-        // موس و کیبورد را در اختیار این منو قرار می‌دهیم
         view.setInputProcessor();
     }
 
     @Override
     public void render(float delta) {
-        // نکته بسیار مهم: ما در اینجا Gdx.gl.glClear را صدا نمی‌زنیم!
-        // به این ترتیب، آخرین فریمِ کلاس GameScreen روی مانیتور باقی می‌ماند
-        // و این منو مانند یک لایه شیشه‌ای روی آن قرار می‌گیرد.
         view.render(delta);
     }
 

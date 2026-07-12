@@ -35,7 +35,7 @@ public class GuardianCrystal extends GroundEnemy {
         this.knightPosition = knightPosition;
     }
 
-    // ناحیه مرده برای جلوگیری از چپ/راست شدن پیاپی جهت وقتی شوالیه دقیقا بالای دشمن است
+
     private static final float DIRECTION_DEADZONE = 30f;
 
     private float getCenterX() {
@@ -87,7 +87,7 @@ public class GuardianCrystal extends GroundEnemy {
             if (hitWall || enrageTimer <= 0f) {
 
                 if (hitWall) {
-                    reverseDirection(); // اگر به خاطر دیوار بود، برگرد
+                    reverseDirection();
                 }
 
                 state = EnemyState.NORMAL_MOVING;
@@ -95,7 +95,7 @@ public class GuardianCrystal extends GroundEnemy {
                 velocity.x = 0;
 
             } else {
-                // ۳. اگر هیچ مانعی نبود و زمان داشت، حرکت رو اجرا کن
+
                 movingTowardKnight();
             }
         }
@@ -177,12 +177,12 @@ public class GuardianCrystal extends GroundEnemy {
 
         if (distanceX <= VISION_RANGE && distanceY <= 150f) {
 
-            // شوالیه سمت راستشه و دشمن هم داره راست رو نگاه می‌کنه
+
             if (currentDirection == Direction.RIGHT && knightPosition.x > getCenterX()) {
                 return true;
             }
 
-            // شوالیه سمت چپشه و دشمن هم داره چپ رو نگاه می‌کنه
+
             if (currentDirection == Direction.LEFT && knightPosition.x < getCenterX()) {
                 return true;
             }

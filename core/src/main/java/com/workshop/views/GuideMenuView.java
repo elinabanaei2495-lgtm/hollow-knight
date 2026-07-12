@@ -25,7 +25,7 @@ public class GuideMenuView {
     private GuideMenuController controller;
 
     private BitmapFont titleFont;
-    private BitmapFont contentFont; // 🌟 فونت جدید برای متن‌های راهنما
+    private BitmapFont contentFont;
 
     public GuideMenuView(GuideMenuController controller) {
         this.controller = controller;
@@ -44,18 +44,15 @@ public class GuideMenuView {
         table.setBackground(new TextureRegionDrawable(new TextureRegion(bgTexture)));
         stage.addActor(table);
 
-        // ۱. ساخت فونت‌ها
+
         titleFont = FontManager.getInstance().createFont(80);
-        contentFont = FontManager.getInstance().createFont(23); // سایز ۳۰ برای خوانایی بهتر متن‌های طولانی
+        contentFont = FontManager.getInstance().createFont(23);
 
         Label.LabelStyle titleStyle = new Label.LabelStyle(titleFont, com.badlogic.gdx.graphics.Color.WHITE);
         Label.LabelStyle contentStyle = new Label.LabelStyle(contentFont, com.badlogic.gdx.graphics.Color.LIGHT_GRAY);
 
-        // ۲. ساخت تیتر
         Label titleLabel = new Label("GUIDE", titleStyle);
 
-        // ۳. ساخت متن‌های راهنما (بر اساس ۲۰ نمره پروژه)
-        // از \n برای رفتن به خط بعدی استفاده شده است
         String guideText =
             "--- CONTROLS ---\n" +
                 "Move: Arrow Keys (Left / Right)\n" +
@@ -68,17 +65,16 @@ public class GuideMenuView {
                 "Focus (Heal): Hold 'A' to consume Soul and restore Health.\n\n" +
 
                 "--- CHEAT CODES ---\n" +
-                "Noclip: Press 'ctrl + N' to walk through walls.\n" +
-                "God Mode: Press 'ctrl + G' to become invincible.\n" +
+                "Noclip: Press 'ctrl + W' to walk through walls.\n" +
+                "God Mode: Press 'ctrl + I' to become invincible.\n" +
                 "Refill Soul Vessel: Press 'ctrl + S' to instantly fill your Soul vessel.\n"+
                 "Boss Arena Teleport: Press 'ctrl + T' to fight with boss directly.\n"+
-                "Heal Emergency: Press 'ctrl + H' to increase your health once before death.\n"+
+                "Heal Emergency: Press 'ctrl + A' to increase your health once before death.\n"+
                 "Kill Insta: Press 'ctrl + K' to kill all enemies in room.";
 
         Label contentLabel = new Label(guideText, contentStyle);
-        contentLabel.setAlignment(Align.center); // وسط‌چین کردن متن‌ها
+        contentLabel.setAlignment(Align.center);
 
-        // ۴. ساخت دکمه برگشت
         TextButton backBtn = new TextButton("Back", skin);
 
         backBtn.addListener(new ChangeListener() {
@@ -88,10 +84,9 @@ public class GuideMenuView {
             }
         });
 
-        // ۵. چیدمان در Table
         table.top().padTop(30);
         table.add(titleLabel).padBottom(25).row();
-        table.add(contentLabel).padBottom(40).row(); // قرار دادن متن راهنما در وسط
+        table.add(contentLabel).padBottom(40).row();
         table.add(backBtn).padBottom(15).row();
     }
 
@@ -111,6 +106,6 @@ public class GuideMenuView {
         skin.dispose();
         bgTexture.dispose();
         titleFont.dispose();
-        contentFont.dispose(); // 🌟 حتما باید فونت دوم هم از حافظه پاک شود
+        contentFont.dispose();
     }
 }

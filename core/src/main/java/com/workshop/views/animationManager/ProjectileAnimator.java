@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.workshop.models.gameModels.entities.projectiles.HowlingWraiths;
 import com.workshop.models.gameModels.entities.projectiles.Projectile;
 import com.workshop.models.gameModels.entities.projectiles.VengefulSpirit;
-import com.workshop.models.gameModels.entities.projectiles.Wave; // 🌟 ۱. ایمپورت کلاس موج
+import com.workshop.models.gameModels.entities.projectiles.Wave;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,7 +20,7 @@ public class ProjectileAnimator {
     public ProjectileAnimator() {
         animations.put(VengefulSpirit.class, createAnimation("assets/animations/Projectile/SoulBall.png", 4, 0.15f));
         animations.put(HowlingWraiths.class, createAnimation("assets/animations/Effects/SoulScream.png", 13, 0.12f));
-        animations.put(Wave.class, createAnimation("assets/animations/Projectile/ShockWave.png", 4, 0.1f));
+        animations.put(Wave.class, createAnimation("assets/animations/Projectile/ShockWave.png", 8, 0.1f));
     }
 
     private Animation<TextureRegion> createAnimation(String path, int frameCount, float frameDuration) {

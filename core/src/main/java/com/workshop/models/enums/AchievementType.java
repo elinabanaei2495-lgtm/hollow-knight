@@ -8,7 +8,7 @@ public enum AchievementType {
     DEFEAT_FALSE_KNIGHT("Defeat False Knight", "assets/Achievements/achievement__0031_false_knight_dream.png");
 
     public final String title;
-    public final String iconPath; // اسم متغیر رو هم برای خوانایی بهتر عوض کردیم
+    public final String iconPath;
 
     AchievementType(String title, String iconPath) {
         this.title = title;

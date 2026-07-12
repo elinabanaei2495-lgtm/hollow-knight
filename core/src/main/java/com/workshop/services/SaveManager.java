@@ -11,7 +11,7 @@ import com.workshop.services.eventManagers.AchievementManager;
 public class SaveManager {
     private static SaveManager instance;
     private int currentSaveSlot = -1;
-    private static final String SAVE_DIR = "saveFiles/";
+    private static final String SAVE_DIR = "core/src/main/java/com/workshop/database/";
 
     private SaveManager() {}
 

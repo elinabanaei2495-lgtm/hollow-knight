@@ -11,7 +11,6 @@ import com.workshop.views.animationManager.enums.SlashEffectAnimationData;
 
 public class SlashEffectAnimator extends BaseAnimator {
 
-    // هم‌اندازه برد شمشیر روی دشمن‌ها
     private static final float EFFECT_RANGE = 60f;
 
     private static final float VISUAL_OFFSET = 20f;
@@ -37,7 +36,6 @@ public class SlashEffectAnimator extends BaseAnimator {
             return;
         }
 
-        // شروع ضربه جدید ← افکت از فریم اول پخش می‌شود
         if (action != previousAction) {
             stateTime = 0f;
             previousAction = action;
@@ -50,36 +48,32 @@ public class SlashEffectAnimator extends BaseAnimator {
 
         TextureRegion frame = effect.getKeyFrame(stateTime, false);
 
-        // افکت هم‌جهت با شوالیه می‌چرخد
         boolean isFacingRight = knight.getDirection() == Direction.RIGHT;
         if (frame.isFlipX() != isFacingRight) {
             frame.flip(true, false);
         }
 
-        // گرفتن هیت‌باکس اصلی
         Rectangle effectBox = knight.buildNailHitbox(EFFECT_RANGE);
 
-        // 🌟 ایجاد مختصات جدید فقط برای کشیدن روی صفحه (آفست بصری)
+
         float drawX = effectBox.x;
         float drawY = effectBox.y;
 
-        // 🌟 کشیدنِ عکسِ افکت به سمت خودِ شوالیه بر اساس جهت ضربه
         if (action == ActionState.ATTACK_UP) {
-            drawY -= VISUAL_OFFSET; // هل دادن به پایین (سمت شوالیه)
+            drawY -= VISUAL_OFFSET;
         }
         else if (action == ActionState.ATTACK_DOWN) {
-            drawY += VISUAL_OFFSET; // هل دادن به بالا (سمت شوالیه)
+            drawY += VISUAL_OFFSET;
         }
         else {
-            // ضربه افقی
+
             if (isFacingRight) {
-                drawX -= VISUAL_OFFSET-35.0f; // هل دادن به چپ (سمت شوالیه)
+                drawX -= VISUAL_OFFSET-35.0f;
             } else {
-                drawX += VISUAL_OFFSET+35.0f; // هل دادن به راست (سمت شوالیه)
+                drawX += VISUAL_OFFSET+35.0f;
             }
         }
 
-        // رسم فریم در مختصات جدید و آفست‌دار
         batch.draw(frame, drawX, drawY, effectBox.width, effectBox.height);
     }
 

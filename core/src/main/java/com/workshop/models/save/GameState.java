@@ -5,13 +5,13 @@ import com.workshop.models.enums.AchievementType;
 import java.util.ArrayList;
 
 public class GameState {
-    // اطلاعات شوالیه
+
     public float knightX;
     public float knightY;
     public int hp;
     public int currentSoul;
 
-    // اطلاعات مکان
+
     public String currentWorldName;
     public String currentRoomId;
 
@@ -19,6 +19,6 @@ public class GameState {
     public float falseKnightX;
     public float falseKnightY;
     public boolean isFalseKnightDefeated;
-    // برای کار با جیسون:
+
     public GameState() {}
 }

@@ -26,7 +26,7 @@ public class MainMenuView {
     private MainMenuController controller;
     private Cursor customCursor;
 
-    private BitmapFont titleFont; // 🌟 متغیر فونت برای آزادسازی در انتهای کار
+    private BitmapFont titleFont;
 
     public MainMenuView(MainMenuController controller) {
         this.controller = controller;
@@ -53,7 +53,6 @@ public class MainMenuView {
         table.setBackground(new TextureRegionDrawable(new TextureRegion(bgTexture)));
         stage.addActor(table);
 
-        // 🌟 دریافت فونت با سایز 80 در یک خط!
         titleFont = FontManager.getInstance().createFont(80);
 
         Label.LabelStyle labelStyle = new Label.LabelStyle(titleFont, com.badlogic.gdx.graphics.Color.WHITE);

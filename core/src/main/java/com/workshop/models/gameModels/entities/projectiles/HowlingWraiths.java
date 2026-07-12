@@ -10,7 +10,7 @@ public class HowlingWraiths extends Projectile {
     private boolean pulseActive = false;
 
     public HowlingWraiths(HollowKnight knight) {
-        // فراخوانی متد محاسبه مختصات به عنوان اولین دستور
+
         super(
             calculatePosition(knight),
             0f,
@@ -22,7 +22,7 @@ public class HowlingWraiths extends Projectile {
         this.isPiercing = true;
     }
 
-    // 🌟 متد استاتیک برای محاسبه و کالیبره کردن دقیقِ مکانِ جادو
+
     private static Vector2 calculatePosition(HollowKnight knight) {
         float knightCenterX = knight.getPosition().x + (knight.getKnightHitBox().width / 2f);
         float spellWidth = knight.getKnightHitBox().width * 3f;

@@ -42,8 +42,10 @@ public class Mossfly extends Enemy {
             takeOffTimer -= delta;
         }
 
-
-        if (handleObstacleBounce(delta)) {
+        // اصلاح باگ: واکنش به برخورد با موانع فقط در حالت پرواز معنا دارد.
+        // در حالت بوته گرانش فعال است و هر فریم PhysicState.GROUND ست می‌شود؛
+        // اگر این متد اجرا می‌شد، بوته مدام از روی زمین به هوا پرتاب می‌شد.
+        if (hasSpottedKnight && handleObstacleBounce(delta)) {
             return;
         }
 
@@ -62,12 +64,18 @@ public class Mossfly extends Enemy {
 
     @Override
     protected void normalMoving() {
-        velocity.set(0, 0);
+        // اصلاح باگ: فقط سرعت افقی صفر می‌شود.
+        // قبلاً velocity.set(0, 0) بود و هر فریم سرعت عمودی را هم صفر می‌کرد؛
+        // در نتیجه گرانش خنثی می‌شد و بوته نمی‌توانست سقوط کند و به زمین بچسبد.
+        velocity.x = 0;
     }
 
 
     public boolean isAffectedByGravity() {
-        return state == EnemyState.DYING|| state == EnemyState.DEAD;
+        // اصلاح باگ: در حالت بوته (تا وقتی نایت را ندیده) هم گرانش اعمال می‌شود
+        // تا اگر بعد از revive کمی بالاتر از زمین زنده شد، سقوط کند و به زمین بچسبد.
+        // در حالت پرواز (تعقیب نایت) مثل قبل گرانش ندارد.
+        return state == EnemyState.DYING || state == EnemyState.DEAD || !hasSpottedKnight;
     }
 
 

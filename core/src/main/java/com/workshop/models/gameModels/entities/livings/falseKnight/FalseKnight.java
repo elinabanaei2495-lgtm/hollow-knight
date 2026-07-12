@@ -29,17 +29,16 @@ public class FalseKnight extends CombatLiving implements Moveable {
     private int comboDamageReceived = 0;
     private float comboTimer = 0f;
     private float stunDurationTimer = 0f;
-    private float defensiveLeapCooldown = 0f; // فاصله اجباری بین دو پرش دفاعی
+    private float defensiveLeapCooldown = 0f;
 
     private static final int MAX_HP = 100;
 
-    // --- تنظیمات هوش مصنوعی ---
-    private static final float CLOSE_RANGE = 280f;      // تا این فاصله، ضربه گرز اولویت دارد
-    private static final float MID_RANGE = 550f;        // تا این فاصله، دویدن (و در فاز دو، موج) اولویت دارد
-    private static final int COMBO_LEAP_THRESHOLD = 5;        // حداقل ضربه در پنجره کمبو برای پرش دفاعی
-    private static final float COMBO_WINDOW = 2.5f;            // طول پنجره شمارش ضربه‌های پیاپی (ثانیه)
-    private static final float DEFENSIVE_LEAP_COOLDOWN = 6.0f; // حداقل فاصله بین دو پرش دفاعی (ثانیه)
-    private static final float KNIGHT_HALF_WIDTH = 60f; // نصف عرض هیت‌باکس شوالیه (125)
+    private static final float CLOSE_RANGE = 280f;
+    private static final float MID_RANGE = 550f;
+    private static final int COMBO_LEAP_THRESHOLD = 5;
+    private static final float COMBO_WINDOW = 2.5f;
+    private static final float DEFENSIVE_LEAP_COOLDOWN = 6.0f;
+    private static final float KNIGHT_HALF_WIDTH = 60f;
 
     private boolean hasSpawnedWave = false;
     private Room currentRoom;
@@ -89,16 +88,16 @@ public class FalseKnight extends CombatLiving implements Moveable {
     }
 
     private void checkEnvironment() {
-        // 1. چک کردن فرود آمدن از پرش
+
         if (state == FalseKnightState.LEAP) {
             if (activePhysicStates.contains(PhysicState.GROUND) && velocity.y <= 0) {
                 velocity.y = 0;
-                velocity.x = 0; // توقف حرکت افقی هنگام فرود
+                velocity.x = 0;
                 state = FalseKnightState.IDLE;
             }
         }
 
-        // 2. چک کردن برخورد به دیوار هنگام شارژ کردن
+
         if (state == FalseKnightState.CHARGE_RUN) {
             boolean hitWall = (direction == Direction.RIGHT && activePhysicStates.contains(PhysicState.WALL_RIGHT)) ||
                 (direction == Direction.LEFT && activePhysicStates.contains(PhysicState.WALL_LEFT));
@@ -138,12 +137,11 @@ public class FalseKnight extends CombatLiving implements Moveable {
     }
 
     private void chooseNextMove() {
-        // فاصله افقی مرکز تا مرکز
         float bossCenterX = this.position.x + (bodyHitBox.width / 2f);
         float knightCenterX = knightPosition.x + KNIGHT_HALF_WIDTH;
         float distance = Math.abs(bossCenterX - knightCenterX);
 
-        // واکنش دفاعی در صورت اسپم شدن ضربات
+
         if (comboDamageReceived >= COMBO_LEAP_THRESHOLD && defensiveLeapCooldown <= 0f) {
             executeDefensiveLeap();
             return;
@@ -159,7 +157,6 @@ public class FalseKnight extends CombatLiving implements Moveable {
     private void choosePhaseOneMove(float distance) {
         float rand = MathUtils.random();
 
-        // سهم پرش‌های تهاجمی کم شد تا باس کمتر بپرد
         if (distance < CLOSE_RANGE) {
             if (rand < 0.85f) {
                 executeMaceSlamToKnight();
@@ -217,7 +214,6 @@ public class FalseKnight extends CombatLiving implements Moveable {
         if (state == FalseKnightState.MACE_SLAM_TO_KNIGHT || state == FalseKnightState.MACE_SLAM_TO_FLOOR) {
             float maceRange = 90f;
             if (direction == Direction.RIGHT) {
-                // اصلاح باگ: گرز باید از لبه بدنه شروع شود نه از داخل آن (قبلا x+100 بود در حالی که عرض بدنه 220 است)
                 maceHitBox.set(position.x + bodyHitBox.width, position.y + 10, maceRange, 80);
             } else {
                 maceHitBox.set(position.x - maceRange, position.y + 10, maceRange, 80);
@@ -252,14 +248,14 @@ public class FalseKnight extends CombatLiving implements Moveable {
         applyHorizontalMovement(direction, velocity, -backwardSpeed);
         comboDamageReceived = 0;
         comboTimer = 0f;
-        defensiveLeapCooldown = DEFENSIVE_LEAP_COOLDOWN; // تا چند ثانیه پرش دفاعی دیگری انجام نمی‌شود
+        defensiveLeapCooldown = DEFENSIVE_LEAP_COOLDOWN;
     }
 
     @Override
     public void takeDamage(int damage) {
         if (state == FalseKnightState.DEAD) return;
 
-        startHitFlash(); // چشمک زدن اسپرایت باس بعد از ضربه خوردن
+        startHitFlash();
 
         if (state == FalseKnightState.STUNNED || state == FalseKnightState.STUNNED_HIT) {
             decreaseHp(damage);
@@ -276,7 +272,6 @@ public class FalseKnight extends CombatLiving implements Moveable {
 
         decreaseHp(damage);
 
-        // پنجره کمبو فقط با اولین ضربه شروع می‌شود و با ضربه‌های بعدی تمدید نمی‌شود
         if (comboTimer <= 0f) {
             comboTimer = COMBO_WINDOW;
             comboDamageReceived = 0;

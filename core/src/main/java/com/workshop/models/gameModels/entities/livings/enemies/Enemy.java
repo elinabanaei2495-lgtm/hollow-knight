@@ -65,7 +65,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
 
     protected void startDying() {
         state = EnemyState.DYING;
-        velocity.set(0, 0); // توقف کامل حرکت
+        velocity.set(0, 0);
         dyingTimer = dyingDuration;
     }
 
@@ -86,7 +86,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
             return;
         }
 
-        // این دو خط فقط زمانی اجرا میشن که دشمن زنده باشه و در حال مرگ نباشه
+
         enemyAI(delta);
         updateCombat(delta);
 
@@ -104,7 +104,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
 
     @Override
     public void hasHitted() {
-        //go back
+
     }
 
     public void collideWithKnight(Vector2 knightPosition) {
@@ -128,7 +128,7 @@ public abstract class Enemy extends CombatLiving implements Moveable {
     public Vector2 getVelocity() { return velocity; }
     public EnemyState getState() { return state; }
 
-    // متد reAlive برای زنده شدن مجدد در سرویس قبرستان
+
     public void reAlive(){
         this.hp = firstHp;
         this.state = EnemyState.NORMAL_MOVING;
